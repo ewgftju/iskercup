@@ -3,6 +3,8 @@ import * as V from './views.js';
 import { icsFile } from './league.js';
 import { icon } from './graphics.js';
 import { pageMotion } from './motion.js';
+import { playersPage, mountDirectory, positionLabel } from './players.js';
+import { kitColors } from './kits.js';
 
 const main = document.getElementById('content'),
   mast = document.getElementById('mast'),
@@ -68,7 +70,7 @@ function navLink(target, label, active) {
   );
 }
 function activeParent(page) {
-  return { team: 'teams', player: 'teams', match: 'calendar', ticket: 'calendar' }[page] || page;
+  return { team: 'teams', player: 'players', match: 'calendar', ticket: 'calendar' }[page] || page;
 }
 function frame(page) {
   const t = U.t,
@@ -79,7 +81,7 @@ function frame(page) {
     '<a class="brand" href="#home" aria-label="ISKER Cup · ' +
     n.home +
     '"><img width="40" height="40" src="/assets/mark.svg" alt=""><span>ISKER CUP<small>ATYRAU BASKETBALL</small></span></a>';
-  const nav = ['calendar', 'teams', 'standings', 'playoffs', 'media', 'about']
+  const nav = ['calendar', 'teams', 'players', 'standings', 'playoffs', 'media', 'about']
     .map((k) => navLink(k, n[k], active))
     .join('');
   mast.innerHTML =
@@ -152,6 +154,11 @@ async function mount(page, id, token, p, savedArena) {
     fn = module.mountArena;
     args = { params: p, saved: savedArena };
   }
+  if (page === 'players') {
+    element = 'player-directory';
+    keepMarkup = true;
+    fn = mountDirectory;
+  }
   if (page === 'teams' || page === 'team') {
     element = page === 'teams' ? 'locker-directory' : 'locker-profile';
     if (!document.getElementById(element)) return;
@@ -217,13 +224,18 @@ async function mount(page, id, token, p, savedArena) {
   }
   if (page === 'player' || (page === 'media' && (!p.get('tab') || p.get('tab') === 'cards'))) {
     const player =
-      page === 'player' ? U.season.players.find((x) => x.id === id) : U.season.players[0];
+      page === 'player' ? U.roster.find((x) => x.id === id) : U.season.players[0];
     if (page === 'player' && !player) return;
     element = 'player';
     module = await import('../scenes/player.js');
     fn = module.mountPlayer;
     const team = player && U.league.teams.get(player.team);
-    args = { ...options, player: player || null, teamName: team ? U.name(team) : '' };
+    args = {
+      ...options,
+      player: player ? { ...player, position: positionLabel(player.position) } : null,
+      teamName: team ? U.name(team) : '',
+      teamColor: team && (kitColors.get(team.id) || team.color),
+    };
   }
   if (token !== renderId || !fn) return;
   const region = document.getElementById(element);
@@ -247,12 +259,13 @@ function render({ reason = 'route' } = {}) {
     calendar: () => V.calendar(r.p),
     standings: () => V.standings(r.p),
     teams: () => V.teams(r.p.get('team')),
+    players: () => playersPage(r.p),
     team: () => V.teamPage(r.id),
     match: () => V.matchPage(r.id),
     ticket: () => V.ticketPage(r.id),
     playoffs: V.playoffs,
     media: () => V.media(r.p),
-    player: () => V.playerPage(r.id),
+    player: () => V.playerPage(r.id, r.p),
     about: V.about,
   };
   frame(r.page);
@@ -281,12 +294,20 @@ function render({ reason = 'route' } = {}) {
   if (previousRoute && previousRoute !== r.path && reason === 'route') {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const backToKit = r.page === 'teams' && previousRoute.startsWith('team/') && r.p.get('team');
-    const origin =
-      backToKit && main.querySelector('.locker-choice[data-team="' + CSS.escape(backToKit) + '"]');
+    let origin = backToKit && main.querySelector('.locker-choice[data-team="' + CSS.escape(backToKit) + '"]');
+    if (r.page === 'players' && previousRoute.startsWith('player/')) {
+      origin = Array.from(main.querySelectorAll('[data-roster-player]')).find(
+        (card) => 'player/' + encodeURIComponent(card.dataset.rosterPlayer) === previousRoute
+      );
+    }
     if (origin) {
       origin.focus({ preventScroll: true });
       origin.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } else main.focus({ preventScroll: true });
+  } else if (r.page === 'players' && previousRoute === r.path && reason === 'route') {
+    const count = main.querySelector('.roster-count');
+    count.focus({ preventScroll: true });
+    count.scrollIntoView({ block: 'start', behavior: 'instant' });
   } else if (keepFilter && reason === 'route')
     main
       .querySelector('[data-filter="' + CSS.escape(keepFilter) + '"]')

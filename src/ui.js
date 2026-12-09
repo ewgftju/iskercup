@@ -1,8 +1,10 @@
 import { makeLeague, translate, localText, dateLabel, stageLabel, teamName } from './league.js';
 import { icon } from './graphics.js';
+import { displayRoster } from './demo-rosters.js';
 export let lang = 'kk',
   season,
-  league;
+  league,
+  roster;
 export function setLang(l) {
   lang = l === 'ru' ? 'ru' : 'kk';
   document.documentElement.lang = lang;
@@ -10,6 +12,7 @@ export function setLang(l) {
 export function setData(s) {
   season = s;
   league = makeLeague(s);
+  roster = displayRoster(s);
 }
 export const t = (k, r) => translate(lang, k, r);
 export const l = (x) => localText(x, lang);

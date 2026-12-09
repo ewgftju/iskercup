@@ -155,6 +155,7 @@
   isolation: isolate;
   overflow: hidden;
   min-width: 0;
+  width: 100%;
   aspect-ratio: 2.38;
   text-decoration: none;
   color: #fbefda;
@@ -166,6 +167,10 @@
 }
 .tile-lockers {
   background: #372c31;
+}
+.tile-cup {
+  container-type: inline-size;
+  background: #201914;
 }
 .league-tile-art {
   position: absolute;
@@ -189,6 +194,42 @@
   z-index: 1;
   padding: clamp(17px, 2.3vw, 34px);
   max-width: 56%;
+}
+.tile-cup .league-tile-art {
+  object-position: 78% center;
+  transform: translateY(calc(var(--art-shift, 0px) * .25)) scale(1.035);
+}
+.tile-cup::after {
+  background: linear-gradient(90deg, #13171bc2, #13171b52 41%, transparent 68%);
+}
+.cup-tile-copy {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 9px;
+  max-width: 68%;
+  padding: clamp(14px, 4.6cqw, 34px);
+}
+.cup-format {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.7cqw, 14px);
+  color: #ebc58e;
+  font-size: .78rem;
+  line-height: 1.3;
+}
+.cup-format strong, .cup-format span { display: block; }
+.cup-format strong {
+  color: #ffeed0;
+  font-size: .81rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.cup-mini-bracket {
+  width: clamp(32px, 8cqw, 54px);
+  flex: none;
+  stroke-width: 1.7;
 }
 .league-tile h3 {
   color: #fff3dc;
@@ -264,7 +305,7 @@
   .ar-ball-halo {
     transform: rotate(-13deg);
   }
-  .league-tile-art {
+  .league-tile-art, .tile-cup .league-tile-art {
     transform: none;
   }
   .league-print {

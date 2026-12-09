@@ -5,17 +5,19 @@ const words = {
     section: 'После работы — на паркет',
     sample: 'Образец карточки',
     card: 'Карточка игрока',
-    day: 'После работы',
+    day: 'Вне площадки',
     sport: 'На паркете',
     profession: 'Профессия',
     team: 'Команда',
     number: 'Игровой номер',
     position: 'Позиция',
+    height: 'Рост',
+    hometown: 'Родной город',
     individual: 'Личная статистика',
     flipToSport: 'Перевернуть на спортивную сторону',
-    flipToDay: 'Перевернуть на сторону профессии',
+    flipToDay: 'Перевернуть на сторону «Вне площадки»',
     action: 'Перевернуть карточку',
-    sides: ['Работа', 'Баскетбол'],
+    sides: ['Вне площадки', 'Баскетбол'],
     stats: {
       pts: 'Очки',
       reb: 'Подборы',
@@ -29,17 +31,19 @@ const words = {
     section: 'Жұмыстан кейін — алаңға',
     sample: 'Карточка үлгісі',
     card: 'Ойыншы карточкасы',
-    day: 'Жұмыстан кейін',
+    day: 'Алаңнан тыс',
     sport: 'Алаңда',
     profession: 'Мамандығы',
     team: 'Команда',
     number: 'Ойын нөмірі',
     position: 'Позициясы',
+    height: 'Бойы',
+    hometown: 'Туған жері',
     individual: 'Жеке статистика',
     flipToSport: 'Ойыншының спорттық жағын ашу',
-    flipToDay: 'Ойыншының мамандығы көрсетілген жағын ашу',
+    flipToDay: '«Алаңнан тыс» жағын ашу',
     action: 'Карточканы аудару',
-    sides: ['Жұмыс', 'Баскетбол'],
+    sides: ['Алаңнан тыс', 'Баскетбол'],
     stats: {
       pts: 'Ұпай',
       reb: 'Доп алу',
@@ -97,6 +101,20 @@ const css = `
   color:#efe7d5; background:#23343b; text-align:left;
 }
 .ic-player__sport .ic-player__credit { color:#1a2931; background:#eea36a; }
+.ic-player__fabric {
+  position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:6px;
+  padding:12% 5% 18%;
+  color:#fff1d6;
+  background:linear-gradient(150deg,#0c141f08,#0c141f44),url('/assets/players/jersey-knit.webp') center/cover,var(--pc-kit,#486c68);
+  background-blend-mode:normal,multiply,normal;
+}
+.ic-player__insignia, .ic-player__digits {
+  width:100%; text-align:center; font-family:Court,Impact,sans-serif; font-weight:700; line-height:.96;
+  text-shadow:0 1px 2px #07171d,1px 2px 0 #1c2b2e;
+}
+.ic-player__insignia { font-size:clamp(1.15rem,3cqw,1.85rem); text-transform:uppercase; letter-spacing:.06em; }
+.ic-player__digits { font-size:clamp(5rem,16cqw,9rem); -webkit-text-stroke:1px #243134; }
+.ic-player__fabric + .ic-player__credit { background:#17282a; color:#fff2dd; border-top:3px solid var(--pc-kit); }
 .ic-player__credit span:last-child { white-space:nowrap; }
 .ic-player__turn {
   display: inline-flex; align-items:center; gap: 8px; min-height:27px;
@@ -252,7 +270,7 @@ function entry(list, title, value) {
 const flipIcon =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 6.2c-2 .4-4.3 1.5-5.2 3.3m-.5 3.6c.8 2.8 6.4 4.3 12.3 3.4 4.4-.7 6.6-2.5 6.3-4.1-.2-1.3-1.9-2.4-4.2-2.8M4.3 7.4 3.2 9.9l2.7-.1" stroke-width="1.5"/><path d="m9.3 4.5 5.1-1.3.7 10.7-5.1 1.3z" stroke-width="1.1"/></g></svg>';
 
-export function mountPlayer(root, { lang = 'kk', player = null, teamName = '' } = {}) {
+export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', teamColor = '' } = {}) {
   const language = lang === 'ru' ? 'ru' : 'kk';
   const copy = words[language];
   const id = 'isker-identity-' + ++nextCard;
@@ -263,6 +281,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '' } 
   const section = document.createElement('section');
   section.lang = language;
   section.className = 'ic-player';
+  if (teamColor) section.style.setProperty('--pc-kit', teamColor);
   section.setAttribute('aria-label', copy.section);
   section.innerHTML =
     '<style>' +
@@ -272,7 +291,9 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '' } 
     workplaceDrawing(id) +
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span>' +
     '<span class="ic-player__face ic-player__sport">' +
-    kitDrawing(id) +
+    (active
+      ? '<span class="ic-player__fabric"><span class="ic-player__insignia"></span><b class="ic-player__digits"></b></span>'
+      : kitDrawing(id)) +
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span></span>' +
     '<span class="ic-player__turn">' +
     flipIcon +
@@ -290,12 +311,13 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '' } 
   const statArea = query('.ic-player__stat');
   const numbers = query('.ic-player__numbers');
   const note = query('.ic-player__announce');
-  const numberText = query('[data-shirt-number]');
+  const numberText = query(active ? '.ic-player__digits' : '[data-shirt-number]');
+  if (active) query('.ic-player__insignia').textContent = team;
   const spoken = query('.ic-player__kicker');
   const faceLabel = (index) => firstName || copy.sides[index];
 
   numberText.textContent = number;
-  if (number.length > 2) {
+  if (!active && number.length > 2) {
     numberText.setAttribute('textLength', '69');
     numberText.setAttribute('lengthAdjust', 'spacingAndGlyphs');
   }
@@ -316,24 +338,30 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '' } 
           ? formatter.format(value)
           : ''
         : translated(value, language);
-    entry(numbers, label, stat);
+    if (stat || !active) entry(numbers, label, stat);
   }
 
-  let onCourt = false;
+  let onCourt = Boolean(active);
   function render(announce = false) {
     flip.dataset.side = onCourt ? 'sport' : 'day';
     flip.setAttribute('aria-label', onCourt ? copy.flipToDay : copy.flipToSport);
-    heading.textContent = firstName || (onCourt ? copy.sport : copy.day);
-    spoken.textContent = active ? (onCourt ? copy.sport : copy.day) : copy.sample;
+    heading.textContent = onCourt ? copy.sport : copy.day;
+    spoken.textContent = active ? team : copy.sample;
     facts.replaceChildren();
-    if (onCourt) {
-      entry(facts, copy.number, number);
-      entry(facts, copy.position, translated(player?.position, language));
-    } else {
-      entry(facts, copy.profession, translated(player?.profession, language));
-      entry(facts, copy.team, active ? team : '');
+    function fact(label, value) {
+      if (value || !active) entry(facts, label, value);
     }
-    statArea.hidden = !onCourt;
+    if (onCourt) {
+      fact(copy.number, number);
+      fact(copy.position, translated(player?.position, language));
+      if (Number.isFinite(player?.heightCm)) fact(copy.height, player.heightCm + ' см');
+      if (team) fact(copy.team, team);
+    } else {
+      fact(copy.profession, translated(player?.profession, language));
+      if (player?.hometown) fact(copy.hometown, translated(player.hometown, language));
+      fact(copy.team, active ? team : '');
+    }
+    statArea.hidden = !onCourt || numbers.childElementCount === 0;
     if (announce) note.textContent = onCourt ? copy.sport : copy.day;
   }
   flip.addEventListener('click', () => {

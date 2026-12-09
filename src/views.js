@@ -1,6 +1,7 @@
 import {
   season as S,
   league as L,
+  roster as directoryRoster,
   lang,
   t,
   E,
@@ -20,10 +21,12 @@ import {
   publicUrl,
   status,
   scoreLabel,
+  url,
 } from './ui.js';
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
 import { icon, wordmark } from './graphics.js';
 import { kitColors, kitDirectory, lockerProfile } from './kits.js';
+import { directoryFilters, positionLabel } from './players.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
 const block = (title, action = '') =>
@@ -32,6 +35,7 @@ export const pageNames = () => ({
   home: t('Басты бет', 'Главная'),
   calendar: t('Күнтізбе', 'Календарь'),
   teams: t('Командалар', 'Команды'),
+  players: t('Ойыншылар', 'Игроки'),
   standings: t('Кесте', 'Таблица'),
   playoffs: t('Плей-офф', 'Плей-офф'),
   media: t('Медиа', 'Медиа'),
@@ -80,9 +84,15 @@ function partners() {
 export function home() {
   const opening = arenaMatch(S.matches);
   const final = S.matches.find((m) => m.stage === 'final');
-  const card = (type, path, title, desc) => `<a class="league-tile tile-${type}" href="${path}">
-    <img class="league-tile-art" src="${type === 'lockers' ? '/assets/locker-room/room.webp' : '/assets/arena/' + type + '.svg'}" width="780" height="320" loading="lazy" decoding="async" alt="">
-    <div class="league-tile-copy"><h3>${E(title)}</h3><p>${E(desc)}</p></div></a>`;
+  const seeds = new Set(S.matches.filter((m) => m.stage === 'qf').flatMap((m) => [m.home, m.away]));
+  const bracket = `<svg class="cup-mini-bracket" viewBox="0 0 56 40" fill="none" aria-hidden="true">
+    <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M2 2h9v5H2m0 5h9v5H2m0 6h9v5H2m0 5h9v5H2"/>
+      <path d="M11 4.5h11v10H11m0 11h11v10H11"/>
+      <path d="M22 9.5h12v21H22m12-10.5h15"/></g><circle cx="50" cy="20" r="2.7" fill="currentColor"/></svg>`;
+  const cupDate = final
+    ? `<p>${t('Финал', 'Финал')} <span aria-hidden="true">·</span> <time datetime="${E(final.date)}">${E(date(final.date))}</time></p>`
+    : '';
   return (
     '<section id="arena" class="arena"><div class="shell ar-fallback"><p>' +
     t('Атырау · Әуесқой баскетбол лигасы', 'Атырау · Любительская баскетбольная лига') +
@@ -102,20 +112,15 @@ export function home() {
       '<section class="home-section league-routes">' +
         block(t('Лига ішінде', 'Внутри лиги')) +
         '<div class="league-gallery">' +
-        card(
-          'lockers',
-          '#teams',
-          t('Киім бөлмесі', 'Раздевалка команд'),
-          t('Ойыншылар мен өтінімдер', 'Игроки и заявки на сезон')
-        ) +
-        card(
-          'cup',
-          '#playoffs',
-          t('Кубокке жол', 'Путь к кубку'),
-          final
-            ? t('Плей-офф торы · финал ', 'Сетка плей-офф · финал ') + date(final.date)
-            : t('Плей-офф торы', 'Сетка плей-офф')
-        ) +
+        `<a class="league-tile tile-lockers" href="#teams">
+          <img class="league-tile-art" src="/assets/locker-room/room.webp" width="1080" height="454" loading="lazy" decoding="async" alt="">
+          <div class="league-tile-copy"><h3>${t('Киім бөлмесі', 'Раздевалка команд')}</h3><p>${t('Ойыншылар мен өтінімдер', 'Игроки и заявки на сезон')}</p></div></a>
+        <a class="league-tile tile-cup" href="#playoffs">
+          <img class="league-tile-art" src="/assets/arena/trophy-courtside.webp" width="1450" height="610" loading="lazy" decoding="async" alt="">
+          <div class="league-tile-copy cup-tile-copy">
+            <div class="cup-format">${bracket}<div><strong>Плей-офф</strong>${seeds.size ? `<span>${t('Команда саны', 'Команд в сетке')} · ${seeds.size}</span>` : ''}</div></div>
+            <div><h3>${t('Кубокқа жол', 'Путь к кубку')}</h3>${cupDate}</div>
+          </div></a>` +
         '</div></section>' +
         partners()
     ) +
@@ -218,7 +223,7 @@ export function teamPage(id) {
   const team = L.teams.get(id);
   if (!team) return notFound();
   const games = nextMatchesFor(id, S, L),
-    roster = S.players.filter((p) => p.team === id),
+    roster = directoryRoster.filter((p) => p.team === id),
     r = L.standings().find((row) => row.team.id === id);
   const hasKit = kitColors.has(id);
   const header = `<header class="team-profile">${teamMark(team, 'profile')}<div>
@@ -237,17 +242,16 @@ export function teamPage(id) {
     '</div>';
   const players =
     '<section class="section club-roster">' +
-    block(t('Маусым құрамы', 'Заявка на сезон')) +
+    block(
+      roster.some((p) => p.demo) ? t('Сынақ құрамы', 'Тестовый состав') : t('Маусым құрамы', 'Заявка на сезон'),
+      link(url('players', { team: id }), t('Ойыншылар каталогы', 'Каталог игроков'), 'mini-link')
+    ) +
     (roster.length
-      ? '<div class="roster">' +
+      ? '<div class="roster club-player-list">' +
         roster
-          .map((player) =>
-            link(
-              '#player/' + encodeURIComponent(player.id),
-              '№ ' + (player.number ?? '—') + ' · ' + l(player.name),
-              'team-card'
-            )
-          )
+          .map((player) => `<a class="team-card" href="#player/${E(encodeURIComponent(player.id))}">
+            <b class="club-player-number">№ ${E(player.number ?? '—')}</b>
+            <span><strong>${E(l(player.name))}</strong><small>${E(positionLabel(player.position))}</small></span></a>`)
           .join('') +
         '</div>'
       : empty(
@@ -353,7 +357,7 @@ export function playoffs() {
   return shell(
     head(
       '19.02 — 07.03.2027',
-      t('Кубокке жол', 'Путь к кубку'),
+      t('Кубокқа жол', 'Путь к кубку'),
       t(
         'Плей-оффқа барлық сегіз команда шығады. Әр кезеңнің тағдырын бір ойын шешеді.',
         'В плей-офф выходят все восемь команд. На каждой стадии всё решает один матч.'
@@ -485,7 +489,7 @@ export function standings(p) {
             .map(
               (x, i) =>
                 '<a href="#player/' +
-                E(x.id) +
+                E(encodeURIComponent(x.id)) +
                 '"><b>' +
                 String(i + 1).padStart(2, '0') +
                 '</b><span>' +
@@ -606,12 +610,23 @@ export function media(p) {
       '</div></section>'
   );
 }
-export function playerPage(id) {
-  const player = S.players.find((x) => x.id === id);
-  if (!player) return notFound();
+export function playerPage(id, params = new URLSearchParams()) {
+  const player = directoryRoster.find((x) => x.id === id);
+  const all = t('Барлық ойыншылар', 'Все игроки');
+  const directory = url('players', directoryFilters(params));
+  if (!player) return shell(back(directory, all) + head('ISKER Cup', t('Ойыншы табылмады', 'Игрок не найден')));
+  const team = L.teams.get(player.team);
+  const club = team && url('team/' + encodeURIComponent(team.id));
+  const fromDirectory = params.get('from') === 'players' || !team;
+  const summary = [l(player.hometown), l(player.profession)].filter(Boolean).join(' · ');
   return shell(
-    back('#team/' + player.team, t('Командаға', 'К команде')) +
-      head(t('Ойыншы профилі', 'Профиль игрока'), l(player.name)) +
+    '<div class="player-trail">' +
+      (fromDirectory ? back(directory, all) : back(club, name(team))) +
+      (fromDirectory && team ? link(club, name(team), 'mini-link') : !fromDirectory ? link('#players', all, 'mini-link') : '') +
+      '</div>' +
+      head(player.demo ? t('Сынақ профилі · Ойдан шығарылған ойыншы', 'Тестовый профиль · Вымышленный игрок') :
+        t('Ойыншы профилі', 'Профиль игрока'), l(player.name), summary) +
+      (l(player.bio) ? `<p class="player-bio">${E(l(player.bio))}</p>` : '') +
       '<div id="player"></div>'
   );
 }

@@ -19,7 +19,9 @@ import {
 import { createHallModel } from '../scenes/arena/court-model.js';
 import { kitColors, kitDirectory, lockerPhoto, lockerProfile } from '../src/kits.js';
 import { assetTeam, setData } from '../src/ui.js';
-import { teamPage } from '../src/views.js';
+import { displayRoster } from '../src/demo-rosters.js';
+import { playersPage } from '../src/players.js';
+import { playerPage, teamPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('publishing a substitution updates one bench atomically and accepts a withdrawn lineup', () => {
@@ -232,4 +234,46 @@ test('each locker has two distinct studio views and shares the door used for its
     images.add(bytes.toString('base64'));
   }
   assert.equal(images.size, paths.length);
+});
+
+test('test rosters cover eight clubs and an official registration replaces only its own examples', () => {
+  const s = { ...season, players: [] };
+  const examples = displayRoster(s);
+  assert.equal(new Set(examples.map((p) => p.id)).size, 64);
+  for (const team of s.teams) {
+    const lineup = examples.filter((p) => p.team === team.id);
+    assert.equal(new Set(lineup.map((p) => p.number)).size, 8);
+    assert.equal(new Set(lineup.map((p) => p.position)).size, 5);
+    assert.ok(lineup.every((p) => p.demo && p.name.kk && p.name.ru && p.bio.kk && p.bio.ru && !p.stats));
+  }
+  assert.equal(s.players.length, 0);
+  s.players = [{id: 'confirmed/0', team: 'isker', name: 'Example', number: 0, position: 'PG'}];
+  setData(s);
+  assert.equal(displayRoster(s).length, 57);
+  assert.deepEqual(displayRoster(s).filter((p) => p.team === 'isker'), s.players);
+  assert.doesNotMatch(teamPage('isker'), /demo-isker/);
+  assert.match(teamPage('isker'), /confirmed%2F0/);
+  assert.match(playerPage('demo-isker-7'), /#players/);
+  assert.doesNotMatch(playerPage('demo-isker-7'), /id="player"/);
+  assert.match(playerPage('confirmed/0'), /id="player"/);
+  assert.doesNotMatch(playersPage(new URLSearchParams('team=isker')), /data-roster-player="demo-/);
+  const league = makeLeague({...s, draw: {1: 'supros'}});
+  assert.deepEqual(courtPlayers({...s.matches[0], onCourt: {home: ['demo-supros-4']}}, s, league, 'home'), []);
+  setData(season);
+});
+
+test('the directory filters bilingual names, cities and positions, paginates and preserves the profile return URL', () => {
+  setData({ ...season, players: [] });
+  const page = (params) => playersPage(new URLSearchParams(params));
+  assert.equal((page('').match(/data-roster-player=/g) || []).length, 12);
+  assert.equal((page('page=6').match(/data-roster-player=/g) || []).length, 4);
+  assert.equal((page('team=egmg&position=PG').match(/data-roster-player=/g) || []).length, 2);
+  for (const q of ['жуматаев арман', 'Жұматаев', 'АРМАН АТЫРАУ', 'ISKER арман']) {
+    assert.match(page('q=' + encodeURIComponent(q)), /data-roster-player="demo-isker-7"/);
+  }
+  assert.doesNotMatch(page('q=xxxxxx'), /data-roster-player=/);
+  const filters = new URLSearchParams('from=players&team=egmg&position=PG');
+  assert.match(playerPage('demo-egmg-0', filters), /href="#players\?team=egmg&amp;position=PG"/);
+  assert.match(playerPage('demo-egmg-0', filters), /href="#team\/egmg"/);
+  setData(season);
 });
