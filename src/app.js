@@ -2,10 +2,12 @@ import * as U from './ui.js';
 import * as V from './views.js';
 import { icsFile } from './league.js';
 import { icon } from './graphics.js';
+import { pageMotion } from './motion.js';
 
 const main = document.getElementById('content'),
   mast = document.getElementById('mast'),
   foot = document.getElementById('foot');
+let removeMotion = null;
 let disposed = null,
   renderId = 0,
   previousRoute = '',
@@ -37,10 +39,20 @@ function route() {
   } catch {
     decoded = '';
   }
+  const params = new URLSearchParams(idx === -1 ? '' : value.slice(idx + 1));
+  if (page === 'playbook') {
+    params.set('mode', 'attack');
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname + location.search + '#home?' + params
+    );
+    return { page: 'home', id: '', p: params, path: 'home' };
+  }
   return {
     page: page || 'home',
     id: decoded,
-    p: new URLSearchParams(idx === -1 ? '' : value.slice(idx + 1)),
+    p: params,
     path,
   };
 }
@@ -67,7 +79,7 @@ function frame(page) {
     '<a class="brand" href="#home" aria-label="ISKER Cup · ' +
     n.home +
     '"><img width="40" height="40" src="/assets/mark.svg" alt=""><span>ISKER CUP<small>ATYRAU BASKETBALL</small></span></a>';
-  const nav = ['calendar', 'teams', 'standings', 'playoffs', 'playbook', 'media', 'about']
+  const nav = ['calendar', 'teams', 'standings', 'playoffs', 'media', 'about']
     .map((k) => navLink(k, n[k], active))
     .join('');
   mast.innerHTML =
@@ -146,7 +158,12 @@ async function mount(page, id, token, p, savedArena) {
     args = {
       ...options,
       teams: U.season.teams.map(U.assetTeam),
-      onTeam: (teamId) => (location.hash = 'team/' + teamId),
+      selected: p.get('team'),
+      onSelect: (teamId) => {
+        p.set('team', teamId);
+        history.replaceState(history.state, '', U.url('teams', Object.fromEntries(p)));
+      },
+      onTeam: (teamId) => (location.hash = 'team/' + encodeURIComponent(teamId)),
     };
   }
   if (page === 'playoffs') {
@@ -168,11 +185,6 @@ async function mount(page, id, token, p, savedArena) {
         }
       },
     };
-  }
-  if (page === 'playbook') {
-    element = 'playbook';
-    module = await import('../scenes/playbook.js');
-    fn = module.mountPlaybook;
   }
   if (page === 'match') {
     const m = U.league.matches.get(Number(id));
@@ -227,6 +239,8 @@ function render({ reason = 'route' } = {}) {
     keepFilter = document.activeElement?.dataset?.filter;
   const savedArena = r.page === 'home' && reason === 'lang' ? disposed?.snapshot?.() : null;
   if (disposed) disposed();
+  removeMotion?.();
+  removeMotion = null;
   disposed = null;
   const lookup = {
     home: V.home,
@@ -237,7 +251,6 @@ function render({ reason = 'route' } = {}) {
     match: () => V.matchPage(r.id),
     ticket: () => V.ticketPage(r.id),
     playoffs: V.playoffs,
-    playbook: V.playbook,
     media: () => V.media(r.p),
     player: () => V.playerPage(r.id),
     about: V.about,
@@ -250,17 +263,21 @@ function render({ reason = 'route' } = {}) {
     r.page === 'home'
       ? 'ISKER Cup 5×5 · Атырау'
       : (title || V.pageNames()[r.page] || 'ISKER Cup') + ' · ISKER Cup 5×5';
-  mount(r.page, r.id, token, r.p, savedArena).catch((err) => {
-    if (token !== renderId) return;
-    console.error('Scene unavailable', err);
-    const region = main.querySelector('#arena,#playbook,#trophy,#desk,#lockers,#ticket,#player');
-    if (region && !region.children.length)
-      region.innerHTML = U.empty(
-        'grid',
-        U.t('Көріністі қайта жүктеңіз', 'Обновите сцену'),
-        U.t('Бетті жаңартыңыз.', 'Перезагрузите страницу.')
-      );
-  });
+  mount(r.page, r.id, token, r.p, savedArena)
+    .catch((err) => {
+      if (token !== renderId) return;
+      console.error('Scene unavailable', err);
+      const region = main.querySelector('#arena,#trophy,#desk,#lockers,#ticket,#player');
+      if (region && !region.children.length)
+        region.innerHTML = U.empty(
+          'grid',
+          U.t('Көріністі қайта жүктеңіз', 'Обновите сцену'),
+          U.t('Бетті жаңартыңыз.', 'Перезагрузите страницу.')
+        );
+    })
+    .finally(() => {
+      if (token === renderId) removeMotion = pageMotion(main, r.page);
+    });
   if (previousRoute && previousRoute !== r.path && reason === 'route') {
     window.scrollTo({ top: 0, behavior: 'instant' });
     main.focus({ preventScroll: true });

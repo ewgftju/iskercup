@@ -2,7 +2,15 @@ import * as U from '../src/ui.js';
 import { arenaMatch, courtPlayers } from '../src/league.js';
 import { icon } from '../src/graphics.js';
 import { eveningPanel, practicePanel, benchLabel } from '../src/arena-panel.js';
-import { createCourtArt, COURT_SPOTS } from './arena/court-art.js';
+import {
+  createHallCamera,
+  frameCourt,
+  COURT_SPOTS,
+  BOARD_FACE,
+  BASE_PITCH,
+} from './arena/hall-camera.js';
+import { mountHallRenderer } from './arena/hall-renderer.js';
+import { mountOrbit } from './arena/orbit.js';
 import { possessions, drawPossession, passTargets } from './arena/possession.js';
 
 const { t, E } = U;
@@ -41,7 +49,7 @@ function zoneLink(spot, contents, className, match, selected) {
 
 function layout() {
   const title = U.lang === 'ru' ? 'Арена <em>ISKER CUP</em>' : '<em>ISKER CUP</em> аренасы';
-  return `<div class="shell ar-shell">
+  return `<div class="ar-air" aria-hidden="true"><div class="ar-distant-lines"></div><div class="ar-ball-halo"></div><div class="ar-light-shaft"></div></div><div class="shell ar-shell">
     <header class="ar-header">
       <div><div class="ar-kicker"><i></i>${t('Атырау · Әуесқой баскетбол лигасы 5×5', 'Атырау · Любительская баскетбольная лига 5×5')}</div><h1>${title}</h1></div>
       <div class="ar-modes" role="group" aria-label="${t('Алаң режимі', 'Режим площадки')}">
@@ -54,12 +62,13 @@ function layout() {
         <div class="ar-brow"><span class="ar-caption">${icon('court', 16)}<span data-caption></span></span>
           <div class="ar-orbit" role="group" aria-label="${t('Алаң көрінісі', 'Ракурс площадки')}">
             <button type="button" data-turn="-1" aria-label="${t('Солға бұру', 'Повернуть зал влево')}" title="${t('Солға бұру', 'Повернуть зал влево')}">${mirror(icon('chev', 15))}</button>
-            <button type="button" data-turn="0" aria-label="${t('Бастапқы ракурс', 'Исходный ракурс')}" title="${t('Бастапқы ракурс', 'Исходный ракурс')}">${icon('rotate', 15)}</button>
+            <button type="button" data-turn="0" aria-label="${t('Бастапқы ракурс', 'Исходный ракурс')}" title="${t('Бастапқы ракурс', 'Исходный ракурс')}">${icon('rotate', 15)}<span aria-hidden="true">360°</span></button>
+            <button type="button" data-tilt aria-pressed="false" aria-label="${t('Жоғарыдан қарау', 'Вид сверху')}" title="${t('Жоғарыдан қарау', 'Вид сверху')}">${icon('layers', 15)}</button>
             <button type="button" data-turn="1" aria-label="${t('Оңға бұру', 'Повернуть зал вправо')}" title="${t('Оңға бұру', 'Повернуть зал вправо')}">${icon('chev', 15)}</button>
           </div>
         </div>
-        <div class="ar-drawing" tabindex="0" role="group" aria-label="${t('Алаң. Бұру үшін солға немесе оңға бағыттамасын бас.', 'Площадка. Стрелки влево и вправо поворачивают зал.')}">
-          <svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-art></g><g data-zone></g><g data-play></g></svg>
+        <div class="ar-drawing" tabindex="0" role="group" aria-label="${t('Алаңды сүйреп айналдыр. Бағыттау пернелері ракурсты өзгертеді, Home бастапқы көріністі қайтарады.', 'Тяни, чтобы вращать зал. Стрелки меняют поворот и наклон, Home возвращает исходный вид.')}">
+          <div class="ar-model" data-model aria-hidden="true"></div><svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-zone></g><g data-play></g><g data-guides></g></svg>
           <div class="ar-pins" data-pins></div>
         </div>
         <div class="ar-toolbar"><div class="ar-legend" data-legend></div><span class="ar-courtnote" data-courtnote></span></div>
@@ -86,14 +95,11 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   let choice = saved?.choice ?? null,
     progress = choice === null ? 0 : 1;
   let yaw = saved?.yaw || 0,
-    paintedYaw = null,
-    art,
-    camera;
-  let actionFrame = 0,
-    orbitFrame = 0,
-    targetYaw = yaw,
-    drag = null;
-  const poses = new Map();
+    pitch = saved?.pitch ?? BASE_PITCH;
+  let art,
+    camera,
+    actionFrame = 0,
+    sceneFrame = 0;
   const compact = matchMedia('(max-width: 760px)');
   let floorPlayers = [];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -101,12 +107,24 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   const find = (selector) => host.querySelector(selector);
   const drawing = find('.ar-drawing'),
     surface = find('[data-surface]');
-  const artLayer = find('[data-art]'),
-    zoneLayer = find('[data-zone]'),
+  const zoneLayer = find('[data-zone]'),
     playLayer = find('[data-play]');
   const pinLayer = find('[data-pins]'),
     sheet = find('#ar-sheet'),
     legend = find('[data-legend]');
+
+  const renderer = mountHallRenderer(find('[data-model]'), () => {
+    if (!sceneFrame)
+      sceneFrame = requestAnimationFrame(() => {
+        sceneFrame = 0;
+        drawCamera();
+      });
+  });
+  const removeOrbit = mountOrbit(drawing, find('.ar-orbit'), { yaw, pitch }, (a, b) => {
+    yaw = a;
+    pitch = b;
+    drawCamera();
+  });
 
   function remember() {
     const search = new URLSearchParams();
@@ -156,53 +174,62 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   }
 
   function drawCamera() {
-    if (paintedYaw !== yaw) {
-      if (!poses.has(yaw)) poses.set(yaw, createCourtArt(yaw));
-      art = poses.get(yaw);
-      artLayer.innerHTML = art.markup;
-      paintedYaw = yaw;
-    }
-    const [ox, oy, width, height] = art.viewBox.split(/\s+/).map(Number);
-    camera = [ox, oy, width, height];
-    if (mode === 'attack') {
-      const ratio = compact.matches ? 1.31 : width / height;
-      const corners = [art.project(12.425, 0, 3.1)];
-      for (const x of [2, 14]) for (const z of [-7.25, 7.25]) corners.push(art.project(x, z, 0.55));
-      const xs = corners.map(([x]) => x),
-        ys = corners.map(([, y]) => y);
-      const left = Math.min(...xs),
-        top = Math.min(...ys);
-      const spanX = Math.max(...xs) - left,
-        spanY = Math.max(...ys) - top;
-      const w = Math.max(spanX + width * 0.062, (spanY + height * 0.11) * ratio),
-        h = w / ratio;
-      camera = [left + (spanX - w) / 2, top + (spanY - h) / 2, w, h];
-    }
+    art = createHallCamera(yaw, pitch);
+    const attack = mode === 'attack';
+    camera = frameCourt(art, attack, compact.matches);
     drawing.style.aspectRatio = `${camera[2]} / ${camera[3]}`;
     surface.setAttribute('viewBox', camera.join(' '));
-    for (const board of artLayer.querySelectorAll('[data-court-readout],[data-court-board]')) {
-      board.textContent = mode === 'attack' ? '5 × 5' : scoreText(match);
-    }
-    const terminal = artLayer.querySelector('[data-terminal]');
-    if (mode === 'match' && match) terminal?.setAttribute('data-spot', 'desk');
-    else terminal?.removeAttribute('data-spot');
+    const tint = (id) => {
+      const value = match && U.league.resolve(match[id])?.color;
+      return /^#[0-9a-f]{6}$/i.test(value) ? value : null;
+    };
+    renderer.render(art, camera, {
+      attack,
+      score: attack ? '5 × 5' : scoreText(match),
+      home: tint('home'),
+      away: tint('away'),
+    });
     paintZones();
     paintPlay();
-    for (const btn of pinLayer.children) {
-      const spotId = btn.dataset.spot;
-      let p;
-      if (spotId) p = COURT_SPOTS[spotId];
-      else if (btn.hasAttribute('data-athlete'))
-        p = floorPlayers[Number(btn.dataset.athlete)].point;
-      else p = passTargets(drill)[Number(btn.dataset.pass)].point;
-      const [x, y] = art.project(...p);
-      btn.style.left = `${(100 * (x - camera[0])) / camera[2]}%`;
-      btn.style.top = `${(100 * (y - camera[1])) / camera[3]}%`;
+    const w = drawing.clientWidth,
+      h = drawing.clientHeight;
+    const markers = Array.from(pinLayer.children).map((btn) => {
+      const id = btn.dataset.spot;
+      const point = id
+        ? COURT_SPOTS[id]
+        : btn.hasAttribute('data-athlete')
+          ? floorPlayers[Number(btn.dataset.athlete)].point
+          : passTargets(drill)[Number(btn.dataset.pass)].point;
+      const [x, y] = art.project(...point);
+      return { btn, id, x, y, dx: 0, dy: 0 };
+    });
+    // Keep the bench targets distinct even when the sideline is seen end-on.
+    const benches = markers.filter((m) => m.id);
+    for (let i = 0; i < benches.length; i++)
+      for (let j = i + 1; j < benches.length; j++) {
+        const a = benches[i],
+          b = benches[j];
+        const dx = ((b.x - a.x) * w) / camera[2] + b.dx - a.dx,
+          dy = ((b.y - a.y) * h) / camera[3] + b.dy - a.dy;
+        const length = Math.hypot(dx, dy);
+        if (length >= 41) continue;
+        const spread = (Math.sqrt(Math.max(0, 41 * 41 - dy * dy)) - Math.abs(dx)) * 0.52;
+        const sign = Math.abs(dx) > 1 ? Math.sign(dx) : 1;
+        a.dx -= spread * sign;
+        b.dx += spread * sign;
+      }
+    const leaders = [];
+    for (const { btn, x, y, dx, dy } of markers) {
+      const x2 = x + (dx * camera[2]) / Math.max(w, 1),
+        y2 = y + (dy * camera[3]) / Math.max(h, 1);
+      btn.style.left = `${(100 * (x2 - camera[0])) / camera[2]}%`;
+      btn.style.top = `${(100 * (y2 - camera[1])) / camera[3]}%`;
+      if (Math.abs(dx) > 1)
+        leaders.push(
+          `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#dac7a7" stroke-width="1.7"/>`
+        );
     }
-    for (const b of host.querySelectorAll('[data-turn]')) {
-      const turn = Number(b.dataset.turn);
-      b.setAttribute('aria-disabled', String(turn === 0 ? yaw === 0 : yaw === 15 * turn));
-    }
+    find('[data-guides]').innerHTML = leaders.join('');
   }
 
   function paintZones() {
@@ -210,22 +237,27 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       zoneLayer.replaceChildren();
       return;
     }
-    zoneLayer.innerHTML = spots
-      .map((id) => {
-        const [x, z] = COURT_SPOTS[id],
-          size = id === 'desk' ? 1.65 : 2.55;
-        // A footprint on the physical object is also clickable, beside its labelled pin.
-        const outline = [
-          [-size, -0.62],
-          [size, -0.62],
-          [size, 0.68],
-          [-size, 0.68],
-        ]
-          .map(([dx, dz]) => art.project(x + dx, z + dz, 0.12).join(','))
-          .join(' ');
-        return `<polygon class="ar-footprint${spot === id ? ' selected' : ''}" data-spot="${id}" points="${outline}"/>`;
-      })
-      .join('');
+    const board = BOARD_FACE.map(([x, z, h]) =>
+      art.project(x, z + (art.near[1] < 0 ? -0.33 : 0), h).join(',')
+    ).join(' ');
+    zoneLayer.innerHTML =
+      `<polygon class="ar-board-hit" data-spot="desk" points="${board}" />` +
+      spots
+        .map((id) => {
+          const [x, z] = COURT_SPOTS[id],
+            size = id === 'desk' ? 1.65 : 2.55;
+          // A footprint on the physical object is also clickable, beside its labelled pin.
+          const outline = [
+            [-size, -0.62],
+            [size, -0.62],
+            [size, 0.68],
+            [-size, 0.68],
+          ]
+            .map(([dx, dz]) => art.project(x + dx, z + dz, 0.12).join(','))
+            .join(' ');
+          return `<polygon class="ar-footprint${spot === id ? ' selected' : ''}" data-spot="${id}" points="${outline}"/>`;
+        })
+        .join('');
   }
 
   function controls() {
@@ -359,19 +391,9 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     actionFrame = 0;
     if (choice !== null) progress = 1;
   }
-  function rotate(angle) {
-    targetYaw = clamp(Math.round(angle / 3) * 3, -15, 15);
-    if (orbitFrame || targetYaw === yaw) return;
-    orbitFrame = requestAnimationFrame(() => {
-      orbitFrame = 0;
-      if (targetYaw === yaw) return;
-      yaw = targetYaw;
-      drawCamera();
-    });
-  }
   function onClick(event) {
     const el = event.target.closest(
-      '[data-mode],[data-game],[data-step],[data-spot],[data-turn],[data-pass],[data-replay],[data-next],[data-overview]'
+      '[data-mode],[data-game],[data-step],[data-spot],[data-pass],[data-replay],[data-next],[data-overview]'
     );
     if (!el || !host.contains(el)) return;
     if (el.hasAttribute('data-mode')) {
@@ -380,11 +402,6 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       mode = el.dataset.mode;
       remember();
       render();
-      return;
-    }
-    if (el.hasAttribute('data-turn')) {
-      const by = Number(el.dataset.turn);
-      rotate(by ? targetYaw + by * 6 : 0);
       return;
     }
     if (el.hasAttribute('data-pass')) {
@@ -434,59 +451,21 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   function onChange(e) {
     if (e.target.matches('[data-day]')) setGame(arenaMatch(U.season.matches, e.target.value));
   }
-  function down(e) {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest('button,a,[data-spot]')) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: yaw, active: false };
-  }
-  function move(e) {
-    if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (!drag.active) {
-      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
-        drag = null;
-        return;
-      }
-      if (Math.abs(dx) < 7) return;
-      drawing.setPointerCapture(e.pointerId);
-      drag.active = true;
-    }
-    rotate(drag.start + (dx / drawing.clientWidth) * 65);
-  }
-  function up() {
-    drag = null;
-  }
-  function onKey(e) {
-    if (e.target !== drawing || !['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) return;
-    e.preventDefault();
-    rotate(e.key === 'Home' ? 0 : targetYaw + (e.key === 'ArrowLeft' ? -6 : 6));
-  }
   compact.addEventListener('change', drawCamera);
   host.addEventListener('click', onClick);
   host.addEventListener('change', onChange);
-  drawing.addEventListener('pointerdown', down);
-  drawing.addEventListener('pointermove', move);
-  drawing.addEventListener('pointerup', up);
-  drawing.addEventListener('pointercancel', up);
-  drawing.addEventListener('lostpointercapture', up);
-  drawing.addEventListener('keydown', onKey);
   render();
 
   function dispose() {
     stopPlay();
-    cancelAnimationFrame(orbitFrame);
+    cancelAnimationFrame(sceneFrame);
+    removeOrbit();
+    renderer.dispose();
     compact.removeEventListener('change', drawCamera);
     host.removeEventListener('click', onClick);
     host.removeEventListener('change', onChange);
-    drawing.removeEventListener('pointerdown', down);
-    drawing.removeEventListener('pointermove', move);
-    drawing.removeEventListener('pointerup', up);
-    drawing.removeEventListener('pointercancel', up);
-    drawing.removeEventListener('lostpointercapture', up);
-    drawing.removeEventListener('keydown', onKey);
-    poses.clear();
   }
-  dispose.snapshot = () => ({ locked, matchId: match?.id, mode, spot, drill, choice, yaw });
+  dispose.snapshot = () => ({ locked, matchId: match?.id, mode, spot, drill, choice, yaw, pitch });
   dispose.update = () => {
     match = (locked && U.league.matches.get(match?.id)) || arenaMatch(U.season.matches);
     render();

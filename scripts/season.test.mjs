@@ -10,8 +10,15 @@ import {
   arenaMatch,
   courtPlayers,
 } from '../src/league.js';
-import { createCourtArt, COURT_SPOTS } from '../scenes/arena/court-art.js';
+import {
+  createHallCamera,
+  frameCourt,
+  COURT_SPOTS,
+  shortestTurn,
+} from '../scenes/arena/hall-camera.js';
+import { createHallModel } from '../scenes/arena/court-model.js';
 import { possessions, passTargets, drawPossession } from '../scenes/arena/possession.js';
+import { kitColors } from '../scenes/lockers.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('publishing a substitution updates one bench atomically and accepts a withdrawn lineup', () => {
@@ -52,8 +59,8 @@ test('the hall follows the game on court and lets a visitor revisit another even
   assert.equal(arenaMatch(games, '2027-01-01', before), undefined);
 });
 test('the same court projection anchors both benches and every playable pass', () => {
-  const front = createCourtArt(0),
-    side = createCourtArt(15);
+  const front = createHallCamera(0),
+    side = createHallCamera(105);
   for (const point of Object.values(COURT_SPOTS)) {
     assert.notDeepEqual(front.project(...point), side.project(...point));
     assert.ok(side.project(...point).every(Number.isFinite));
@@ -68,6 +75,39 @@ test('the same court projection anchors both benches and every playable pass', (
     assert.equal(new Set([start, ...results]).size, 3);
     for (const image of results) assert.doesNotMatch(image, /NaN|undefined|Infinity/);
   }
+});
+test('a full orbit closes the circle and the GPU and clickable map agree from every side', () => {
+  const anchors = [...Object.values(COURT_SPOTS), [12.425, 0, 3.05]];
+  for (const pitch of [19, 33, 61, 69]) {
+    for (const angle of [-721, -1, 0, 36, 89, 180, 270, 359, 360, 719]) {
+      const c = createHallCamera(angle, pitch),
+        turn = createHallCamera(angle + 360, pitch);
+      const [x, y, w, h] = frameCourt(c, true, true),
+        matrix = c.matrix([x, y, w, h]);
+      for (const p of anchors) {
+        const [sx, sy] = c.project(...p),
+          [sx2, sy2] = turn.project(...p);
+        assert.ok(Math.hypot(sx2 - sx, sy2 - sy) < 0.00001);
+        const [a, b, z] = p;
+        const px = matrix[0] * a + matrix[4] * b + matrix[8] * z + matrix[12];
+        const py = matrix[1] * a + matrix[5] * b + matrix[9] * z + matrix[13];
+        assert.ok(Math.abs(sx - (x + ((px + 1) * w) / 2)) < 0.0001);
+        assert.ok(Math.abs(sy - (y + ((1 - py) * h) / 2)) < 0.0001);
+      }
+    }
+  }
+  assert.equal(shortestTurn(359, 1), 2);
+  const m = createHallModel();
+  for (const f of m.faces) {
+    assert.ok(
+      f.points.length >= 3 && f.points.every((p) => p.length === 3 && p.every(Number.isFinite))
+    );
+    if (f.uv) assert.equal(f.uv.length, f.points.length);
+  }
+  assert.ok(
+    m.faces.some((f) => f.material === 'floor') &&
+      m.faces.filter((f) => f.material === 'board').length >= 2
+  );
 });
 test('published schedule contains one complete round robin and the supplied medal order', () => {
   assert.equal(season.teams.length, 8);
@@ -159,4 +199,30 @@ test('editing a protocol keeps previous events, rejects contradictory finals and
     ],
   });
   assert.equal(s.matches[0].score[0], 70);
+});
+test('every concept kit has distinct locker, front and back renders, and both interactive models ship', async () => {
+  const ids = [...kitColors.keys()];
+  assert.equal(new Set([...kitColors.values()].map(([primary]) => primary)).size, ids.length);
+  const kitFile = (path) => readFile(new URL('../assets/kits/' + path, import.meta.url));
+  for (const view of ['locker', 'front', 'back']) {
+    const bodies = await Promise.all(ids.map((id) => kitFile(view + '/' + id + '.webp')));
+    assert.equal(new Set(bodies.map((b) => b.toString('base64'))).size, ids.length);
+    for (const image of bodies) assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  }
+  for (const id of ids.filter((id) => id !== 'isker')) {
+    const image = await kitFile('map/' + id + '.webp');
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  }
+  for (const model of ['jersey', 'studio']) {
+    const bytes = await kitFile(model + '.glb');
+    assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
+    assert.equal(bytes.readUInt32LE(8), bytes.length);
+    const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+    assert.ok(gltf.meshes.length > 0);
+    assert.ok(gltf.images.every((image) => image.bufferView !== undefined));
+    if (model === 'jersey') {
+      const fabric = gltf.materials.find((m) => m.name === 'KitFabric');
+      assert.ok(fabric.normalTexture && fabric.pbrMetallicRoughness.baseColorTexture);
+    }
+  }
 });

@@ -22,7 +22,7 @@ import {
   scoreLabel,
 } from './ui.js';
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
-import { graphic, icon, wordmark } from './graphics.js';
+import { icon, wordmark } from './graphics.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
 const block = (title, action = '') =>
@@ -33,7 +33,6 @@ export const pageNames = () => ({
   teams: t('Командалар', 'Команды'),
   standings: t('Кесте', 'Таблица'),
   playoffs: t('Плей-офф', 'Плей-офф'),
-  playbook: t('3D-алаң', '3D-площадка'),
   media: t('Медиа', 'Медиа'),
   about: t('Лига туралы', 'О лиге'),
   ticket: t('Кеш билеті', 'Билет вечера'),
@@ -79,16 +78,10 @@ function partners() {
 }
 export function home() {
   const opening = arenaMatch(S.matches);
-  const card = (type, path, name, desc) =>
-    '<a class="feature" href="' +
-    path +
-    '">' +
-    graphic(type) +
-    '<div><h3>' +
-    E(name) +
-    '</h3><p>' +
-    E(desc) +
-    '</p></div></a>';
+  const final = S.matches.find((m) => m.stage === 'final');
+  const card = (type, path, title, desc) => `<a class="league-tile tile-${type}" href="${path}">
+    <img class="league-tile-art" src="/assets/arena/${type}.svg" width="780" height="320" loading="lazy" decoding="async" alt="">
+    <div class="league-tile-copy"><h3>${E(title)}</h3><p>${E(desc)}</p></div></a>`;
   return (
     '<section id="arena" class="arena"><div class="shell ar-fallback"><p>' +
     t('Атырау · Әуесқой баскетбол лигасы', 'Атырау · Любительская баскетбольная лига') +
@@ -103,37 +96,29 @@ export function home() {
       : '') +
     link('#calendar', t('Ойын күнтізбесі', 'Календарь матчей'), 'ar-fallback-link', 'calendar') +
     '</div></section>' +
+    '<div class="home-below"><div class="league-print" aria-hidden="true"><svg viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M-85 65 405-170 1415 317 925 552zM160-52l1010 487m-469-480L214 194"/><ellipse cx="653" cy="233" rx="220" ry="104" transform="rotate(24 653 233)"/><path data-seam d="M-100 377C155 314 103 106 356 116S760 465 1074 293s257-216 488-165" stroke-dasharray="7 10"/></g><g data-trace-ball><circle r="14" fill="currentColor"/><path d="M-13-4q12 3 25 0M-5-12q8 14 1 25M9-9Q-6-3-11 7" fill="none" stroke="var(--paper)" stroke-width="1.6"/></g></svg></div>' +
     shell(
-      '<section class="home-section">' +
+      '<section class="home-section league-routes">' +
         block(t('Лига ішінде', 'Внутри лиги')) +
-        '<div class="features">' +
-        card(
-          'plays',
-          '#playbook',
-          t('Плеймейкер көзімен', 'Глазами разыгрывающего'),
-          t(
-            'Шабуылды бастап, пасты кімге беруді таңда.',
-            'Разыграй пик-н-ролл и выбери адресата передачи.'
-          )
-        ) +
+        '<div class="league-gallery">' +
         card(
           'lockers',
           '#teams',
-          t('Командалар киім бөлмесі', 'Раздевалка команд'),
-          t('Команданың шкафын ашып, құрамын қара.', 'Открой шкафчик команды и зайди в её профиль.')
+          t('Киім бөлмесі', 'Раздевалка команд'),
+          t('Ойыншылар мен өтінімдер', 'Игроки и заявки на сезон')
         ) +
         card(
-          'trophy',
+          'cup',
           '#playoffs',
           t('Кубокке жол', 'Путь к кубку'),
-          t(
-            'Сегіз доғадан жиналған кубок пен плей-офф торы.',
-            'Кубок из восьми дуг и сетка плей-офф.'
-          )
+          final
+            ? t('Плей-офф торы · финал ', 'Сетка плей-офф · финал ') + date(final.date)
+            : t('Плей-офф торы', 'Сетка плей-офф')
         ) +
         '</div></section>' +
         partners()
-    )
+    ) +
+    '</div>'
   );
 }
 export function calendar(p) {
@@ -226,8 +211,7 @@ export function teams() {
       t('Лига командалары', 'Команды лиги'),
       t('Сегіз команданың алдын ала тізімі.', 'Предварительный состав участников сезона.')
     ) +
-      '<div id="lockers"></div><section class="section">' +
-      block(t('Команда профильдері', 'Профили команд')) +
+      '<div id="lockers">' +
       '<div class="teams-grid">' +
       S.teams
         .map(
@@ -245,7 +229,7 @@ export function teams() {
             '</a>'
         )
         .join('') +
-      '</div></section>'
+      '</div></div>'
   );
 }
 export function teamPage(id) {
@@ -255,7 +239,7 @@ export function teamPage(id) {
     roster = S.players.filter((p) => p.team === id),
     r = L.standings().find((r) => r.team.id === id);
   return shell(
-    back('#teams', t('Барлық командалар', 'Все команды')) +
+    back('#teams?team=' + encodeURIComponent(id), t('Барлық командалар', 'Все команды')) +
       '<header class="team-profile">' +
       teamMark(team, 'profile') +
       '<div><span class="kicker">' +
@@ -438,18 +422,6 @@ export function cupPath(id) {
     content +
     link('#team/' + id, t('Команда профилі', 'Профиль команды'), 'mini-link') +
     '</div></div>'
-  );
-}
-export function playbook() {
-  return shell(
-    head(
-      t('Тактика · 5×5', 'Тактика · 5×5'),
-      t('Плеймейкер көзімен', 'Глазами разыгрывающего'),
-      t(
-        'Пик-н-роллды жоғарыдан қарап, қорғаушы қозғалған сәтте пасты кімге беруді таңда.',
-        'Посмотри пик-н-ролл сверху, затем займи место разыгрывающего и выбери, кому отдать передачу.'
-      )
-    ) + '<div id="playbook"></div>'
   );
 }
 export function standings(p) {
