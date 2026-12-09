@@ -1,0 +1,768 @@
+import {
+  season as S,
+  league as L,
+  lang,
+  t,
+  E,
+  l,
+  date,
+  stage,
+  name,
+  link,
+  head,
+  back,
+  teamMark,
+  empty,
+  matchRow,
+  groupRows,
+  selectField,
+  assetTeam,
+  publicUrl,
+  status,
+  scoreLabel,
+} from './ui.js';
+import { upcomingDay, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
+import { graphic, icon, wordmark } from './graphics.js';
+const liveDay = () => upcomingDay(S.matches);
+const listDays = () => [...new Set(S.matches.map((m) => m.date))];
+const shell = (x) => '<div class="shell">' + x + '</div>';
+const block = (title, action = '') =>
+  '<div class="block-head"><h2>' + E(title) + '</h2>' + action + '</div>';
+const itemLink = (id) => '#match/' + id;
+export const pageNames = () => ({
+  home: t('Басты бет', 'Главная'),
+  calendar: t('Күнтізбе', 'Календарь'),
+  teams: t('Командалар', 'Команды'),
+  standings: t('Кесте', 'Таблица'),
+  playoffs: t('Плей-офф', 'Плей-офф'),
+  playbook: t('3D-алаң', '3D-площадка'),
+  media: t('Медиа', 'Медиа'),
+  about: t('Лига туралы', 'О лиге'),
+  ticket: t('Кеш билеті', 'Билет вечера'),
+  match: t('Матч орталығы', 'Матч-центр'),
+});
+const external = (href, label, cl = 'quiet') =>
+  publicUrl(href)
+    ? '<a class="' +
+      cl +
+      '" href="' +
+      E(publicUrl(href)) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      E(label) +
+      '</a>'
+    : '';
+function partners() {
+  const items = [
+    ['isker', 'ISKER', 'https://isker-group.com/ru'],
+    ['supros', 'SUPROS', 'https://supros.kz/'],
+    ['yeta', 'YETA', 'https://yeta.global/'],
+    ['barsy', 'BC Barsy', 'https://barsy-atyrau.vercel.app/'],
+  ];
+  return (
+    '<section class="partners">' +
+    block(t('Лига серіктестері', 'Партнёры лиги')) +
+    '<div class="partner-row">' +
+    items
+      .map(
+        ([id, n, url]) =>
+          '<a href="' +
+          url +
+          '" target="_blank" rel="noopener noreferrer" aria-label="' +
+          E(n) +
+          '"><img loading="lazy" src="/assets/brands/' +
+          id +
+          '.webp" alt="' +
+          E(n) +
+          '"></a>'
+      )
+      .join('') +
+    '</div></section>'
+  );
+}
+export function home() {
+  const day = liveDay(),
+    games = S.matches.filter((m) => m.date === day);
+  const eastern = day.startsWith('2026') ? '2026' : '2027';
+  const card = (type, path, name, desc) =>
+    '<a class="feature" href="' +
+    path +
+    '">' +
+    graphic(type) +
+    '<div><h3>' +
+    E(name) +
+    '</h3><p>' +
+    E(desc) +
+    '</p></div></a>';
+  return (
+    '<section class="hero"><div class="shell hero-grid"><div class="hero-copy"><div class="kicker"><i></i>' +
+    t('АТЫРАУ · 2026/27 МАУСЫМЫ', 'АТЫРАУ · СЕЗОН 2026/27') +
+    '</div><h1 aria-label="ISKER Cup 5×5">' +
+    wordmark() +
+    '<span class="five">5×5</span></h1><p>' +
+    t(
+      'Атыраудың ересектер арасындағы әуесқой баскетбол лигасы',
+      'Взрослая любительская баскетбольная лига Атырау'
+    ) +
+    '</p><div class="hero-actions">' +
+    link('#calendar', t('Ойын күнтізбесі', 'Календарь матчей'), 'btn primary', 'calendar') +
+    link('#teams', t('Командалар', 'Команды'), 'btn bare') +
+    '</div></div><div id="hero-scene" class="hero-scene"><img class="hero-still" src="/assets/shot/poster.webp" alt="' +
+    t('Доп лақтыратын ойыншы', 'Игрок перед броском') +
+    '"></div></div></section>' +
+    '<div class="season-band"><div class="shell"><div><strong>18.12.26 <em>—</em> 07.03.27</strong><span>' +
+    t('Маусым күндері', 'Даты сезона') +
+    '</span></div><div><strong>08</strong><span>' +
+    t('Команда', 'Команд') +
+    '</span></div><div><strong>36</strong><span>' +
+    t('Ойын', 'Матчей') +
+    '</span></div><div><strong>18</strong><span>' +
+    t('Ойын күні', 'Игровых дней') +
+    '</span></div></div></div>' +
+    shell(
+      '<section class="home-section">' +
+        block(
+          t('Ойын кеші', 'Игровой вечер'),
+          link('#calendar', t('Барлық ойындар', 'Все матчи'), 'mini-link', 'calendar')
+        ) +
+        '<div class="evening"><div class="even-date"><span>' +
+        E(date(day, 'weekday')) +
+        '</span><b>' +
+        day.slice(-2) +
+        '</b><strong>' +
+        E(date(day, 'month')) +
+        ' ' +
+        eastern +
+        '</strong></div><div class="even-body"><span class="kicker">' +
+        E(stage(games[0].stage)) +
+        ' · ' +
+        t('Атырау уақыты', 'Время Атырау') +
+        '</span>' +
+        games
+          .map(
+            (m) =>
+              '<a href="#match/' +
+              m.id +
+              '"><strong>' +
+              E(scoreLabel(m)) +
+              '</strong><span>' +
+              E(L.side(m.home, lang)) +
+              ' <em>×</em> ' +
+              E(L.side(m.away, lang)) +
+              '</span>' +
+              icon('chev', 16) +
+              '</a>'
+          )
+          .join('') +
+        '</div><a class="stub" href="#ticket/' +
+        day +
+        '">' +
+        icon('ticket', 27) +
+        '<b>' +
+        t('Кеш билеті', 'Билет вечера') +
+        '</b><i class="bars" aria-hidden="true"></i></a></div></section>' +
+        '<section class="home-section">' +
+        block(t('3D баскетбол', 'Баскетбол в 3D')) +
+        '<div class="features">' +
+        card(
+          'plays',
+          '#playbook',
+          t('Плеймейкер көзімен', 'Глазами разыгрывающего'),
+          t(
+            'Шабуылды бастап, пасты кімге беруді таңда.',
+            'Разыграй пик-н-ролл и выбери адресата передачи.'
+          )
+        ) +
+        card(
+          'lockers',
+          '#teams',
+          t('Сегіз шкаф', 'Восемь шкафчиков'),
+          t('Команданың шкафын ашып, құрамын қара.', 'Открой шкафчик команды и зайди в её профиль.')
+        ) +
+        card(
+          'trophy',
+          '#playoffs',
+          t('Кубокке жол', 'Путь к кубку'),
+          t(
+            'Сегіз доғадан жиналған кубок пен плей-офф торы.',
+            'Кубок из восьми дуг и сетка плей-офф.'
+          )
+        ) +
+        '</div></section>' +
+        partners()
+    )
+  );
+}
+export function calendar(p) {
+  const filter = { stage: p.get('stage') || '', day: p.get('day') || '', team: p.get('team') || '' };
+  const list = S.matches.filter(
+    (m) =>
+      (!filter.stage ||
+        filter.stage === m.stage ||
+        (filter.stage === 'reg' && isRegular(m)) ||
+        (filter.stage === 'po' && !isRegular(m))) &&
+      (!filter.day || filter.day === m.date) &&
+      (!filter.team || [m.home, m.away].some((key) => L.resolve(key)?.id === filter.team))
+  );
+  const all = (label) => [['', label]];
+  const row =
+    selectField(
+      'stage',
+      t('Кезең', 'Стадия'),
+      [
+        ...all(t('Барлық кезеңдер', 'Все стадии')),
+        ['reg', t('Тұрақты маусым', 'Регулярный сезон')],
+        ...STAGES.filter((x) => x.startsWith('r')).map((x) => [x, stage(x)]),
+        ['po', 'Плей-офф'],
+        ...STAGES.filter((x) => !x.startsWith('r')).map((x) => [x, stage(x)]),
+      ],
+      filter.stage
+    ) +
+    selectField(
+      'day',
+      t('Ойын күні', 'Игровой день'),
+      [...all(t('Барлық күндер', 'Все дни')), ...listDays().map((d) => [d, date(d)])],
+      filter.day
+    ) +
+    selectField(
+      'team',
+      t('Команда', 'Команда'),
+      [...all(t('Барлық командалар', 'Все команды')), ...S.teams.map((x) => [x.id, name(x)])],
+      filter.team
+    );
+  const desc = t(
+    '18 ойын күні. Кестедегі уақыт Атырау уақытымен көрсетілген.',
+    '18 игровых дней. В расписании указано время Атырау.'
+  );
+  return shell(
+    head(t('2026/27 маусымы', 'Сезон 2026/27'), t('Ойын күнтізбесі', 'Календарь матчей'), desc) +
+      '<div class="filters">' +
+      row +
+      '</div><div class="list-meta"><b>' +
+      t('Ойын саны', 'Матчей') +
+      ' · ' +
+      list.length +
+      '</b>' +
+      (Object.values(filter).some(Boolean)
+        ? link('#calendar', t('Сүзгіні тазалау', 'Сбросить фильтры'), 'mini-link')
+        : '') +
+      '</div>' +
+      (!Object.keys(S.draw).length
+        ? '<p class="note">' +
+          t(
+            'Командалардың нөмірлері жеребе тартылғаннан кейін бекітіледі.',
+            'Номера команд определит предстартовая жеребьёвка.'
+          ) +
+          '</p>'
+        : '') +
+      (list.length
+        ? groupRows(list)
+        : empty(
+            'calendar',
+            t('Ойын табылмады', 'Матчей пока нет'),
+            filter.team && !Object.values(S.draw).includes(filter.team)
+              ? t(
+                  'Команда жеребеден кейін күнтізбеге қосылады.',
+                  'Матчи этой команды появятся после жеребьёвки.'
+                )
+              : t('Басқа кезеңді немесе күнді таңдаңыз.', 'Выбери другую стадию или игровой день.')
+          )) +
+      '<p class="footnote">' +
+      t('Жаңа жылдық үзіліс', 'Новогодняя пауза') +
+      ' · 01.01–10.01.2027</p>'
+  );
+}
+export function teams() {
+  return shell(
+    head(
+      t('2026/27 маусымы', 'Сезон 2026/27'),
+      t('Лига командалары', 'Команды лиги'),
+      t('Сегіз команданың алдын ала тізімі.', 'Предварительный состав участников сезона.')
+    ) +
+      '<div id="lockers"></div><section class="section">' +
+      block(t('Команда профильдері', 'Профили команд')) +
+      '<div class="teams-grid">' +
+      S.teams
+        .map(
+          (team) =>
+            '<a class="team-card" href="#team/' +
+            team.id +
+            '">' +
+            teamMark(team, 'large') +
+            '<div><h3>' +
+            E(name(team)) +
+            '</h3><span>' +
+            E(teamType(team.type, lang)) +
+            '</span></div>' +
+            icon('chev', 16) +
+            '</a>'
+        )
+        .join('') +
+      '</div></section>'
+  );
+}
+export function teamPage(id) {
+  const team = L.teams.get(id);
+  if (!team) return notFound();
+  const games = nextMatchesFor(id, S, L),
+    roster = S.players.filter((p) => p.team === id),
+    r = L.standings().find((r) => r.team.id === id);
+  return shell(
+    back('#teams', t('Барлық командалар', 'Все команды')) +
+      '<header class="team-profile">' +
+      teamMark(team, 'profile') +
+      '<div><span class="kicker">' +
+      E(teamType(team.type, lang)) +
+      '</span><h1>' +
+      E(name(team)) +
+      '</h1>' +
+      external(team.url, t('Команданың ресурсы', 'Ресурс команды'), 'mini-link') +
+      '</div></header>' +
+      '<div class="metrics">' +
+      [
+        [r.gp, t('Ойын', 'Игры')],
+        [r.w, t('Жеңіс', 'Победы')],
+        [r.l, t('Жеңіліс', 'Поражения')],
+        [r.pts, t('Турнирлік ұпай', 'Турнирные очки')],
+      ]
+        .map(([v, label]) => '<div><strong>' + v + '</strong><span>' + label + '</span></div>')
+        .join('') +
+      '</div>' +
+      '<section class="section">' +
+      block(t('Маусым құрамы', 'Заявка на сезон')) +
+      (roster.length
+        ? '<div class="roster">' +
+          roster
+            .map((player) =>
+              link(
+                '#player/' + encodeURIComponent(player.id),
+                '№ ' + (player.number ?? '—') + ' · ' + l(player.name),
+                'team-card'
+              )
+            )
+            .join('') +
+          '</div>'
+        : empty(
+            'user',
+            t('Өтінім күтілуде', 'Состав ожидается'),
+            t(
+              'Тіркелгеннен кейін ойыншылардың нөмірлері мен профильдері осында болады.',
+              'После подачи заявки здесь появятся игровые номера и профили игроков.'
+            )
+          )) +
+      '</section><section class="section">' +
+      block(t('Команда ойындары', 'Матчи команды')) +
+      (games.length
+        ? groupRows(games)
+        : empty(
+            'calendar',
+            t('Жеребе күтілуде', 'Ожидается жеребьёвка'),
+            t('Маусым күндері жалпы күнтізбеде бар.', 'Все игровые даты уже доступны в календаре.')
+          )) +
+      link('#calendar', t('Күнтізбеге өту', 'В календарь'), 'mini-link') +
+      '</section>'
+  );
+}
+export function matchPage(id) {
+  const m = L.matches.get(Number(id));
+  if (!m) return notFound();
+  return shell(
+    back('#calendar', t('Күнтізбеге', 'К календарю')) +
+      head(
+        stage(m.stage) + ' · ' + t('Ойын', 'Матч') + ' ' + String(m.id).padStart(2, '0'),
+        L.side(m.home, lang) + ' — ' + L.side(m.away, lang),
+        date(m.date, 'full') + ' · ' + m.time + ' · ' + t('Атырау уақыты', 'время Атырау')
+      ) +
+      '<div id="desk"></div><div class="related">' +
+      external(m.broadcastUrl, t('Тікелей эфир', 'Трансляция'), 'btn secondary') +
+      external(m.protocolUrl, t('Матчтың ресми хаттамасы', 'Официальный протокол'), 'btn secondary') +
+      link('#ticket/' + m.date, t('Кеш билеті', 'Билет игрового вечера'), 'btn primary', 'ticket') +
+      link(
+        isRegular(m) ? '#standings' : '#playoffs',
+        isRegular(m) ? t('Турнир кестесі', 'Турнирная таблица') : 'Плей-офф',
+        'btn secondary',
+        'layers'
+      ) +
+      '</div>'
+  );
+}
+export function ticketPage(id) {
+  const games = S.matches.filter((m) => m.date === id);
+  if (!games.length) return notFound();
+  return shell(
+    back('#calendar', t('Күнтізбеге', 'К календарю')) +
+      head('ISKER Cup · 5×5', t('Ойын кешінің билеті', 'Билет игрового вечера')) +
+      '<div id="ticket"></div><div class="day-chooser">' +
+      selectField(
+        'ticket',
+        t('Ойын күні', 'Игровой день'),
+        listDays().map((d) => [d, date(d)]),
+        id
+      ) +
+      '</div>'
+  );
+}
+export function playoffs() {
+  function bc(m) {
+    return (
+      '<a class="bracket-game" data-game-id="' +
+      m.id +
+      '" href="#match/' +
+      m.id +
+      '"><div>' +
+      E(date(m.date, 'short')) +
+      ' · ' +
+      m.time +
+      '</div>' +
+      [m.home, m.away]
+        .map(
+          (k, i) =>
+            '<p><span>' + E(L.side(k, lang)) + '</span><b>' + E(m.score?.[i] ?? '—') + '</b></p>'
+        )
+        .join('') +
+      '</a>'
+    );
+  }
+  const by = (n) => L.matches.get(n);
+  const col = (title, ids) =>
+    '<div class="bracket-col"><h3>' +
+    E(title) +
+    '</h3><div>' +
+    ids.map((i) => bc(by(i))).join('') +
+    '</div></div>';
+  return shell(
+    head(
+      '19.02 — 07.03.2027',
+      t('Кубокке жол', 'Путь к кубку'),
+      t(
+        'Плей-оффқа барлық сегіз команда шығады. Әр кезеңнің тағдырын бір ойын шешеді.',
+        'В плей-офф выходят все восемь команд. На каждой стадии всё решает один матч.'
+      )
+    ) +
+      '<div class="bracket-tools"><button class="btn secondary" type="button" id="bracket-angle" aria-pressed="false">' +
+      icon('layers') +
+      t('Торды 3D түрінде көру', 'Объёмный вид сетки') +
+      '</button></div><div class="bracket-frame"><div class="bracket">' +
+      col(stage('qf'), [29, 32, 30, 31]) +
+      col(stage('sf'), [33, 34]) +
+      '<div class="bracket-col medal"><h3>' +
+      stage('final') +
+      '</h3><div>' +
+      bc(by(36)) +
+      '<h3>' +
+      stage('bronze') +
+      '</h3>' +
+      bc(by(35)) +
+      '</div></div></div></div><section class="section">' +
+      block(t('Сегіз доғадан құралған кубок', 'Кубок из восьми дуг')) +
+      '<div id="trophy"></div><div id="cup-path" aria-live="polite"></div></section>'
+  );
+}
+export function cupPath(id) {
+  const team = L.teams.get(id);
+  if (!team) return '';
+  const games = nextMatchesFor(id, S, L).filter((m) => !isRegular(m));
+  const content = games.length
+    ? games
+        .map((m) =>
+          link(
+            '#match/' + m.id,
+            stage(m.stage) + ' · ' + date(m.date) + ' · ' + scoreLabel(m),
+            'btn secondary'
+          )
+        )
+        .join('')
+    : '<p>' +
+      t(
+        'Қарсыласы тұрақты маусымның қорытындысы бойынша анықталады.',
+        'Соперник по четвертьфиналу определится по итогам регулярного сезона.'
+      ) +
+      '</p>';
+  return (
+    '<div class="cup-path">' +
+    teamMark(team, 'large') +
+    '<div><h3>' +
+    E(name(team)) +
+    '</h3>' +
+    content +
+    link('#team/' + id, t('Команда профилі', 'Профиль команды'), 'mini-link') +
+    '</div></div>'
+  );
+}
+export function playbook() {
+  return shell(
+    head(
+      t('Тактика · 5×5', 'Тактика · 5×5'),
+      t('Плеймейкер көзімен', 'Глазами разыгрывающего'),
+      t(
+        'Пик-н-роллды жоғарыдан қарап, қорғаушы қозғалған сәтте пасты кімге беруді таңда.',
+        'Посмотри пик-н-ролл сверху, затем займи место разыгрывающего и выбери, кому отдать передачу.'
+      )
+    ) + '<div id="playbook"></div>'
+  );
+}
+export function standings(p) {
+  const stat = p.get('stat') || 'pts',
+    labels = {
+      pts: t('Ұпай', 'Очки'),
+      reb: t('Доп алу', 'Подборы'),
+      ast: t('Пас', 'Передачи'),
+      stl: t('Доп тартып алу', 'Перехваты'),
+      blk: t('Блок-шот', 'Блок-шоты'),
+      eff: t('Тиімділік', 'Эффективность'),
+    };
+  const leaders = S.players
+    .filter((x) => Number.isFinite(x.stats?.[stat]))
+    .sort((a, b) => b.stats[stat] - a.stats[stat]);
+  const labelsTable =
+    lang === 'kk'
+      ? ['О', 'Ж', 'Жң', 'СҰ', 'ЖҰ', '+/−', 'Ұпай']
+      : ['И', 'В', 'П', 'ЗМ', 'ПМ', '+/−', 'Очки'];
+  return shell(
+    head(
+      t('Тұрақты маусым', 'Регулярный сезон'),
+      t('Турнир кестесі', 'Турнирная таблица'),
+      t(
+        'Жеңіс — 2 ұпай, жеңіліс — 1, ойынға келмеу — 0.',
+        'За победу — 2 очка, за поражение — 1, за неявку — 0.'
+      )
+    ) +
+      '<div class="table-wrap"><table class="stats-table"><thead><tr><th>№</th><th>' +
+      t('Команда', 'Команда') +
+      '</th>' +
+      labelsTable.map((x) => '<th>' + x + '</th>').join('') +
+      '</tr></thead><tbody>' +
+      L.standings()
+        .map(
+          (r, i) =>
+            '<tr><td>' +
+            (r.gp || S.officialOrder.length ? i + 1 : '—') +
+            '</td><th><a href="#team/' +
+            r.team.id +
+            '">' +
+            teamMark(r.team) +
+            '<span>' +
+            E(name(r.team)) +
+            '</span></a></th>' +
+            [r.gp, r.w, r.l, r.pf, r.pa, r.pf - r.pa, r.pts]
+              .map((x) => '<td>' + x + '</td>')
+              .join('') +
+            '</tr>'
+        )
+        .join('') +
+      '</tbody></table></div>' +
+      (!L.standings().some((x) => x.gp)
+        ? '<p class="note">' +
+          t(
+            'Алғашқы хаттама жарияланғанда командалардың орындары көрсетіледі.',
+            'Места появятся после первого опубликованного результата.'
+          ) +
+          '</p>'
+        : S.officialOrder.length
+          ? ''
+          : '<p class="note">' +
+            t(
+              'Ұпай тең болған жағдайда кестедегі рет ресми қорытындыға дейін алдын ала болады.',
+              'При равенстве турнирных очков порядок предварительный до публикации официальных мест.'
+            ) +
+            '</p>') +
+      '<div class="related">' +
+      link('#playoffs', t('Плей-офф торы', 'Сетка плей-офф'), 'btn secondary', 'trophy') +
+      '</div><section class="section">' +
+      block(t('Ойыншылар көшбасшылары', 'Лидеры сезона')) +
+      selectField('stat', t('Көрсеткіш', 'Показатель'), Object.entries(labels), stat) +
+      (leaders.length
+        ? '<div class="leaders">' +
+          leaders
+            .map(
+              (x, i) =>
+                '<a href="#player/' +
+                E(x.id) +
+                '"><b>' +
+                String(i + 1).padStart(2, '0') +
+                '</b><span>' +
+                E(l(x.name)) +
+                '</span><strong>' +
+                E(x.stats[stat]) +
+                '</strong></a>'
+            )
+            .join('') +
+          '</div>'
+        : empty(
+            'user',
+            t('Жеке статистика күтілуде', 'Ожидается личная статистика'),
+            t(
+              'Ойыншылардың көрсеткіштері матч хаттамасынан кейін беріледі.',
+              'Показатели игроков появятся после публикации протоколов.'
+            )
+          )) +
+      '</section>'
+  );
+}
+function mediaItem(entry) {
+  const href = publicUrl(entry.url);
+  if (!href) return '';
+  const title = E(l(entry.title)),
+    caption = E(entry.date ? date(entry.date) : ''),
+    preview = E(publicUrl(entry.thumbnail) || '');
+  if (entry.type === 'photo')
+    return (
+      '<figure class="media-item"><a href="' +
+      E(href) +
+      '" target="_blank" rel="noopener"><img loading="lazy" src="' +
+      (preview || E(href)) +
+      '" alt="' +
+      title +
+      '"></a><figcaption><strong>' +
+      title +
+      '</strong> ' +
+      caption +
+      '</figcaption></figure>'
+    );
+  if (entry.type === 'video' && /\.(mp4|webm)(?:$|[?#])/i.test(href))
+    return (
+      '<figure class="media-item"><video controls preload="metadata"' +
+      (preview ? ' poster="' + preview + '"' : '') +
+      ' src="' +
+      E(href) +
+      '"></video><figcaption><strong>' +
+      title +
+      '</strong> ' +
+      caption +
+      '</figcaption></figure>'
+    );
+  return (
+    '<figure class="media-item"><a href="' +
+    E(href) +
+    '" target="_blank" rel="noopener">' +
+    (preview ? '<img loading="lazy" src="' + preview + '" alt="">' : '') +
+    icon('play') +
+    ' ' +
+    title +
+    '</a><figcaption>' +
+    caption +
+    '</figcaption></figure>'
+  );
+}
+export function media(p) {
+  const tab = p.get('tab') || 'cards';
+  const tabs = [
+    ['cards', t('Ойыншы картасы', 'Карточка игрока')],
+    ['photo', t('Фото', 'Фото')],
+    ['video', t('Бейне', 'Видео')],
+  ];
+  const entries = S.media.filter((x) => x.type === tab);
+  return shell(
+    head('ISKER Cup · ' + t('Медиа', 'Медиа'), t('Паркет сыртында', 'За пределами паркета')) +
+      '<nav class="tabs" aria-label="' +
+      t('Медиа түрі', 'Тип медиа') +
+      '">' +
+      tabs
+        .map(
+          ([k, n]) =>
+            '<a class="' + (k === tab ? 'active' : '') + '" href="#media?tab=' + k + '">' + n + '</a>'
+        )
+        .join('') +
+      '</nav>' +
+      (tab === 'cards'
+        ? '<section>' +
+          block(t('Жұмыстан кейін — алаңға', 'После работы — на паркет')) +
+          '<div id="player"></div></section>'
+        : entries.length
+          ? '<div class="media-grid">' + entries.map((x) => mediaItem(x)).join('') + '</div>'
+          : empty(
+              tab === 'photo' ? 'photo' : 'play',
+              tab === 'photo'
+                ? t('Ойын күндерінің фотолары', 'Фотографии игровых дней')
+                : t('Бейнешолулар', 'Обзоры и хайлайты'),
+              t(
+                'Материалдар ойындардан кейін жарияланады.',
+                'Материалы появятся после игровых вечеров.'
+              )
+            )) +
+      '<section class="section">' +
+      block(t('Клубтардың жарияланымдары', 'Публикации клубов')) +
+      '<div class="contact-actions">' +
+      external('https://www.instagram.com/bcbarsy/', 'Instagram · BC Barsy', 'mini-link') +
+      external(
+        'https://www.instagram.com/western_wolves_kz/',
+        'Instagram · Western Wolves',
+        'mini-link'
+      ) +
+      '</div></section>'
+  );
+}
+export function playerPage(id) {
+  const player = S.players.find((x) => x.id === id);
+  if (!player) return notFound();
+  return shell(
+    back('#team/' + player.team, t('Командаға', 'К команде')) +
+      head(t('Ойыншы профилі', 'Профиль игрока'), l(player.name)) +
+      '<div id="player"></div>'
+  );
+}
+export function about() {
+  const rows = [
+    [t('Маусым', 'Сезон'), '18.12.2026 — 07.03.2027'],
+    [
+      t('Ойын форматы', 'Формат игры'),
+      t('5×5, төрт кезең, әрқайсысы 10 минут', '5×5, четыре четверти по 10 минут'),
+    ],
+    [
+      t('Өтінім', 'Заявка'),
+      t(
+        'Бір командада 8–15 ойыншы. Құрам маусым басталғанда бекітіледі.',
+        'От 8 до 15 игроков. Состав закрепляется перед началом сезона.'
+      ),
+    ],
+    [
+      t('Тұрақты маусым', 'Регулярный чемпионат'),
+      t('Бір айналым, 7 тур және 28 матч.', 'Один круг, 7 туров и 28 матчей.'),
+    ],
+    [
+      'Плей-офф',
+      t('8 матч, 3-орын үшін ойын және финал.', '8 матчей, включая игру за третье место и финал.'),
+    ],
+  ];
+  return shell(
+    head(t('Атырау · Қазақстан', 'Атырау · Казахстан'), t('Лига туралы', 'О лиге')) +
+      '<div class="about-intro"><div>' +
+      wordmark() +
+      '</div><p>' +
+      t(
+        'ISKER Cup — Атыраудың ересектер арасындағы әуесқой баскетбол лигасы. Компаниялар мен қалалық клубтардың командалары бір маусым бойы 5×5 форматында ойнайды.',
+        'ISKER Cup — взрослая любительская баскетбольная лига Атырау. Команды компаний и городских клубов играют сезон в классическом формате 5×5.'
+      ) +
+      '</p></div><section class="section">' +
+      block(t('Турнир ережесі', 'Регламент турнира')) +
+      '<dl class="rules">' +
+      rows.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') +
+      '</dl><a class="btn secondary" href="/assets/regulations.pdf" target="_blank" rel="noopener">' +
+      icon('file') +
+      t('Ереже жобасы · PDF, орысша', 'Проект положения · PDF') +
+      '</a><p class="note">' +
+      t(
+        'PDF жобасында қараша–наурыз кезеңі көрсетілген. Жарияланған күнтізбе бойынша алғашқы ойын 18 желтоқсанда.',
+        'В проекте положения указан период с ноября по март. По календарю первый игровой день — 18 декабря.'
+      ) +
+      '</p></section>' +
+      partners() +
+      '<section class="section contacts">' +
+      block(t('Ұйымдастырушылар және байланыс', 'Организаторы и контакты')) +
+      '<p>' +
+      t(
+        'Атырау облысының баскетбол федерациясы · «Атырау Барыстары» баскетбол клубы.',
+        'Федерация баскетбола Атырауской области · баскетбольный клуб «Барсы Атырау».'
+      ) +
+      '</p><h3>' +
+      t('«Атырау Барыстары» БК байланыстары', 'Контакты БК «Барсы Атырау»') +
+      '</h3><div class="contact-actions"><a href="mailto:bcbarsy@mail.ru">bcbarsy@mail.ru</a><a href="tel:+77122357024">+7 (7122) 357 024</a>' +
+      external('https://www.instagram.com/bcbarsy/', 'Instagram · @bcbarsy', 'mini-link') +
+      '</div></section>'
+  );
+}
+export function notFound() {
+  return shell(
+    head('404', t('Бет табылмады', 'Страница не найдена')) +
+      link('#home', t('Басты бетке', 'На главную'), 'btn primary')
+  );
+}

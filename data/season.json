@@ -1,0 +1,444 @@
+{
+  "season": "2026/27",
+  "timezone": "Asia/Atyrau",
+  "draw": {},
+  "officialOrder": [],
+  "teams": [
+    {
+      "id": "isker",
+      "name": "ISKER",
+      "code": "ISK",
+      "color": "#427965",
+      "type": "corporate",
+      "url": "https://isker-group.com/ru",
+      "brand": "isker"
+    },
+    {
+      "id": "supros",
+      "name": "SUPROS",
+      "code": "SUP",
+      "color": "#147e92",
+      "type": "corporate",
+      "url": "https://supros.kz/",
+      "brand": "supros"
+    },
+    {
+      "id": "barsy",
+      "name": "Барсы Атырау Фарм",
+      "code": "BAR",
+      "color": "#765f22",
+      "type": "farm",
+      "url": "https://barsy-atyrau.vercel.app/",
+      "brand": "barsy"
+    },
+    {
+      "id": "egmg",
+      "name": "EGMG",
+      "code": "EGM",
+      "color": "#5c6184",
+      "type": "corporate",
+      "url": "https://egmg.kz/",
+      "brand": "egmg"
+    },
+    {
+      "id": "kursai",
+      "name": "Kursai",
+      "code": "KUR",
+      "color": "#b9663f",
+      "type": "club",
+      "url": null,
+      "brand": null
+    },
+    {
+      "id": "dostyq",
+      "name": "Dostyq",
+      "code": "DST",
+      "color": "#39798b",
+      "type": "club",
+      "url": null,
+      "brand": null
+    },
+    {
+      "id": "silleno",
+      "name": "SILLENO",
+      "code": "SIL",
+      "color": "#405f99",
+      "type": "corporate",
+      "url": "https://silleno.kz/",
+      "brand": "silleno"
+    },
+    {
+      "id": "wolves",
+      "name": "Western Wolves",
+      "code": "WW",
+      "color": "#865949",
+      "type": "club",
+      "url": "https://www.instagram.com/western_wolves_kz/",
+      "brand": "wolves"
+    }
+  ],
+  "matches": [
+    {
+      "id": 1,
+      "stage": "r1",
+      "date": "2026-12-18",
+      "time": "20:00",
+      "home": "d1",
+      "away": "d8",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 2,
+      "stage": "r1",
+      "date": "2026-12-18",
+      "time": "21:30",
+      "home": "d2",
+      "away": "d7",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 3,
+      "stage": "r1",
+      "date": "2026-12-20",
+      "time": "18:00",
+      "home": "d3",
+      "away": "d6",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 4,
+      "stage": "r1",
+      "date": "2026-12-20",
+      "time": "19:30",
+      "home": "d4",
+      "away": "d5",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 5,
+      "stage": "r2",
+      "date": "2026-12-25",
+      "time": "20:00",
+      "home": "d8",
+      "away": "d5",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 6,
+      "stage": "r2",
+      "date": "2026-12-25",
+      "time": "21:30",
+      "home": "d1",
+      "away": "d2",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 7,
+      "stage": "r2",
+      "date": "2026-12-27",
+      "time": "18:00",
+      "home": "d6",
+      "away": "d4",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 8,
+      "stage": "r2",
+      "date": "2026-12-27",
+      "time": "19:30",
+      "home": "d7",
+      "away": "d3",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 9,
+      "stage": "r3",
+      "date": "2027-01-15",
+      "time": "20:00",
+      "home": "d2",
+      "away": "d8",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 10,
+      "stage": "r3",
+      "date": "2027-01-15",
+      "time": "21:30",
+      "home": "d3",
+      "away": "d1",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 11,
+      "stage": "r3",
+      "date": "2027-01-17",
+      "time": "18:00",
+      "home": "d5",
+      "away": "d6",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 12,
+      "stage": "r3",
+      "date": "2027-01-17",
+      "time": "19:30",
+      "home": "d4",
+      "away": "d7",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 13,
+      "stage": "r4",
+      "date": "2027-01-22",
+      "time": "20:00",
+      "home": "d7",
+      "away": "d5",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 14,
+      "stage": "r4",
+      "date": "2027-01-22",
+      "time": "21:30",
+      "home": "d1",
+      "away": "d4",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 15,
+      "stage": "r4",
+      "date": "2027-01-24",
+      "time": "18:00",
+      "home": "d8",
+      "away": "d6",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 16,
+      "stage": "r4",
+      "date": "2027-01-24",
+      "time": "19:30",
+      "home": "d2",
+      "away": "d3",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 17,
+      "stage": "r5",
+      "date": "2027-01-29",
+      "time": "20:00",
+      "home": "d3",
+      "away": "d8",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 18,
+      "stage": "r5",
+      "date": "2027-01-29",
+      "time": "21:30",
+      "home": "d5",
+      "away": "d1",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 19,
+      "stage": "r5",
+      "date": "2027-01-31",
+      "time": "18:00",
+      "home": "d6",
+      "away": "d7",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 20,
+      "stage": "r5",
+      "date": "2027-01-31",
+      "time": "19:30",
+      "home": "d4",
+      "away": "d2",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 21,
+      "stage": "r6",
+      "date": "2027-02-05",
+      "time": "20:00",
+      "home": "d2",
+      "away": "d5",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 22,
+      "stage": "r6",
+      "date": "2027-02-05",
+      "time": "21:30",
+      "home": "d3",
+      "away": "d4",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 23,
+      "stage": "r6",
+      "date": "2027-02-07",
+      "time": "18:00",
+      "home": "d1",
+      "away": "d6",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 24,
+      "stage": "r6",
+      "date": "2027-02-07",
+      "time": "19:30",
+      "home": "d8",
+      "away": "d7",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 25,
+      "stage": "r7",
+      "date": "2027-02-12",
+      "time": "20:00",
+      "home": "d4",
+      "away": "d8",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 26,
+      "stage": "r7",
+      "date": "2027-02-12",
+      "time": "21:30",
+      "home": "d5",
+      "away": "d3",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 27,
+      "stage": "r7",
+      "date": "2027-02-14",
+      "time": "18:00",
+      "home": "d6",
+      "away": "d2",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 28,
+      "stage": "r7",
+      "date": "2027-02-14",
+      "time": "19:30",
+      "home": "d7",
+      "away": "d1",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 29,
+      "stage": "qf",
+      "date": "2027-02-19",
+      "time": "20:00",
+      "home": "r1",
+      "away": "r8",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 30,
+      "stage": "qf",
+      "date": "2027-02-19",
+      "time": "21:30",
+      "home": "r2",
+      "away": "r7",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 31,
+      "stage": "qf",
+      "date": "2027-02-21",
+      "time": "18:00",
+      "home": "r3",
+      "away": "r6",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 32,
+      "stage": "qf",
+      "date": "2027-02-21",
+      "time": "19:30",
+      "home": "r4",
+      "away": "r5",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 33,
+      "stage": "sf",
+      "date": "2027-02-28",
+      "time": "18:00",
+      "home": "w29",
+      "away": "w32",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 34,
+      "stage": "sf",
+      "date": "2027-02-28",
+      "time": "19:30",
+      "home": "w30",
+      "away": "w31",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 35,
+      "stage": "bronze",
+      "date": "2027-03-07",
+      "time": "17:30",
+      "home": "l33",
+      "away": "l34",
+      "status": "scheduled",
+      "score": null
+    },
+    {
+      "id": 36,
+      "stage": "final",
+      "date": "2027-03-07",
+      "time": "19:30",
+      "home": "w33",
+      "away": "w34",
+      "status": "scheduled",
+      "score": null
+    }
+  ],
+  "players": [],
+  "media": []
+}

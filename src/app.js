@@ -1,0 +1,392 @@
+import * as U from './ui.js';
+import * as V from './views.js';
+import { icsFile } from './league.js';
+import { icon } from './graphics.js';
+
+const main = document.getElementById('content'),
+  mast = document.getElementById('mast'),
+  foot = document.getElementById('foot');
+let disposed = null,
+  renderId = 0,
+  previousRoute = '',
+  dataSignature = '',
+  loading = false;
+function readPref(key, otherwise) {
+  try {
+    return localStorage.getItem('isker-' + key) || otherwise;
+  } catch {
+    return otherwise;
+  }
+}
+function savePref(key, value) {
+  try {
+    localStorage.setItem('isker-' + key, value);
+  } catch {}
+}
+const queryLang = new URL(location.href).searchParams.get('lang');
+U.setLang(queryLang === 'ru' || queryLang === 'kk' ? queryLang : readPref('lang', 'kk'));
+document.documentElement.dataset.theme = readPref('theme', 'light') === 'dark' ? 'dark' : 'light';
+function route() {
+  const value = location.hash.slice(1) || 'home';
+  const idx = value.indexOf('?');
+  const path = idx === -1 ? value : value.slice(0, idx);
+  const [page, id] = path.replace(/^\/+|\/+$/g, '').split('/');
+  let decoded;
+  try {
+    decoded = decodeURIComponent(id || '');
+  } catch {
+    decoded = '';
+  }
+  return {
+    page: page || 'home',
+    id: decoded,
+    p: new URLSearchParams(idx === -1 ? '' : value.slice(idx + 1)),
+    path,
+  };
+}
+function navLink(target, label, active) {
+  return (
+    '<a href="#' +
+    target +
+    '"' +
+    (active === target ? ' aria-current="page"' : '') +
+    '>' +
+    U.E(label) +
+    '</a>'
+  );
+}
+function activeParent(page) {
+  return { team: 'teams', player: 'teams', match: 'calendar', ticket: 'calendar' }[page] || page;
+}
+function frame(page) {
+  const t = U.t,
+    n = V.pageNames(),
+    active = activeParent(page),
+    dark = document.documentElement.dataset.theme === 'dark';
+  const brand =
+    '<a class="brand" href="#home" aria-label="ISKER Cup · ' +
+    n.home +
+    '"><img width="40" height="40" src="/assets/mark.svg" alt=""><span>ISKER CUP<small>ATYRAU BASKETBALL</small></span></a>';
+  const nav = ['calendar', 'teams', 'standings', 'playoffs', 'playbook', 'media', 'about']
+    .map((k) => navLink(k, n[k], active))
+    .join('');
+  mast.innerHTML =
+    '<div class="shell mast-row">' +
+    brand +
+    '<nav id="global-nav" aria-label="' +
+    t('Негізгі мәзір', 'Главное меню') +
+    '">' +
+    nav +
+    '</nav><div class="nav-tools"><div class="lang-switch" role="group" aria-label="' +
+    t('Тіл', 'Язык') +
+    '">' +
+    ['kk', 'ru']
+      .map(
+        (k) =>
+          '<button type="button" lang="' +
+          k +
+          '" data-lang="' +
+          k +
+          '" aria-pressed="' +
+          (U.lang === k) +
+          '">' +
+          (k === 'kk' ? 'ҚАЗ' : 'РУС') +
+          '</button>'
+      )
+      .join('') +
+    '</div><button type="button" class="iconbtn" data-theme aria-pressed="' +
+    dark +
+    '" aria-label="' +
+    t('Түнгі тақырып', 'Тёмная тема') +
+    '">' +
+    icon(dark ? 'sun' : 'moon', 19) +
+    '</button><button type="button" class="iconbtn mobile-menu" data-menu aria-controls="global-nav" aria-expanded="false" aria-label="' +
+    t('Мәзір', 'Меню') +
+    '">' +
+    icon('menu') +
+    '</button></div></div>';
+  foot.innerHTML =
+    '<div class="shell footer-row">' +
+    brand +
+    '<div><b>' +
+    t('Атырау, Қазақстан', 'Атырау, Казахстан') +
+    '</b><small>' +
+    t('Әуесқой баскетбол лигасы · 2026/27', 'Любительская баскетбольная лига · 2026/27') +
+    '</small></div><nav>' +
+    navLink('about', t('Ереже және байланыс', 'Регламент и контакты'), active) +
+    navLink('media', n.media, active) +
+    '</nav></div>';
+  document.getElementById('skip').textContent = t('Мазмұнға өту', 'Перейти к содержанию');
+}
+function localizedMatch(m) {
+  return {
+    ...m,
+    home: U.league.side(m.home, U.lang),
+    away: U.league.side(m.away, U.lang),
+    quarters: m.quarters || [],
+    events: m.events || [],
+  };
+}
+async function mount(page, id, token, p) {
+  const options = { lang: U.lang };
+  let module,
+    fn,
+    args = options,
+    element;
+  if (page === 'home') {
+    element = 'hero-scene';
+    module = await import('../scenes/hero.js');
+    fn = module.mountHero;
+  }
+  if (page === 'teams') {
+    element = 'lockers';
+    module = await import('../scenes/lockers.js');
+    fn = module.mountLockers;
+    args = {
+      ...options,
+      teams: U.season.teams.map(U.assetTeam),
+      onTeam: (teamId) => (location.hash = 'team/' + teamId),
+    };
+  }
+  if (page === 'playoffs') {
+    element = 'trophy';
+    module = await import('../scenes/trophy.js');
+    fn = module.mountTrophy;
+    args = {
+      ...options,
+      teams: U.season.teams.map(U.assetTeam),
+      onTeam: (id) => {
+        const details = document.getElementById('cup-path');
+        if (details) details.innerHTML = V.cupPath(id);
+        for (const link of main.querySelectorAll('[data-game-id]')) {
+          const m = U.league.matches.get(Number(link.dataset.gameId));
+          link.classList.toggle(
+            'team-route',
+            Boolean(id) && [m.home, m.away].some((key) => U.league.resolve(key)?.id === id)
+          );
+        }
+      },
+    };
+  }
+  if (page === 'playbook') {
+    element = 'playbook';
+    module = await import('../scenes/playbook.js');
+    fn = module.mountPlaybook;
+  }
+  if (page === 'match') {
+    const m = U.league.matches.get(Number(id));
+    if (!m) return;
+    element = 'desk';
+    module = await import('../scenes/desk.js');
+    fn = module.mountDesk;
+    args = { ...options, match: localizedMatch(m) };
+  }
+  if (page === 'ticket') {
+    const games = U.season.matches.filter((m) => m.date === id);
+    if (!games.length) return;
+    element = 'ticket';
+    module = await import('../scenes/ticket.js');
+    fn = module.mountTicket;
+    args = {
+      ...options,
+      date: id,
+      dateText: U.date(id, 'full'),
+      games: games.map((m) => ({ ...localizedMatch(m), stage: U.stage(m.stage) })),
+      onMatch: (n) => (location.hash = 'match/' + n),
+      onShare: () => U.sharePage('ISKER Cup · ' + U.date(id)),
+      onCalendar: () =>
+        U.saveFile(
+          icsFile(games, U.league, U.lang),
+          'text/calendar;charset=utf-8',
+          'ISKER-Cup-' + id + '.ics'
+        ),
+    };
+  }
+  if (page === 'player' || (page === 'media' && (!p.get('tab') || p.get('tab') === 'cards'))) {
+    const player =
+      page === 'player' ? U.season.players.find((x) => x.id === id) : U.season.players[0];
+    if (page === 'player' && !player) return;
+    element = 'player';
+    module = await import('../scenes/player.js');
+    fn = module.mountPlayer;
+    const team = player && U.league.teams.get(player.team);
+    args = { ...options, player: player || null, teamName: team ? U.name(team) : '' };
+  }
+  if (token !== renderId || !fn) return;
+  const region = document.getElementById(element);
+  if (region) {
+    region.replaceChildren();
+    disposed = fn(region, args);
+  }
+}
+function render({ reason = 'route' } = {}) {
+  if (!U.season) return;
+  const r = route(),
+    token = ++renderId,
+    keepFilter = document.activeElement?.dataset?.filter;
+  if (disposed) disposed();
+  disposed = null;
+  const lookup = {
+    home: V.home,
+    calendar: () => V.calendar(r.p),
+    standings: () => V.standings(r.p),
+    teams: V.teams,
+    team: () => V.teamPage(r.id),
+    match: () => V.matchPage(r.id),
+    ticket: () => V.ticketPage(r.id),
+    playoffs: V.playoffs,
+    playbook: V.playbook,
+    media: () => V.media(r.p),
+    player: () => V.playerPage(r.id),
+    about: V.about,
+  };
+  frame(r.page);
+  main.innerHTML = (lookup[r.page] || V.notFound)();
+  main.className = r.page === 'home' ? 'home' : 'inner-page';
+  const title = main.querySelector('h1')?.textContent.trim();
+  document.title =
+    r.page === 'home'
+      ? 'ISKER Cup 5×5 · Атырау'
+      : (title || V.pageNames()[r.page] || 'ISKER Cup') + ' · ISKER Cup 5×5';
+  mount(r.page, r.id, token, r.p).catch((err) => {
+    if (token !== renderId) return;
+    console.error('Scene unavailable', err);
+    const region = main.querySelector('#hero-scene,#playbook,#trophy,#desk,#lockers,#ticket,#player');
+    if (region && !region.children.length)
+      region.innerHTML = U.empty(
+        'grid',
+        U.t('Көріністі қайта жүктеңіз', 'Обновите сцену'),
+        U.t('Бетті жаңартыңыз.', 'Перезагрузите страницу.')
+      );
+  });
+  if (previousRoute && previousRoute !== r.path && reason === 'route') {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    main.focus({ preventScroll: true });
+  } else if (keepFilter && reason === 'route')
+    main
+      .querySelector('[data-filter="' + CSS.escape(keepFilter) + '"]')
+      ?.focus({ preventScroll: true });
+  previousRoute = r.path;
+}
+function closeMenu() {
+  mast.removeAttribute('data-open');
+  const btn = mast.querySelector('[data-menu]');
+  if (btn) {
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = icon('menu');
+  }
+}
+mast.addEventListener('click', (e) => {
+  const langButton = e.target.closest('[data-lang]');
+  if (langButton) {
+    const value = langButton.dataset.lang;
+    U.setLang(value);
+    savePref('lang', value);
+    const u = new URL(location.href);
+    u.searchParams.set('lang', value);
+    history.replaceState(null, '', u);
+    render({ reason: 'lang' });
+    mast.querySelector('[data-lang="' + value + '"]')?.focus({ preventScroll: true });
+    return;
+  }
+  if (e.target.closest('[data-theme]')) {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    savePref('theme', next);
+    frame(route().page);
+    mast.querySelector('[data-theme]')?.focus({ preventScroll: true });
+    return;
+  }
+  const button = e.target.closest('[data-menu]');
+  if (button) {
+    const open = !mast.hasAttribute('data-open');
+    mast.toggleAttribute('data-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.innerHTML = icon(open ? 'close' : 'menu');
+    return;
+  }
+  if (e.target.closest('a')) closeMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mast.hasAttribute('data-open')) {
+    closeMenu();
+    mast.querySelector('[data-menu]')?.focus();
+  }
+});
+document.getElementById('skip').addEventListener('click', (e) => {
+  e.preventDefault();
+  main.focus();
+});
+main.addEventListener('click', (e) => {
+  const button = e.target.closest('#bracket-angle');
+  if (!button) return;
+  const frame = main.querySelector('.bracket-frame');
+  button.setAttribute('aria-pressed', String(frame.classList.toggle('dimensional')));
+});
+main.addEventListener('change', (e) => {
+  const key = e.target.dataset.filter;
+  if (!key) return;
+  const r = route();
+  if (key === 'ticket') {
+    location.hash = 'ticket/' + e.target.value;
+    return;
+  }
+  const p = r.p;
+  if (e.target.value) p.set(key, e.target.value);
+  else p.delete(key);
+  location.hash = r.path + (p.size ? '?' + p : '');
+});
+async function refresh(initial = false) {
+  if (loading || (document.hidden && !initial)) return;
+  loading = true;
+  try {
+    const endpoint = initial ? '/data/season.json' : '/api/season';
+    const res = await fetch(endpoint, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const signature = JSON.stringify(data);
+    if (signature === dataSignature) return;
+    const previous = U.season;
+    U.setData(data);
+    dataSignature = signature;
+    const r = route();
+    if (
+      previous &&
+      r.page === 'match' &&
+      disposed?.update &&
+      JSON.stringify(previous.draw) === JSON.stringify(data.draw) &&
+      JSON.stringify(previous.officialOrder) === JSON.stringify(data.officialOrder)
+    ) {
+      const m = U.league.matches.get(Number(r.id));
+      const title = main.querySelector('h1');
+      if (
+        m &&
+        title &&
+        title.textContent === U.league.side(m.home, U.lang) + ' — ' + U.league.side(m.away, U.lang)
+      ) {
+        disposed.update(localizedMatch(m));
+        return;
+      }
+    }
+    render({ reason: initial ? 'first' : 'data' });
+  } catch (error) {
+    if (!U.season) {
+      frame('home');
+      main.innerHTML =
+        '<div class="shell initial"><h1>ISKER Cup 5×5</h1><p>' +
+        U.t('Маусым деректері жүктелмеді.', 'Не удалось загрузить данные сезона.') +
+        '</p><button class="btn primary" id="retry">' +
+        U.t('Қайта жүктеу', 'Попробовать ещё раз') +
+        '</button></div>';
+      main.querySelector('#retry').onclick = () => refresh(true);
+    }
+  } finally {
+    loading = false;
+  }
+}
+window.addEventListener('hashchange', () => render());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refresh();
+});
+setInterval(() => refresh(), 30000);
+refresh(true);

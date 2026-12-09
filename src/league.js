@@ -1,0 +1,236 @@
+export const ZONE = 'Asia/Atyrau';
+export const STAGES = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'qf', 'sf', 'bronze', 'final'];
+export const translate = (lang, kk, ru) => (lang === 'ru' ? ru : kk);
+export const localText = (value, lang) =>
+  typeof value === 'string' ? value : value?.[lang] || value?.kk || value?.ru || '';
+export const seasonTime = (match) => new Date(match.date + 'T' + match.time + ':00+05:00');
+export const finalScore = (m) =>
+  m?.status === 'final' &&
+  Array.isArray(m.score) &&
+  m.score.length === 2 &&
+  m.score.every(Number.isFinite);
+export const isRegular = (m) => /^r[1-7]$/.test(m.stage);
+const RU_MONTHS = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+const KK_MONTHS = [
+  'қаңтар',
+  'ақпан',
+  'наурыз',
+  'сәуір',
+  'мамыр',
+  'маусым',
+  'шілде',
+  'тамыз',
+  'қыркүйек',
+  'қазан',
+  'қараша',
+  'желтоқсан',
+];
+const RU_SHORT = [
+  'янв.',
+  'февр.',
+  'марта',
+  'апр.',
+  'мая',
+  'июня',
+  'июля',
+  'авг.',
+  'сент.',
+  'окт.',
+  'нояб.',
+  'дек.',
+];
+const KK_SHORT = [
+  'қаң.',
+  'ақп.',
+  'нау.',
+  'сәу.',
+  'мам.',
+  'мау.',
+  'шіл.',
+  'там.',
+  'қыр.',
+  'қаз.',
+  'қар.',
+  'жел.',
+];
+const RU_DAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const KK_DAYS = ['жексенбі', 'дүйсенбі', 'сейсенбі', 'сәрсенбі', 'бейсенбі', 'жұма', 'сенбі'];
+export function dateLabel(iso, lang, style = 'long') {
+  const [year, month, day] = iso.split('-').map(Number),
+    ru = lang === 'ru';
+  const m = (ru ? RU_MONTHS : KK_MONTHS)[month - 1],
+    d = (ru ? RU_DAYS : KK_DAYS)[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  if (style === 'month') return m;
+  if (style === 'weekday') return d;
+  if (style === 'short') return day + ' ' + (ru ? RU_SHORT : KK_SHORT)[month - 1];
+  if (style === 'full')
+    return ru
+      ? d + ', ' + day + ' ' + m + ' ' + year + ' г.'
+      : year + ' жылғы ' + day + ' ' + m + ', ' + d;
+  return day + ' ' + m;
+}
+export function stageLabel(stage, lang) {
+  if (/^r\d$/.test(stage)) return translate(lang, stage.slice(1) + '-тур', stage.slice(1) + '-й тур');
+  const names = {
+    qf: ['Ширек финал', 'Четвертьфинал'],
+    sf: ['Жартылай финал', 'Полуфинал'],
+    bronze: ['3-орын үшін', 'За 3-е место'],
+    final: ['Финал', 'Финал'],
+  };
+  return translate(lang, ...(names[stage] || ['', '']));
+}
+export function teamName(team, lang) {
+  if (team.id === 'barsy' && lang === 'kk') return 'Атырау Барыстары Фарм';
+  return localText(team.name, lang);
+}
+export function teamType(type, lang) {
+  return translate(
+    lang,
+    ...({
+      corporate: ['Компания командасы', 'Корпоративная команда'],
+      farm: ['Клубтың жастар құрамы', 'Молодёжная команда клуба'],
+      club: ['Әуесқой клуб', 'Любительский клуб'],
+    }[type] || ['Команда', 'Команда'])
+  );
+}
+export function makeLeague(data) {
+  const teams = new Map(data.teams.map((x) => [x.id, x])),
+    matches = new Map(data.matches.map((x) => [x.id, x]));
+  function resolve(key) {
+    const n = Number(key.slice(1));
+    if (key[0] === 'd') return teams.get(data.draw[n]);
+    if (key[0] === 'r') return teams.get(data.officialOrder[n - 1]);
+    const m = matches.get(n);
+    if (!finalScore(m) || m.score[0] === m.score[1]) return;
+    const wonHome = m.score[0] > m.score[1];
+    return resolve((key[0] === 'w') === wonHome ? m.home : m.away);
+  }
+  function side(key, lang) {
+    const team = resolve(key);
+    if (team) return teamName(team, lang);
+    const n = Number(key.slice(1));
+    if (key[0] === 'd') return translate(lang, n + '-команда', 'Команда ' + n);
+    if (key[0] === 'r') return translate(lang, n + '-орын', n + '-е место');
+    const prev = matches.get(n),
+      part = (prev.stage === 'qf' ? '¼' : '½') + '-' + (prev.stage === 'qf' ? n - 28 : n - 32);
+    return key[0] === 'w'
+      ? translate(lang, part + ' жеңімпазы', 'Победитель ' + part)
+      : translate(lang, part + ' жеңілгені', 'Проигравший ' + part);
+  }
+  function standings() {
+    const rows = new Map(
+      data.teams.map((team) => [team.id, { team, gp: 0, w: 0, l: 0, pf: 0, pa: 0, pts: 0 }])
+    );
+    for (const m of data.matches.filter((m) => isRegular(m) && finalScore(m))) {
+      const home = resolve(m.home),
+        away = resolve(m.away);
+      if (!home || !away) continue;
+      for (const [idx, team] of [home, away].entries()) {
+        const row = rows.get(team.id),
+          sc = m.score[idx],
+          other = m.score[1 - idx],
+          won = sc > other;
+        row.gp++;
+        row.w += Number(won);
+        row.l += Number(!won);
+        row.pf += sc;
+        row.pa += other;
+        row.pts += won ? 2 : m.forfeit === ['home', 'away'][idx] ? 0 : 1;
+      }
+    }
+    const order = data.officialOrder;
+    return [...rows.values()].sort((a, b) => {
+      if (order.length === data.teams.length)
+        return order.indexOf(a.team.id) - order.indexOf(b.team.id);
+      return b.pts - a.pts || b.pf - b.pa - (a.pf - a.pa) || b.pf - a.pf;
+    });
+  }
+  return { teams, matches, resolve, side, standings };
+}
+export function upcomingDay(matches, now = new Date()) {
+  const days = [...new Set(matches.map((m) => m.date))];
+  return (
+    days.find((day) =>
+      matches.some(
+        (m) =>
+          m.date === day &&
+          (m.status === 'live' ||
+            (!finalScore(m) && seasonTime(m).getTime() + 90 * 60000 >= now.getTime()))
+      )
+    ) || days.at(-1)
+  );
+}
+export function nextMatchesFor(teamId, data, league) {
+  return data.matches.filter(
+    (m) => league.resolve(m.home)?.id === teamId || league.resolve(m.away)?.id === teamId
+  );
+}
+export function icsFile(games, league, lang) {
+  const escape = (s) =>
+    String(s)
+      .replace(/\\/g, '\\\\')
+      .replace(/\r?\n/g, '\\n')
+      .replace(/,/g, '\\,')
+      .replace(/;/g, '\\;');
+  const iso = (d) =>
+    d
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}/, '');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ISKER Cup//Atyrau Basketball//KK',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+  ];
+  const stamp = iso(new Date());
+  for (const m of games) {
+    const start = seasonTime(m);
+    lines.push(
+      'BEGIN:VEVENT',
+      'UID:iskercup-2026-27-' + m.id + '@iskercup.kz',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + iso(start),
+      'DTEND:' + iso(new Date(start.getTime() + 90 * 60000)),
+      'SUMMARY:' +
+        escape(league.side(m.home, lang) + ' — ' + league.side(m.away, lang) + ' · ISKER Cup'),
+      'LOCATION:' + escape(translate(lang, 'Атырау, Қазақстан', 'Атырау, Казахстан')),
+      'DESCRIPTION:' + escape(stageLabel(m.stage, lang) + ' · ISKER Cup 5×5'),
+      'END:VEVENT'
+    );
+  }
+  lines.push('END:VCALENDAR');
+  const enc = new TextEncoder();
+  function fold(line) {
+    const out = [];
+    let cur = '',
+      n = 0;
+    for (const c of line) {
+      const size = enc.encode(c).length;
+      if (n + size > 73) {
+        out.push(cur);
+        cur = ' ';
+        n = 1;
+      }
+      cur += c;
+      n += size;
+    }
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
