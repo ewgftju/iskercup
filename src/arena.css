@@ -1,16 +1,13 @@
 .arena {
-  --arena-night: #102529;
-  --arena-panel: #193237;
-  --arena-line: #405554;
-  --arena-chalk: #f6f1df;
-  --arena-warm: #efad77;
-  --sheet: #f5f1e4;
-  --sheet-ink: #192e32;
-  --sheet-muted: #4e6160;
-  --sheet-line: #cdcfc1;
-  color: var(--arena-chalk);
-  background: radial-gradient(ellipse at 30% 45%, #1c393b 0%, #142b2f 47%, #0e2228 100%);
-  border-bottom: 3px solid #b8784b;
+  --drawing-ink: #343831;
+  --drawing-rule: #b7b7a9;
+  --drawing-paper: #f9f7ef;
+  --sheet: #30332f;
+  --sheet-ink: #f7f3e8;
+  --sheet-muted: #c8cabf;
+  --sheet-line: #63665c;
+  color: var(--ink);
+  border-bottom: 1px solid var(--soft);
   isolation: isolate;
 }
 .ar-shell {
@@ -35,7 +32,8 @@
 }
 .ar-kicker {
   gap: 9px;
-  color: #cfdbd3;
+  color: var(--soft);
+  font-family: var(--annotation);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -43,7 +41,8 @@
 .ar-kicker i {
   width: 21px;
   height: 3px;
-  background: var(--arena-warm);
+  background: var(--action);
+  clip-path: polygon(0 15%, 100% 0, 93% 65%, 0 100%);
 }
 .ar-header h1 {
   font:
@@ -54,9 +53,17 @@
   margin-top: 5px;
 }
 .ar-header h1 em {
-  color: var(--arena-warm);
+  position: relative;
   font-style: normal;
   white-space: nowrap;
+}
+.ar-header h1 em::after {
+  content: '';
+  position: absolute;
+  inset: auto -.035em -.045em .025em;
+  height: .055em;
+  background: var(--accent);
+  clip-path: polygon(0 47%, 28% 24%, 84% 4%, 100% 23%, 95% 63%, 48% 76%, 2% 100%);
 }
 .ar-steps button,
 .ar-key,
@@ -79,15 +86,16 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--arena-line);
-  border-radius: 9px;
-  background: radial-gradient(ellipse at 52% 51%, #304841, #1c3530 62%, #182e2b);
+  border: 1px solid var(--drawing-rule);
+  border-radius: 2px;
+  color: var(--drawing-ink);
+  background: var(--fibre) repeat, var(--drawing-paper);
 }
 .ar-brow {
   z-index: 1;
   justify-content: space-between;
   gap: 12px;
-  color: #dcdfd1;
+  color: #4e554a;
   padding: 4px clamp(9px, 1.3vw, 20px) 0;
   font:
     700 0.82rem/1.3 Open,
@@ -101,7 +109,7 @@
   align-items: center;
 }
 .ar-caption > svg {
-  color: var(--arena-warm);
+  color: #975139;
 }
 .ar-athlete {
   position: absolute;
@@ -148,7 +156,7 @@
   position: relative;
   margin-block: auto;
   width: 100%;
-  aspect-ratio: 1000/530;
+  aspect-ratio: 1000/590;
   flex-shrink: 0;
   overflow: hidden;
   touch-action: pan-y pinch-zoom;
@@ -194,13 +202,13 @@
 .ar-pin span {
   width: 29px;
   height: 29px;
-  border: 1.5px solid #eedbb9;
+  border: 1.5px solid #fbf8ed;
   border-radius: 50%;
   display: grid;
   place-items: center;
   position: relative;
-  background: #213c3f;
-  box-shadow: 0 2px 4px #0c1e1fcc;
+  background: #353c36;
+  box-shadow: 0 1px 2px #30362c55;
 }
 .ar-pin span:after {
   content: '';
@@ -209,20 +217,20 @@
   left: calc(50% - 1px);
   width: 2px;
   height: 7px;
-  background: #e6d2b0;
+  background: #49453b;
   pointer-events: none;
 }
 .ar-pin[data-spot='desk'] span {
-  background: #edab72;
-  color: #1c302e;
-  border-color: #ffdeaa;
+  background: #99492f;
+  color: #fff7e8;
+  border-color: #fff9ef;
 }
 .ar-pin[aria-pressed='true'] span,
 .ar-pin:hover span,
 .ar-pin:focus-visible span {
-  background: #f7e2b9;
-  border-color: #fff8dd;
-  color: #122b2b;
+  background: #fff9eb;
+  border-color: #4c5146;
+  color: #30352d;
 }
 .ar-pin:hover,
 .ar-pin:focus-visible {
@@ -238,8 +246,8 @@
   cursor: pointer;
 }
 .ar-footprint.selected {
-  fill: #e9b7682a;
-  stroke: #ffe1a6a0;
+  fill: #a64c2f21;
+  stroke: #9b462f88;
 }
 .ar-toolbar {
   position: relative;
@@ -247,8 +255,8 @@
   justify-content: space-between;
   gap: 5px 8px;
   margin: 0;
-  border-top: 1px solid #405554;
-  background: #112a2e;
+  border-top: 1px solid var(--drawing-rule);
+  background: #eeede4;
   padding: 3px clamp(9px, 1.2vw, 18px);
   min-height: 50px;
 }
@@ -272,19 +280,19 @@
   gap: 6px;
   min-height: 40px;
   background: none;
-  color: #e5e5d8;
+  color: var(--drawing-ink);
   font-weight: 700;
   font-size: 0.83rem;
   text-decoration: none;
 }
 .ar-key svg {
-  color: #deac85;
+  color: #845039;
 }
 .ar-key:hover,
 .ar-key[aria-pressed='true'],
 .ar-orbit button:hover {
-  background: #2a4345;
-  color: white;
+  background: #dcded2;
+  color: #20251f;
 }
 .ar-orbit {
   padding-left: 4px;
@@ -296,12 +304,12 @@
   width: 32px;
   height: 36px;
   border-radius: 3px;
-  color: #eedfc9;
+  color: var(--drawing-ink);
   background: none;
   border: 0;
 }
 .ar-orbit button[aria-disabled='true'] {
-  color: #819997;
+  color: #6f7268;
 }
 .ar-mirror {
   display: inline-flex;
@@ -311,11 +319,12 @@
   min-width: 0;
   align-self: stretch;
   padding: clamp(18px, 1.9vw, 29px);
-  border-top: 4px solid var(--arena-warm);
-  border-radius: 7px;
+  border: 1px solid #595c51;
+  border-top: 3px solid #b87a5d;
+  border-radius: 2px;
   color: var(--sheet-ink);
-  background: var(--sheet);
-  color-scheme: light;
+  background: var(--fibre) repeat, var(--sheet);
+  color-scheme: dark;
   display: flex;
   flex-direction: column;
 }
@@ -333,6 +342,7 @@
   text-transform: uppercase;
   letter-spacing: 0.11em;
   line-height: 1.4;
+  font-family: var(--annotation);
 }
 .ar-datename {
   min-width: 0;
@@ -375,7 +385,7 @@
 .ar-steps button {
   background: transparent;
   color: var(--sheet-ink);
-  border: 1px solid #b8bfb1;
+  border: 1px solid #838778;
   border-radius: 50%;
   width: 35px;
   height: 35px;
@@ -387,7 +397,7 @@
   transform: rotate(180deg);
 }
 .ar-steps button:hover:enabled {
-  background: #e4e5d6;
+  background: #4a4f44;
 }
 .ar-steps button:disabled {
   opacity: 0.31;
@@ -417,20 +427,20 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 1px 8px;
-  border: 1px solid #b8bfb1;
-  border-radius: 4px;
+  border: 1px solid #808375;
+  border-radius: 2px;
   padding: 7px 4px;
   min-height: 44px;
   background: transparent;
-  color: #354c4b;
+  color: var(--sheet-ink);
 }
 .ar-slots button[aria-pressed='true'] {
-  background: #203b3e;
-  border-color: #203b3e;
-  color: #fbf1da;
+  background: #eeeadd;
+  border-color: #eeeadd;
+  color: #30332c;
 }
 .ar-slots button:hover:not([aria-pressed='true']) {
-  background: #e6e7d9;
+  background: #454a40;
 }
 .ar-slots strong {
   font:
@@ -453,7 +463,7 @@
   color: var(--sheet-ink);
 }
 .ar-state.ar-live {
-  color: #952d18;
+  color: #ffad84;
   font-weight: bold;
 }
 .ar-live:before {
@@ -483,7 +493,7 @@
 }
 .ar-teamrow:hover,
 .ar-rosterlist li a:hover {
-  background: #e5e6d9;
+  background: #444940;
 }
 .ar-teamrow .team-mark {
   width: 34px;
@@ -496,9 +506,9 @@
   height: 31px;
   padding: 0 3px;
   border-radius: 50%;
-  background: #e7e6d8;
-  border: 1px solid #b9c2b3;
-  color: #2b4443;
+  background: #45483e;
+  border: 1px solid #777969;
+  color: #fff4dd;
   font:
     700 1.05rem/1 Court,
     sans-serif;
@@ -516,7 +526,7 @@
     sans-serif;
 }
 .ar-teamrow > svg {
-  color: #657570;
+  color: var(--sheet-muted);
 }
 .ar-score {
   font:
@@ -554,8 +564,8 @@
   justify-content: center;
   text-decoration: none;
   gap: 6px;
-  border: 1px solid #aeb8ab;
-  border-radius: 4px;
+  border: 1px solid #898d7f;
+  border-radius: 2px;
   background: transparent;
   color: var(--sheet-ink);
   padding: 9px 11px;
@@ -565,15 +575,15 @@
   text-align: center;
 }
 .ar-action:hover {
-  background: #e1e2d3;
+  background: #4a4f44;
 }
 .ar-action.ar-primary {
   background: var(--sheet-ink);
-  color: #fff3dd;
+  color: #30332d;
   border-color: var(--sheet-ink);
 }
 .ar-action.ar-primary:hover {
-  background: #294a4a;
+  background: #e2cfba;
 }
 .ar-sheet > .ar-action {
   align-self: start;
@@ -614,17 +624,17 @@
   gap: 15px 24px;
   padding: 13px 0 16px;
   font-size: 0.81rem;
-  color: #cad4c8;
+  color: var(--soft);
 }
 .ar-season > span {
   font-weight: 700;
-  color: #efdcc0;
+  color: var(--ink);
 }
 .ar-season a {
   text-decoration: none;
 }
 .ar-season a:hover {
-  color: #fff4dc;
+  color: var(--action);
   text-decoration: underline;
 }
 .ar-fallback {
@@ -635,45 +645,13 @@
   font:
     700 clamp(3rem, 7vw, 6rem) / 1.2 Court,
     sans-serif;
-  color: #efae79;
+  color: var(--ink);
 }
 .ar-fallback-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin: 10px;
-}
-:root[data-theme='dark'] .arena {
-  --sheet: #203333;
-  --sheet-ink: #f5eddb;
-  --sheet-muted: #c2cec5;
-  --sheet-line: #4a5f59;
-}
-:root[data-theme='dark'] .ar-sheet {
-  color-scheme: dark;
-}
-:root[data-theme='dark'] :is(.ar-slots button, .ar-number) {
-  background: #304645;
-  color: #f4e8ce;
-}
-:root[data-theme='dark'] .ar-slots button[aria-pressed='true'],
-:root[data-theme='dark'] .ar-action.ar-primary {
-  background: #f1d3a8;
-  color: #1c3232;
-}
-:root[data-theme='dark']
-  :is(
-    .ar-teamrow:hover,
-    .ar-rosterlist li a:hover,
-    .ar-action:hover,
-    .ar-steps button:hover:enabled,
-    .ar-slots button:hover:not([aria-pressed='true'])
-  ) {
-  background: #3a4e49;
-  color: #fff4d8;
-}
-:root[data-theme='dark'] .ar-state.ar-live {
-  color: #ffaf84;
 }
 @media (max-width: 870px) and (min-width: 761px) {
   .ar-shell {

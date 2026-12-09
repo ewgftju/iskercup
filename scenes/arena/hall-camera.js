@@ -9,27 +9,23 @@ export const BOARD_FACE = [
   [2.34, -14.05, 5.45],
   [-2.34, -14.05, 5.45],
 ];
-export const BASE_PITCH = 33;
+export const BASE_PITCH = 40;
 export const MIN_PITCH = 19,
   MAX_PITCH = 69;
 export const wrapAngle = (degrees) => ((degrees % 360) + 360) % 360;
 export const shortestTurn = (from, to) => wrapAngle(to - from + 180) - 180;
 const radians = Math.PI / 180;
-export const HALL_FRAME = [0, 0, 1000, 555];
-// The far lighting gantry and the deck's lower corners set the framing for a full turn.
+export const HALL_FRAME = [0, 0, 1000, 590];
+// Frame the full architectural section as well as both baskets throughout the orbit.
 const silhouette = [
-  [-17.4, -15.9, -1.35],
-  [19.6, -15.9, -1.35],
-  [19.6, 9.9, -1.35],
-  [-17.4, 9.9, -1.35],
-  [-16.6, -15.0, 7],
-  [18.7, -15.0, 7],
-  [18.8, 8.4, 4.5],
-  [-16, 9.2, 0.75],
+  [-17.1,-15.6,-.91], [20.43,-15.6,-.91], [20.43,10.4,-.91], [-17.1,10.4,-.91],
+  [-15.4,-15.2,5.4], [15.4,-15.2,5.4], [-15.4,-14.53,5.4], [15.4,-14.53,5.4],
+  [-2.6,-14.42,5.61], [2.6,-13.97,5.61], [-12.94,.34,4.58], [12.94,.34,4.58],
+  [19.02,-14,2.65], [19.02,7.94,2.65], [-16.35,9.13,.94], [16.75,9.13,.94],
 ];
 
 export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
-  const a = (20 + wrapAngle(yaw)) * radians;
+  const a = (32 + wrapAngle(yaw)) * radians;
   const b = Math.max(MIN_PITCH, Math.min(MAX_PITCH, pitch)) * radians;
   const cs = Math.cos(a),
     sn = Math.sin(a),
@@ -45,9 +41,24 @@ export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
     r = Math.max(...xs),
     t = Math.min(...ys),
     bot = Math.max(...ys);
-  const scale = Math.min((HALL_FRAME[2] - 48) / (r - l), (HALL_FRAME[3] - 42) / (bot - t));
-  const tx = HALL_FRAME[2] / 2 - (scale * (r + l)) / 2;
-  const ty = HALL_FRAME[3] / 2 - (scale * (bot + t)) / 2;
+  const side = near[1] >= 0 ? 11.2 : -17.2, end = near[0] >= 0 ? 20.9 : -18.8;
+  const measures = [
+    [[-14,side,-1.12], [14,side,-1.12]], [[end,-7.5,-1.12], [end,7.5,-1.12]],
+  ];
+  const ends = measures.flat();
+  const left = Math.min(l, ...ends.map(p => dot(right, ...p)));
+  const rightEdge = Math.max(r, ...ends.map(p => dot(right, ...p)));
+  const top = Math.min(t, ...ends.map(p => dot(down, ...p)));
+  const bottom = Math.max(bot, ...ends.map(p => dot(down, ...p)));
+  const scale = Math.min((HALL_FRAME[2] - 40) / (rightEdge - left), (HALL_FRAME[3] - 36) / (bottom - top));
+  const tx = HALL_FRAME[2] / 2 - (scale * (rightEdge + left)) / 2;
+  const ty = HALL_FRAME[3] / 2 - (scale * (bottom + top)) / 2;
+  // On a handset the sheet is taller, so use its full width without clipping a stand at the turn.
+  const compactAspect = 1.38;
+  const compactWidth = Math.max(scale * (r - l) + 38, (scale * (bot - t) + 34) * compactAspect);
+  const compactHeight = compactWidth / compactAspect;
+  const compactFrame = [tx + (scale * (r + l) - compactWidth) / 2, ty + (scale * (bot + t) - compactHeight) / 2,
+    compactWidth, compactHeight];
   const project = (x, z, h = 0) => [
     tx + scale * dot(right, x, z, h),
     ty + scale * dot(down, x, z, h),
@@ -65,5 +76,5 @@ export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
     m[15] = 1;
     return m;
   }
-  return { project, depth, matrix, near };
+  return { project, depth, matrix, near, compactFrame, measures };
 }

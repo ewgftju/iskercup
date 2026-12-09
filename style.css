@@ -20,32 +20,34 @@
   font-display: swap;
 }
 :root {
-  --paper: #f7f3e7;
-  --ink: #19263a;
-  --soft: #586170;
-  --rule: #cfcdbf;
-  --accent: #ed643b;
-  --action: #b23e1d;
-  --nav: #142034;
-  --card: #fffdf5;
-  --stamp: #20364b;
-  --white: #f6f1e5;
-  --nightsoft: #c2cbcd;
+  --paper: #f2f0e8;
+  --ink: #292c28;
+  --soft: #575b53;
+  --rule: #c6c4b7;
+  --accent: #b85638;
+  --action: #99452e;
+  --nav: #292c29;
+  --card: #fbf9f2;
+  --stamp: #353831;
+  --white: #fbf7eb;
+  --nightsoft: #c7c8bd;
+  --annotation: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+  --fibre: url('/assets/arena/paper-fibre.svg');
   --pad: clamp(20px, 4.7vw, 76px);
   --shell: 1480px;
   color-scheme: light;
   scroll-padding-top: 16px;
 }
 :root[data-theme='dark'] {
-  --paper: #111c2a;
-  --ink: #f5efde;
-  --soft: #bcc5cb;
-  --rule: #3b4956;
-  --accent: #ff885d;
-  --action: #ff956f;
-  --nav: #0b1421;
-  --card: #1b2a3b;
-  --stamp: #344557;
+  --paper: #222522;
+  --ink: #f2efe3;
+  --soft: #c6c7bb;
+  --rule: #53584e;
+  --accent: #dc8d6e;
+  --action: #f0aa8d;
+  --nav: #181b18;
+  --card: #2b2e29;
+  --stamp: #373b34;
   color-scheme: dark;
 }
 *,
@@ -55,7 +57,7 @@
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--fibre) repeat, var(--paper);
   color: var(--ink);
   font:
     400 16px/1.55 Open,
@@ -213,8 +215,9 @@ main:focus {
   left: 0;
   right: 0;
   bottom: -8px;
-  height: 2px;
+  height: 3px;
   background: var(--accent);
+  clip-path: polygon(0 40%, 73% 2%, 100% 36%, 96% 73%, 3% 100%);
 }
 .nav-tools {
   display: flex;
@@ -280,13 +283,14 @@ main:focus {
   letter-spacing: 0.14em;
   line-height: 1.4;
   text-transform: uppercase;
+  font-family: var(--annotation);
 }
 .kicker i {
   display: inline-block;
-  width: 18px;
-  height: 5px;
-  transform: skewX(-23deg);
+  width: 22px;
+  height: 3px;
   background: var(--accent);
+  clip-path: polygon(1% 45%, 100% 0, 93% 69%, 0 100%);
 }
 .hero-copy h1 {
   position: relative;
@@ -345,8 +349,8 @@ main:focus {
 }
 .btn.primary {
   color: #fffaf0;
-  background: #19273b;
-  border-color: #19273b;
+  background: var(--stamp);
+  border-color: var(--stamp);
 }
 :root[data-theme='dark'] .btn.primary {
   background: var(--ink);
@@ -449,6 +453,14 @@ main:focus {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 18px;
+}
+.block-head:has(> :only-child)::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  align-self: end;
+  margin-bottom: .34rem;
+  background: var(--rule);
 }
 .block-head :is(h2, h3),
 .section > h2 {
@@ -630,8 +642,8 @@ main:focus {
   transform: scale(1.045);
 }
 #foot {
-  border-top: 1px solid var(--rule);
-  background: var(--paper);
+  border-top: 1px solid var(--soft);
+  background: var(--fibre) repeat, var(--paper);
 }
 .footer-row {
   display: flex;
@@ -663,8 +675,30 @@ main:focus {
   padding-bottom: clamp(44px, 6vw, 96px);
 }
 .page-title {
-  max-width: 980px;
+  position: relative;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: clamp(18px, 2.2vw, 31px);
   margin-bottom: clamp(24px, 3vw, 44px);
+}
+.page-title::before {
+  content: '';
+  position: absolute;
+  inset: auto auto -1px 0;
+  width: 42px;
+  height: 2px;
+  background: var(--action);
+}
+@media (min-width: 760px) {
+  .page-title { padding-inline-end: clamp(175px, 22vw, 320px); }
+  .page-title::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 12px auto;
+    width: clamp(155px, 20vw, 260px);
+    background: var(--soft);
+    mask: url('/assets/arena/rim-study.svg') right center / contain no-repeat;
+    pointer-events: none;
+  }
 }
 .page-title h1,
 .team-profile :is(h1, h2),
@@ -692,9 +726,10 @@ main:focus {
   flex-wrap: wrap;
   gap: 16px;
   padding: 18px;
-  background: var(--card);
+  background: var(--fibre) repeat, var(--card);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-inline-start: 3px double var(--soft);
+  border-radius: 1px;
 }
 .field {
   display: flex;
@@ -736,7 +771,7 @@ main:focus {
 .match-day {
   background: var(--card);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 1px;
   overflow: hidden;
   margin-top: 17px;
 }
@@ -756,9 +791,7 @@ main:focus {
     sans-serif;
 }
 .match-day header small {
-  font:
-    400 0.78rem Open,
-    sans-serif;
+  font: 400 0.78rem/1.4 var(--annotation);
   margin-left: 5px;
 }
 .match-day header .mini-link {
@@ -973,6 +1006,7 @@ main:focus {
 }
 .stats-table thead th {
   font-size: 0.82rem;
+  letter-spacing: .025em;
 }
 .stats-table tbody tr:not(:last-child) {
   border-bottom: 1px solid var(--rule);

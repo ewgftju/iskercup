@@ -26,7 +26,7 @@ export function softwarePainter(canvas, model) {
           : Math.max(...item.points.map((p) => p[2])) <= 0.032
             ? 0
             : 3;
-    return { ...item, indices: item.points.map(number), centre, line, layer };
+    return { ...item, indices: item.points.map(number), centre: item.sortAnchor || centre, line, layer };
   }
   const items = [
     ...model.faces.map((f) => primitive(f, false)),
@@ -82,6 +82,7 @@ export function softwarePainter(canvas, model) {
     ctx.clearRect(0, 0, w, h);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    ctx.imageSmoothingQuality = 'high';
     for (const q of items) {
       closePath(q);
       ctx.globalAlpha = q.opacity ?? 1;

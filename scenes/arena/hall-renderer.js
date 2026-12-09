@@ -7,12 +7,22 @@ const vertex = `
   attribute vec3 aPosition;
   attribute vec4 aColor;
   attribute vec2 aUV;
+  attribute vec4 aPenEnd;
   uniform mat4 uCamera;
   uniform float uBias;
+  uniform float uPenWidth;
+  uniform vec2 uViewport;
   varying vec4 vColor;
   varying vec2 vUV;
   void main(){
     gl_Position=uCamera*vec4(aPosition,1.);
+    if(uPenWidth>0.){
+      vec2 end=(uCamera*vec4(aPenEnd.xyz,1.)).xy;
+      vec2 axis=(end-gl_Position.xy)*uViewport;
+      vec2 along=axis/max(length(axis),.001);
+      vec2 normal=vec2(-along.y,along.x)*aPenEnd.w;
+      gl_Position.xy+=(normal-along*.3)*uPenWidth/uViewport;
+    }
     gl_Position.z-=uBias;
     vColor=aColor; vUV=aUV;
   }`;
@@ -59,9 +69,10 @@ function gpuPainter(canvas, model) {
   gl.useProgram(program);
   const pos = gl.getAttribLocation(program, 'aPosition'),
     color = gl.getAttribLocation(program, 'aColor'),
-    uv = gl.getAttribLocation(program, 'aUV');
+    uv = gl.getAttribLocation(program, 'aUV'),
+    penEnd = gl.getAttribLocation(program, 'aPenEnd');
   const uniforms = Object.fromEntries(
-    ['uCamera', 'uBias', 'uTexture', 'uTextured', 'uTeam'].map((name) => [
+    ['uCamera', 'uBias', 'uTexture', 'uTextured', 'uTeam', 'uPenWidth', 'uViewport'].map((name) => [
       name,
       gl.getUniformLocation(program, name),
     ])
@@ -78,12 +89,18 @@ function gpuPainter(canvas, model) {
       rgb = toRGB(item.color);
     const write = (i) =>
       group.data.push(...item.points[i], ...rgb, opacity, ...(item.uv?.[i] || [0, 0]));
-    if (line)
+    if (line) {
+      // Screen-facing ribbons preserve the different pen nibs on GPUs limited to 1px GL lines.
+      const pen = (at, end, side) => {
+        write(at);
+        group.data.push(...item.points[end], side);
+      };
       for (let i = 1; i < item.points.length; i++) {
-        write(i - 1);
-        write(i);
+        const start = i - 1;
+        pen(start, i, -1); pen(start, i, 1); pen(i, start, -1);
+        pen(start, i, -1); pen(i, start, -1); pen(i, start, 1);
       }
-    else
+    } else
       for (let i = 2; i < item.points.length; i++) {
         write(0);
         write(i - 1);
@@ -98,7 +115,8 @@ function gpuPainter(canvas, model) {
   for (const b of ordered) {
     b.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b.buffer);
-    b.count = b.data.length / 9;
+    b.stride = b.width ? 52 : 36;
+    b.count = b.data.length / (b.stride / 4);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.data), gl.STATIC_DRAW);
     delete b.data;
   }
@@ -112,18 +130,39 @@ function gpuPainter(canvas, model) {
   gl.clearColor(0, 0, 0, 0);
   gl.uniform1i(uniforms.uTexture, 0);
   const textures = new Map();
+  const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
+  const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
   function setTexture(name, image) {
     if (!textures.has(name)) textures.set(name, gl.createTexture());
     gl.bindTexture(gl.TEXTURE_2D, textures.get(name));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    // Prefilter the fine pencil grain for distant and oblique views (WebGL 1 needs POT mipmaps).
+    let source = image;
+    if (name === 'floor' && image.naturalWidth > 0) {
+      const width = Math.min(maxTexture, 2048);
+      const raster = sheet(width, Math.max(1, width / 2));
+      const context = raster.getContext('2d');
+      if (context) {
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, 0, 0, raster.width, raster.height);
+        source = raster;
+      }
+    }
+    const mipmaps = source !== image;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmaps ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    if (mipmaps) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (anisotropy) gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(4, gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    }
   }
-  const lineLimits = gl.getParameter(gl.ALIASED_LINE_WIDTH_RANGE);
   const playerBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
   function drawPlayers(mesh, shadows, upload) {
+    gl.disableVertexAttribArray(penEnd);
+    gl.uniform1f(uniforms.uPenWidth, 0);
     gl.uniform4f(uniforms.uTeam, 0, 0, 0, 0);
     gl.uniform1i(uniforms.uTextured, 0);
     gl.uniform1f(uniforms.uBias, 0);
@@ -148,6 +187,8 @@ function gpuPainter(canvas, model) {
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(uniforms.uCamera, false, camera.matrix(frame));
+    gl.uniform2f(uniforms.uViewport, canvas.width, canvas.height);
+    const minPen = .45 * canvas.width / (canvas.clientWidth || frame[2]);
     let playersDrawn = false;
     for (const b of ordered) {
       if (b.translucent && !playersDrawn) {
@@ -164,14 +205,18 @@ function gpuPainter(canvas, model) {
       gl.uniform1f(uniforms.uBias, b.width || b.material === 'shadow' ? 0.00012 : 0);
       gl.depthMask(!b.translucent);
       gl.bindBuffer(gl.ARRAY_BUFFER, b.buffer);
-      gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, 36, 0);
-      gl.vertexAttribPointer(color, 4, gl.FLOAT, false, 36, 12);
-      gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 36, 28);
-      if (b.width)
-        gl.lineWidth(
-          Math.max(lineLimits[0], Math.min(lineLimits[1], (b.width * canvas.width) / frame[2]))
-        );
-      gl.drawArrays(b.width ? gl.LINES : gl.TRIANGLES, 0, b.count);
+      gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, b.stride, 0);
+      gl.vertexAttribPointer(color, 4, gl.FLOAT, false, b.stride, 12);
+      gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, b.stride, 28);
+      if (b.width) {
+        gl.enableVertexAttribArray(penEnd);
+        gl.vertexAttribPointer(penEnd, 4, gl.FLOAT, false, b.stride, 36);
+        gl.uniform1f(uniforms.uPenWidth, Math.max(minPen, b.width * canvas.width / frame[2]));
+      } else {
+        gl.disableVertexAttribArray(penEnd);
+        gl.uniform1f(uniforms.uPenWidth, 0);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, b.count);
     }
     if (!playersDrawn) drawPlayers(mesh, shadows, upload);
     gl.depthMask(true);
@@ -197,9 +242,9 @@ function display(text, kind) {
   const c = sheet(kind === 'branding' ? 640 : 400, 112),
     d = c.getContext('2d');
   if (!d) return c;
-  d.fillStyle = kind === 'branding' ? '#224a49' : '#111e23';
+  d.fillStyle = kind === 'branding' ? '#ddd9c9' : '#343631';
   d.fillRect(0, 0, c.width, c.height);
-  d.fillStyle = kind === 'branding' ? '#f5d5a8' : '#ffcc81';
+  d.fillStyle = kind === 'branding' ? '#414139' : '#f6ecd4';
   d.textAlign = 'center';
   d.textBaseline = 'middle';
   d.font = kind === 'branding' ? 'bold 49px system-ui,sans-serif' : 'bold 81px monospace';
@@ -214,11 +259,11 @@ function initialFloor() {
   const c = sheet(640, 338),
     d = c.getContext('2d');
   if (!d) return c;
-  d.fillStyle = '#1f4544';
+  d.fillStyle = '#d1cfc0';
   d.fillRect(0, 0, 640, 338);
-  d.fillStyle = '#d4a370';
+  d.fillStyle = '#f4f2e9';
   d.fillRect(40, 19, 560, 300);
-  d.strokeStyle = '#f5eacd';
+  d.strokeStyle = '#42433b';
   d.lineWidth = 2;
   d.strokeRect(40, 19, 560, 300);
   d.beginPath();
@@ -229,7 +274,7 @@ function initialFloor() {
   d.arc(320, 169, 36, 0, Math.PI * 2);
   d.stroke();
   for (const side of [40, 484]) {
-    d.fillStyle = '#235051';
+    d.fillStyle = '#e3e0d4';
     d.fillRect(side, 120, 116, 98);
     d.strokeRect(side, 120, 116, 98);
   }
@@ -295,7 +340,7 @@ export function mountHallRenderer(host, invalidate) {
     paint?.setTexture?.('floor', image);
     invalidate();
   };
-  image.src = '/assets/arena/parquet.webp';
+  image.src = '/assets/arena/draft-floor.svg';
   const sizeObserver = new ResizeObserver(invalidate);
   sizeObserver.observe(host);
   function render(camera, frame, state, play, kits) {
@@ -305,7 +350,7 @@ export function mountHallRenderer(host, invalidate) {
       surfaces.board = display(score, 'board');
       paint.setTexture?.('board', surfaces.board);
     }
-    const ratio = Math.min(devicePixelRatio || 1, 2, 1700 / Math.max(host.clientWidth, 1));
+    const ratio = Math.min(Math.max(1.5, devicePixelRatio || 1), 2, 1700 / Math.max(host.clientWidth, 1));
     const w = Math.max(1, Math.round(host.clientWidth * ratio)),
       h = Math.max(1, Math.round(host.clientHeight * ratio));
     if (w !== lastWidth || h !== lastHeight) {

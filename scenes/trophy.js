@@ -39,41 +39,49 @@ const COPY = {
   },
 };
 const STYLE = `
-.ict{font:inherit;line-height:1.35;color:#f5efe6;background:#172021;border:1px solid #354040;border-radius:14px;overflow:hidden;isolation:isolate;container-type:inline-size;}
+.ict{font:inherit;line-height:1.35;color:#303730;background:#f1eee3;border:1px solid #777b6f;border-radius:3px;overflow:hidden;isolation:isolate;container-type:inline-size;color-scheme:light;}
 .ict *{box-sizing:border-box;}
-.ict-screen{position:relative;width:100%;height:clamp(300px,54cqw,480px);overflow:hidden;background:#192326;}
+.ict-screen{position:relative;width:100%;height:clamp(300px,54cqw,480px);overflow:hidden;background:#f4f1e7 url('/assets/arena/paper-fibre.svg') repeat;}
 .ict-screen canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px;}
 .ict-screen canvas:active{cursor:grabbing;}
 .ict-kicker,.ict-hint,.ict-turn{position:absolute;z-index:1;}
-.ict-kicker{top:18px;left:22px;font:650 12px/1.15 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e1dbcd;pointer-events:none;}
-.ict-hint{bottom:18px;left:22px;color:#d1d2c8;font:500 13px/1.2 system-ui,sans-serif;pointer-events:none;}
-.ict-turn{bottom:12px;right:16px;display:flex;gap:4px;}
-.ict .ict-turn button{display:grid;place-items:center;padding:0;width:40px;height:40px;border:1px solid #617072;background:#202c2dd9;color:#f4ebda;border-radius:50%;font:500 20px/1 system-ui,sans-serif;cursor:pointer;}
-.ict .ict-turn button:hover{background:#394340;}
-.ict-tools{padding:16px 22px 19px;display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;align-items:flex-end;border-top:1px solid #414a47;background:#182020;}
-.ict .ict-field{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:0;border:0;min-width:0;color:#dfdfd4;font:550 14px/1.3 system-ui,sans-serif;}
+.ict-kicker{top:18px;left:22px;color:#454b41;font:650 13px/1.15 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none;}
+.ict-hint{bottom:18px;left:22px;color:#4f564b;font:500 14px/1.2 system-ui,sans-serif;pointer-events:none;}
+.ict-turn{bottom:12px;right:16px;display:flex;gap:5px;}
+.ict .ict-turn button{display:grid;place-items:center;padding:0;width:40px;height:40px;border:1px solid #85877c;background:#f6f3e9;color:#343b32;border-radius:50%;font:500 20px/1 system-ui,sans-serif;cursor:pointer;}
+.ict .ict-turn button:hover{background:#e2e3d6;}
+.ict-tools{padding:16px 22px 19px;display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;align-items:flex-end;border-top:1px solid #9b9d90;background:#ebe9de;}
+.ict .ict-field{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:0;border:0;min-width:0;color:#394137;font:550 14px/1.3 system-ui,sans-serif;}
 .ict .ict-stages{display:flex;flex-wrap:wrap;gap:4px;}
-.ict .ict-stages button,.ict .ict-team{font:550 14px/1.25 system-ui,sans-serif;color:#f4efe5;background:#202a29;border:1px solid #53605b;border-radius:4px;min-height:39px;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:normal;}
+.ict .ict-stages button,.ict .ict-team{font:550 14px/1.25 system-ui,sans-serif;color:#343b33;background-color:#f8f5eb;border:1px solid #8b8d80;border-radius:2px;min-height:39px;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:normal;}
 .ict .ict-stages button{padding:7px 12px;}
-.ict .ict-stages button:hover,.ict .ict-team:hover{background:#36413d;}
-.ict .ict-stages button[aria-pressed=true]{color:#161d1d;background:#ecdfc0;border-color:#ecdfc0;}
-.ict .ict-team{padding:7px 31px 7px 10px;color-scheme:dark;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%23efdfcb' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px;appearance:none;max-width:100%;}
-.ict :is(canvas,button,select):focus-visible{outline:3px solid #ff9c68;outline-offset:-3px;}
+.ict .ict-stages button:hover,.ict .ict-team:hover{background-color:#e2e4d7;}
+.ict .ict-stages button[aria-pressed=true]{color:#f8f5eb;background:#343d35;border-color:#343d35;}
+.ict .ict-team{padding:7px 31px 7px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%23464d42' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px;appearance:none;max-width:100%;}
+.ict :is(canvas,button,select):focus-visible{outline:3px solid #954c29;outline-offset:2px;}
+.ict canvas:focus-visible{outline-offset:-4px;}
 .ict-access{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;}
-@container(max-width:480px){.ict-tools{padding:12px 13px 15px;gap:10px}.ict-kicker{top:13px;left:14px}.ict-hint{bottom:17px;left:14px;font-size:12px}.ict-turn{right:10px;bottom:8px}.ict .ict-stages button{padding:7px 8px}.ict .ict-field{width:100%}.ict .ict-team{width:100%}.ict-screen{height:320px}}
+@container(max-width:480px){.ict-tools{padding:12px 13px 15px;gap:10px}.ict-kicker{top:13px;left:14px}.ict-hint{bottom:17px;left:14px;font-size:13px}.ict-turn{right:10px;bottom:8px}.ict .ict-stages button{padding:7px 8px}.ict .ict-field{width:100%}.ict .ict-team{width:100%}.ict-screen{height:320px}}
 @media (pointer:coarse){.ict .ict-turn button,.ict .ict-stages button,.ict .ict-team{min-height:44px}.ict .ict-turn button{width:44px}}
 `;
+/* The fourth channel is the amount of graphite wash the surface takes in shadow. */
 const palette = {
-  titanium: [167, 170, 159, 0.92],
-  champagne: [192, 176, 139, 1],
-  interior: [110, 112, 106, 0.7],
-  copper: [213, 110, 58, 0.89],
-  edge: [218, 203, 168, 1.07],
-  steel: [94, 101, 100, 0.74],
-  gold: [205, 151, 85, 0.92],
-  seam: [70, 44, 28, 0.26],
-  ink: [37, 47, 48, 0.47],
-  black: [24, 30, 32, 0.25],
+  titanium: [239, 238, 229, .85],
+  champagne: [226, 226, 216, .84],
+  interior: [191, 192, 181, .93],
+  edge: [247, 244, 229, .53],
+  steel: [188, 190, 178, .77],
+  gold: [215, 152, 104, .61],
+  copper: [188, 108, 68, .69],
+  copperReturn: [164, 109, 82, .82],
+  seam: [64, 56, 47, .21],
+  ink: [99, 103, 94, .55],
+  black: [76, 78, 72, .40],
+  pencil: [101, 104, 95, .34],
+  lip: [69, 72, 66, .32],
+};
+const selectedPigment = {
+  titanium: 'copper', champagne: 'copper', interior: 'copperReturn', edge: 'gold',
 };
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -90,7 +98,7 @@ const unit = (a) => {
 const radial = (r, y, a) => [r * Math.sin(a), y, r * Math.cos(a)];
 const smooth = (t) => t * t * (3 - 2 * t);
 
-function sculpture(growth, selected) {
+function sculpture(growth) {
   const faces = [];
   let ribbon = -1;
   function face(points, outward, material) {
@@ -124,7 +132,7 @@ function sculpture(growth, selected) {
     [0.63, 0.02],
     [0.75, 0.055, 'black'],
     [0.78, 0.1, 'ink'],
-    [0.78, 0.125, 'copper'],
+    [0.78, 0.125, 'steel'],
     [0.775, 0.14, 'ink'],
     [0.754, 0.245, 'black'],
     [0.72, 0.275, 'steel'],
@@ -136,26 +144,18 @@ function sculpture(growth, selected) {
     [0.38, 0.55, 'edge'],
     [0.26, 0.59, 'steel'],
     [0.21, 0.67, 'champagne'],
-    [0.22, 0.73, 'gold'],
+    [0.22, 0.73, 'steel'],
     [0.245, 0.75, 'edge'],
     [0.23, 0.79, 'champagne'],
   ]);
-  const steps = 24,
-    widths = [-1, -0.5, -0.15, 0.22, 0.6, 1];
+  const ringHeights = [...Array.from({ length: 24 }, (_, i) => i / 24), .992, 1];
+  const widths = [-1, -.95, -.5, -.15, .22, .6, .964, 1];
   for (let blade = 0; blade < 8; blade++) {
     ribbon = blade;
-    const active = selected === blade;
-    const metal = active
-      ? 'copper'
-      : selected !== -1
-        ? 'titanium'
-        : blade % 3 === 1
-          ? 'champagne'
-          : 'titanium';
-    const inside = active ? 'gold' : 'interior',
-      bladeEdge = active ? 'gold' : 'edge';
+    const metal = blade % 3 === 1 ? 'champagne' : 'titanium';
+    const inside = 'interior', bladeEdge = 'edge';
     const shift = (blade * TURN) / 8;
-    function point(t, u, inner) {
+    function point(t, u, inner, lift = 0) {
       // Formed sheet with a raised asymmetric crease and a bevelled trailing lip.
       const a = shift - 0.64 + 1.12 * smooth(t) + u * (0.22 + 0.095 * t);
       const crown = 1 - Math.min(1, Math.abs(u + 0.15) / (u < -0.15 ? 0.85 : 1.15));
@@ -163,14 +163,35 @@ function sculpture(growth, selected) {
         0.223 -
         0.074 * Math.sin(PI * clamp(t / 0.34)) +
         0.88 * smooth(t) * (0.79 + 0.21 * growth) +
-        (0.019 + 0.052 * t) * crown -
-        (inner ? 0.038 : 0);
+        (0.019 + 0.052 * t) * crown +
+        (inner ? -.038 - lift : lift);
       const y = 0.747 + 2.15 * growth * t + (0.116 * u - 0.074 * u * u) * t * t * t;
       return radial(r, y, a);
     }
+    // Engraving belongs to the bent sheet, so its pitch follows the metal during rotation.
+    function engraving(t0, u0, t1, u1, inner, thickness) {
+      let old = null;
+      for (let step = 0; step <= 2; step++) {
+        const v = step / 2, t = t0 + (t1 - t0) * v, u = u0 + (u1 - u0) * v;
+        const half = thickness * (step === 1 ? 1 : .44);
+        const pair = [point(t - half, u, inner, .004), point(t + half, u, inner, .004)];
+        if (old) {
+          const normal = radial(inner ? -1 : 1, 0, shift - .64 + 1.12 * smooth(t));
+          face([old[0], pair[0], pair[1], old[1]], normal, 'pencil');
+        }
+        old = pair;
+      }
+    }
+    for (let mark = 0; mark < 20; mark++) {
+      const t = .16 + mark * .041, wave = Math.sin(mark * 2.3 + blade);
+      const reach = -.84 + .54 * Math.sin(PI * t);
+      engraving(t, -.93, t + .025 + .007 * wave, reach, false, .0021);
+      if (mark > 3 && mark < 19)
+        engraving(t - .013, .87, t + .019, .23 + .07 * wave, true, .0022);
+    }
     let previousOuter, previousInner;
-    for (let k = 0; k <= steps; k++) {
-      const t = k / steps,
+    for (let k = 0; k < ringHeights.length; k++) {
+      const t = ringHeights[k],
         a = shift - 0.64 + 1.12 * smooth(t),
         outer = widths.map((u) => point(t, u, false)),
         inner = widths.map((u) => point(t, u, true));
@@ -178,7 +199,8 @@ function sculpture(growth, selected) {
         for (let j = 0; j < widths.length - 1; j++) {
           const b = a + (widths[j] + widths[j + 1]) * 0.16,
             outward = radial(1, 0, b);
-          face([previousOuter[j], previousOuter[j + 1], outer[j + 1], outer[j]], outward, metal);
+          const inkedEdge = j === 0 || j === widths.length - 2 || k === ringHeights.length - 1;
+          face([previousOuter[j], previousOuter[j + 1], outer[j + 1], outer[j]], outward, inkedEdge ? 'lip' : metal);
           face(
             [previousInner[j], inner[j], inner[j + 1], previousInner[j + 1]],
             outward.map((v) => -v),
@@ -197,7 +219,7 @@ function sculpture(growth, selected) {
           bladeEdge
         );
       }
-      if (k === steps)
+      if (k === ringHeights.length - 1)
         for (let j = 0; j < widths.length - 1; j++)
           face([outer[j], outer[j + 1], inner[j + 1], inner[j]], [0, 1, 0], bladeEdge);
       previousOuter = outer;
@@ -205,14 +227,14 @@ function sculpture(growth, selected) {
     }
   }
   ribbon = -1;
-  const cy = 0.75 + 2.15 * growth - 0.08,
-    radius = 0.16 + 0.185 * growth;
+  const cy = .78 + 2.31 * growth,
+    radius = .18 + .22 * growth;
   // The bronze basketball is carried by an internal stem above the open crown.
   lathe(
     [
       [0.09, 0.74],
       [0.09, cy - radius * 0.92, 'steel'],
-      [0.13, cy - radius * 0.84, 'gold'],
+      [0.13, cy - radius * 0.84, 'champagne'],
     ],
     32
   );
@@ -263,7 +285,7 @@ function sculpture(growth, selected) {
         v = path(t),
         tangent = sub(path(t + 0.002), path(t - 0.002)),
         edge = unit(cross(v, tangent));
-      const side = (sign) => spherePoint(unit(v.map((x, j) => x + sign * 0.024 * edge[j])), 0.0028);
+      const side = (sign) => spherePoint(unit(v.map((x, j) => x + sign * .030 * edge[j])), 0.0028);
       sides.push([side(-1), side(1)]);
       if (i) face([sides[i - 1][0], sides[i - 1][1], sides[i][1], sides[i][0]], spin(v), 'seam');
     }
@@ -279,10 +301,12 @@ function sculpture(growth, selected) {
   return faces;
 }
 
-const key = unit([-0.72, 0.88, 0.76]),
-  rim = unit([0.7, 0.48, -0.69]);
+const key = unit([-.72, .88, .76]);
+const rim = unit([.70, .48, -.69]);
+const graphite = [53, 56, 51];
+const accentFor = (material) => selectedPigment[material] || material;
 // Smooth normals and a true depth buffer preserve the thin seams and the
-// reflections across the curved strips. Each vertex has two poses; the
+// engraved marks across the curved strips. Each vertex has two poses; the
 // real sheet profile is linear between them, so stage changes stay fluid.
 function roundedCorners(faces) {
   const neighbors = new Map();
@@ -311,7 +335,7 @@ function roundedCorners(faces) {
     })
   );
 }
-function metalRenderer() {
+function trophyRenderer() {
   const target = document.createElement('canvas'),
     gl = target.getContext('webgl', {
       alpha: true,
@@ -322,8 +346,8 @@ function metalRenderer() {
   if (!gl) return null;
   const vs = `
     attribute vec3 smallPos,fullPos,smallNormal,fullNormal;
-    attribute vec4 material;
-    attribute vec2 ribbon;
+    attribute vec4 material,accent;
+    attribute float ribbon;
     uniform vec4 orbit;
     uniform vec3 lens;
     uniform float assembly,team;
@@ -332,13 +356,7 @@ function metalRenderer() {
     void main(){
       position=mix(smallPos,fullPos,assembly);
       normal=normalize(mix(smallNormal,fullNormal,assembly));
-      finish=material;
-      if(team>=0. && ribbon.x>=0.){
-        if(abs(team-ribbon.x)<.1){
-          if(ribbon.y<.5)finish=vec4(213./255.,110./255.,58./255.,.89);
-          else finish=vec4(205./255.,151./255.,85./255.,.92);
-        }else if(ribbon.y<.5)finish=vec4(167./255.,170./255.,159./255.,.92);
-      }
+      finish=team>=0. && abs(team-ribbon)<.1 ? accent : material;
       vec3 rel=position-vec3(0.,lens.z,0.);
       float side=rel.x*orbit.y-rel.z*orbit.x,forward=rel.x*orbit.x+rel.z*orbit.y;
       float vertical=rel.y*orbit.w-forward*orbit.z, depth=7.-rel.y*orbit.z-forward*orbit.w;
@@ -349,19 +367,16 @@ function metalRenderer() {
     uniform vec3 eye;
     varying vec3 position,normal;
     varying vec4 finish;
-    float card(float az,float angle,float spread){return exp(-(1.-cos(az-angle))/spread);}
     void main(){
       vec3 n=normalize(normal),v=normalize(eye-position);
       float facing=dot(n,v);
       if(facing<-.018)discard;
-      float lit=max(0.,dot(n,normalize(vec3(-.72,.88,.76))));
-      float rim=max(0.,dot(n,normalize(vec3(.70,.48,-.69))));
-      vec3 reflected=reflect(-v,n);
-      float az=atan(reflected.x,reflected.z),up=clamp(.55+.45*reflected.y,0.,1.);
-      float sheen=finish.a*(card(az,-.84,.074)*(.46+.16*up)+card(az,2.22,.13)*.30+card(az,.98,.031)*.19);
-      float light=.22+.54*lit+.24*rim+.15*up;
-      float glint=.075*pow(1.-clamp(facing,0.,1.),2.);
-      gl_FragColor=vec4(finish.rgb*(light+sheen)+vec3(.977,.922,.808)*(.14*sheen+glint),1.);
+      float light=.84*max(0.,dot(n,vec3(${key.join(',')})))
+                 +.20*max(0.,dot(n,vec3(${rim.join(',')})))+.035*(n.y+1.);
+      float wash=.57*finish.a*(1.-smoothstep(.045,.93,light));
+      float contour=.74*(1.-smoothstep(.025,.23,facing));
+      float pencil=wash+(1.-wash)*contour;
+      gl_FragColor=vec4(mix(finish.rgb,vec3(${graphite.map(x=>(x/255).toFixed(6)).join(',')}),pencil),1.);
     }`;
   const shaders = [],
     program = gl.createProgram();
@@ -384,15 +399,14 @@ function metalRenderer() {
     return null;
   }
   shaders.forEach((s) => gl.deleteShader(s));
-  const small = sculpture(STAGE_HEIGHT[0], -1),
-    full = sculpture(1, -1),
+  const small = sculpture(STAGE_HEIGHT[0]),
+    full = sculpture(1),
     aNormals = roundedCorners(small),
     bNormals = roundedCorners(full),
     data = [];
   for (let i = 0; i < full.length; i++) {
     const f = full[i],
-      m = palette[f.material],
-      role = f.material === 'titanium' || f.material === 'champagne' ? 0 : 1;
+      m = palette[f.material], accent = palette[accentFor(f.material)];
     const inds = f.points.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2];
     for (const j of inds)
       data.push(
@@ -404,8 +418,11 @@ function metalRenderer() {
         m[1] / 255,
         m[2] / 255,
         m[3],
-        f.ribbon,
-        role
+        accent[0] / 255,
+        accent[1] / 255,
+        accent[2] / 255,
+        accent[3],
+        f.ribbon
       );
   }
   gl.useProgram(program);
@@ -419,11 +436,12 @@ function metalRenderer() {
     ['smallNormal', 3],
     ['fullNormal', 3],
     ['material', 4],
-    ['ribbon', 2],
+    ['accent', 4],
+    ['ribbon', 1],
   ]) {
     const at = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, size, gl.FLOAT, false, 72, 4 * offset);
+    gl.vertexAttribPointer(at, size, gl.FLOAT, false, 84, 4 * offset);
     offset += size;
   }
   const uni = (name) => gl.getUniformLocation(program, name);
@@ -432,7 +450,7 @@ function metalRenderer() {
     percent = uni('assembly'),
     team = uni('team'),
     uEye = uni('eye'),
-    count = data.length / 18;
+    count = data.length / 21;
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.clearColor(0, 0, 0, 0);
@@ -450,7 +468,7 @@ function metalRenderer() {
         lens,
         (14 * projection.scale) / width,
         (14 * projection.scale) / height,
-        1.41 + 0.18 * growth
+        projection.centerHeight
       );
       gl.uniform3fv(uEye, projection.eye);
       gl.uniform1f(percent, (growth - STAGE_HEIGHT[0]) / (1 - STAGE_HEIGHT[0]));
@@ -467,32 +485,18 @@ function metalRenderer() {
   };
 }
 function finish(n, view, material) {
-  const base = palette[material],
-    facing = dot(n, view),
-    lit = Math.max(0, dot(n, key)),
-    rimLit = Math.max(0, dot(n, rim));
-  const rx = 2 * facing * n[0] - view[0],
-    ry = 2 * facing * n[1] - view[1],
-    rz = 2 * facing * n[2] - view[2];
-  const az = Math.atan2(rx, rz);
-  const panel = (angle, width) => Math.exp(-(1 - Math.cos(az - angle)) / width);
-  const ceiling = clamp(0.55 + 0.45 * ry),
-    sheen =
-      base[3] *
-      (panel(-0.84, 0.07) * (0.43 + 0.18 * ceiling) +
-        panel(2.22, 0.12) * 0.29 +
-        panel(0.98, 0.025) * 0.19);
-  const light = 0.22 + 0.54 * lit + 0.24 * rimLit + 0.15 * ceiling,
-    edge = 0.1 * Math.pow(1 - clamp(facing), 2);
-  const channels = [0, 1, 2].map((i) =>
-    Math.round(clamp(base[i] * (light + sheen) + [249, 235, 206][i] * (0.14 * sheen + edge), 0, 255))
-  );
-  return `rgb(${channels.join(',')})`;
+  const base = palette[material];
+  const lighting = .84 * Math.max(0, dot(n, key)) + .20 * Math.max(0, dot(n, rim)) + .035 * (n[1] + 1);
+  const wash = .57 * base[3] * (1 - smooth(clamp((lighting - .045) / .885)));
+  const contour = .74 * (1 - smooth(clamp((dot(n, view) - .025) / .205)));
+  const pencil = wash + (1 - wash) * contour;
+  const color = graphite.map((ink, i) => Math.round(base[i] + (ink - base[i]) * pencil));
+  return `rgb(${color.join(',')})`;
 }
 function makeProjection(width, height, yaw, pitch, growth) {
   const dist = 7,
-    cy = 1.41 + 0.18 * growth,
-    scale = Math.min(width * 0.33, height * 0.267),
+    cy = 1.42 + .29 * growth,
+    scale = Math.min(width * 0.33, height * .248),
     ax = Math.sin(yaw),
     az = Math.cos(yaw),
     s = Math.sin(pitch),
@@ -506,33 +510,54 @@ function makeProjection(width, height, yaw, pitch, growth) {
       k = (dist * scale) / (dist - z);
     return [width * 0.5 + x * k, height * 0.5 - (y * c - forward * s) * k, z];
   }
-  return { project, eye, scale };
+  return { project, eye, scale, centerHeight: cy };
 }
 function backdrop(ctx, w, h, project, scale) {
-  const studio = ctx.createRadialGradient(
-    w * 0.44,
-    h * 0.23,
-    1,
-    w * 0.5,
-    h * 0.53,
-    Math.max(w * 0.75, h * 0.95)
-  );
-  studio.addColorStop(0, '#414c48');
-  studio.addColorStop(0.39, '#2c3736');
-  studio.addColorStop(0.78, '#182426');
-  studio.addColorStop(1, '#121a1d');
-  ctx.fillStyle = studio;
-  ctx.fillRect(0, 0, w, h);
+  ctx.clearRect(0, 0, w, h);
   const [bx, by] = project([0, 0, 0]);
   ctx.save();
-  ctx.translate(bx, by + 3);
-  ctx.scale(scale * 1.8, scale * 0.22);
-  const sh = ctx.createRadialGradient(0, 0, 0.02, 0, 0, 1);
-  sh.addColorStop(0, 'rgba(6,10,12,.82)');
-  sh.addColorStop(0.35, 'rgba(10,14,15,.63)');
-  sh.addColorStop(1, 'rgba(10,14,15,0)');
-  ctx.fillStyle = sh;
+  ctx.translate(bx, by + 2);
+  ctx.scale(scale * 1.41, scale * .20);
+  const contact = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  contact.addColorStop(0, 'rgba(64,69,56,.27)');
+  contact.addColorStop(.49, 'rgba(83,87,72,.14)');
+  contact.addColorStop(1, 'rgba(83,87,72,0)');
+  ctx.fillStyle = contact;
   ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  function stroke(a, b) {
+    const p = project(a), q = project(b);
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(q[0], q[1]);
+    ctx.stroke();
+  }
+  // These ground-plane pencil marks rotate with the cast shadow and the foot.
+  ctx.strokeStyle = 'rgba(67,73,59,.36)';
+  ctx.lineWidth = .8;
+  for (let i = -13; i <= 13; i++) {
+    const v = i / 14, u = .74 * Math.sqrt(1 - v * v);
+    const j = .03 * Math.sin(i * 2.3);
+    const x = .35 + .88 * v, z = -.12 + .18 * v;
+    stroke([x - .41 * u, 0, z - u], [x + .41 * u + j, 0, z + u + j]);
+  }
+  ctx.strokeStyle = 'rgba(100,103,87,.34)';
+  ctx.lineWidth = .65;
+  stroke([-1.42, 0, 0], [-.91, 0, 0]);
+  stroke([.92, 0, 0], [1.49, 0, 0]);
+  for (const [from, to] of [[-.72, .76], [2.17, 3.76]]) {
+    ctx.beginPath();
+    for (let k = 0; k <= 26; k++) {
+      const a = from + (to - from) * k / 26;
+      const p = project(radial(1.07, 0, a));
+      if (k === 0) ctx.moveTo(p[0], p[1]);
+      else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+  }
   ctx.restore();
 }
 function displayName(team, index, lang) {
@@ -621,11 +646,11 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
     return () => scene.remove();
   }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let metal;
+  let renderer;
   try {
-    metal = metalRenderer();
+    renderer = trophyRenderer();
   } catch {
-    metal = null;
+    renderer = null;
   }
   let selected = -1,
     growth = 1,
@@ -661,7 +686,6 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
   }
   teamMenu.addEventListener('change', () => {
     selected = Number(teamMenu.value);
-    faces = null;
     onTeam?.(teams[selected]?.id || null);
     if (selected >= 0) {
       const to = (selected * TURN) / 8 + 0.16;
@@ -741,8 +765,8 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
     const projection = makeProjection(w, h, yaw, pitch, growth),
       { project, eye, scale } = projection;
     backdrop(ctx, w, h, project, scale);
-    if (!metal?.draw(ctx, w, h, bw, bh, yaw, pitch, growth, selected, projection)) {
-      faces ||= sculpture(growth, selected);
+    if (!renderer?.draw(ctx, w, h, bw, bh, yaw, pitch, growth, selected, projection)) {
+      faces ||= sculpture(growth);
       const projected = new Map(),
         drawn = [];
       for (const f of faces) {
@@ -757,7 +781,10 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
           return xy;
         });
         const depth = p.reduce((sum, pt) => sum + pt[2], 0) / p.length;
-        drawn.push({ p, depth, color: finish(f.n, unit(v), f.material) });
+        const material = selected >= 0 && f.ribbon === selected ? accentFor(f.material) : f.material;
+        // A curved face can sort ahead of a tiny mark on its own surface near its silhouette.
+        const surfaceOffset = f.material === 'seam' ? .055 : f.material === 'pencil' ? .011 : 0;
+        drawn.push({ p, depth: depth + surfaceOffset, color: finish(f.n, unit(v), material) });
       }
       drawn.sort((a, b) => a.depth - b.depth);
       ctx.lineWidth = 0.46;
@@ -791,7 +818,7 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
         a[0],
         a[1]
       );
-      ctx.fillStyle = '#d7cbb0';
+      ctx.fillStyle = '#f5efda';
       ctx.font = '700 15px Arial,sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('I S K E R   C U P', 62, -3);
@@ -806,7 +833,7 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
     dead = true;
     observer.disconnect();
     if (frame) cancelAnimationFrame(frame);
-    metal?.release();
+    renderer?.release();
     scene.remove();
   };
 }

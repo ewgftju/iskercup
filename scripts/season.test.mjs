@@ -158,6 +158,27 @@ test('a full orbit closes the circle and the GPU and clickable map agree from ev
       m.faces.filter((f) => f.material === 'board').length >= 2
   );
 });
+test('the compact sheet frames the whole hall, and desktop keeps both dimensions inside the drawing', () => {
+  const model = createHallModel();
+  const vertices = [...new Map([...model.faces, ...model.lines]
+    .flatMap(item => item.points).map(point => [point.join(','), point])).values()];
+  for (const pitch of [19, 40, 69]) {
+    for (let yaw = 0; yaw < 360; yaw += 30) {
+      const camera = createHallCamera(yaw, pitch);
+      const [left, top, width, height] = camera.compactFrame;
+      const horizontal = vertices.map(point => {
+        const [x, y] = camera.project(...point);
+        assert.ok(x > left && x < left + width && y > top && y < top + height);
+        return x;
+      });
+      if (pitch === 40 && yaw === 0) assert.ok(Math.max(...horizontal) - Math.min(...horizontal) > width * .87);
+      for (const point of camera.measures.flat()) {
+        const [x, y] = camera.project(...point);
+        assert.ok(x >= 10 && x <= HALL_FRAME[2] - 10 && y >= 10 && y <= HALL_FRAME[3] - 10);
+      }
+    }
+  }
+});
 test('published schedule contains one complete round robin and the supplied medal order', () => {
   assert.equal(season.teams.length, 8);
   assert.equal(season.matches.length, 36);

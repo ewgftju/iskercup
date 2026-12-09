@@ -1,85 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="270" viewBox="0 0 300 270" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="270" viewBox="0 0 300 270" fill="none">
   <defs>
-    <pattern id="stipple" width="3.8" height="3.8" patternUnits="userSpaceOnUse" patternTransform="rotate(27)">
-      <circle cx="1.1" cy="1" r=".84" fill="#4a3441"/>
+    <pattern id="plate" width="8.2" height="7.2" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="m.75-.3-.1 6.4M4.1-.6l-.15 8.4m2.5-5.3-.1 2.7" stroke="#5d5d53" stroke-width=".68" stroke-linecap="round"/>
     </pattern>
-    <pattern id="cut-lines" width="3.8" height="3.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
-      <path d="M0 0v4" stroke="#4b3341" stroke-width="1.2"/>
+    <pattern id="reverse" width="7.3" height="8.1" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="m.6-.6-.1 8.4m3.9-6.5-.2 6.2" stroke="#41433c" stroke-width=".8" stroke-linecap="round"/>
     </pattern>
-    <pattern id="ground" width="4" height="3.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
-      <circle cx=".9" cy="1" r=".84" fill="#bd8a6b"/>
+    <pattern id="ground" width="10.3" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(68)">
+      <path d="m.7-.6-.2 8.4m3.1-6.1-.1 5m3.6-8 .1 10.5" stroke="#585c52" stroke-width=".67" stroke-linecap="round"/>
     </pattern>
-    <clipPath id="ball"><circle cx="150" cy="68" r="34.5"/></clipPath>
+    <clipPath id="leather"><circle cx="150" cy="68" r="34.5"/></clipPath>
+    <path id="rear-left" d="M87 57c1 26 13 49 32 67 19 18 38 32 43 52l-12 11c-1-19-15-37-34-57-21-23-36-49-35-73l3-4Z"/>
+    <path id="rear-inner" d="M113 43c-4 34-.7 59 16 81l22 30c8 11 11 19 11 27l-10 8c2-13-3-25-12-37l-20-30c-16-25-19-54-15-76Z"/>
+    <path id="rear-right" d="M177 39c7 3 11 7 13 12 9 35-.2 61-18 83-13 17-22 30-24 50l-9 1c-3-21 4-38 18-60 18-27 25-55 20-86Z"/>
+    <path id="rear-outer" d="M205 54c3 28-9 50-29 68-18 17-34 32-40 59l10 6c6-23 20-39 40-56 25-23 37-47 30-72l-7-7Z"/>
+    <path id="front-left" d="M74 68q4-5 9-5c-.4 22 10 40 28 56l23 20c18 16 25 32 24 50l-12 5c1-17-7-33-22-47l-24-23C82 105 73 88 74 68Z"/>
+    <path id="front-right" d="M206 70q5 2 8 8c-2 27-19 49-40 70-17 16-26 29-26 44l-14-2c-.4-20 11-38 29-55l18-17c15-15 23-30 25-48Z"/>
+    <path id="front-cross" d="M95 82c3-4 7-7 12-8 8 17 26 27 44 39l12 9c17 13 22 27 13 44-4 7-11 14-15 25l-16 2c3-13 11-22 15-31 5-10 3-19-7-28-7-7-20-15-29-23-14-11-24-19-29-29Z"/>
+    <path id="front-return" d="M201 83q5 3 7 9c-7 18-27 32-47 46-17 12-25 23-22 35 2 8 9 13 12 20l-15 2c-10-7-15-18-14-28 2-18 14-29 32-42l21-15c12-8 21-17 26-27Z"/>
   </defs>
-  <path d="M63 241c18-9 72-14 108-14 28 0 57 3 63 7l-42 12-66 6-45-2Z" fill="url(#ground)" opacity=".46"/>
-  <!-- Four far blades. Each wraps around the same spindle on a different meridian. -->
-  <path d="M87 57c1 26 13 49 32 67 19 18 38 32 43 52l-12 11c-1-19-15-37-34-57-21-23-36-49-35-73l3-4Z" fill="#96716a"/>
-  <path d="M84 54c1 30 17 55 36 75 12 13 28 28 32 41-9-14-24-28-37-42-19-21-34-48-34-71Z" fill="#bf9477"/>
-  <path d="M113 43c-4 34-.7 59 16 81l22 30c8 11 11 19 11 27l-10 8c2-13-3-25-12-37l-20-30c-16-25-19-54-15-76Z" fill="#b68e75"/>
-  <path d="M109 44c-5 34 3 61 16 82l16 24c-18-19-37-48-38-71-1-14 0-24 2-33Z" fill="#775765"/>
-  <path d="M177 39c7 3 11 7 13 12 9 35-.2 61-18 83-13 17-22 30-24 50l-9 1c-3-21 4-38 18-60 18-27 25-55 20-86Z" fill="#957060"/>
-  <path d="M178 40c5 10 8 22 8 36 0 27-13 49-28 70 18-19 31-43 33-69 1-15-1-25-5-31Z" fill="#d6b697"/>
-  <path d="M205 54c3 28-9 50-29 68-18 17-34 32-40 59l10 6c6-23 20-39 40-56 25-23 37-47 30-72l-7-7Z" fill="#735967"/>
-  <path d="M210 53c5 22-2 39-14 53-18 22-42 37-52 63 12-21 32-37 48-52 17-17 29-37 24-58Z" fill="#b39283"/>
-  <path d="M138 97q12 4 24 0l-7 9-1 21-8 3 1-24Z" fill="#a37968"/>
-  <path d="m148 103 4 1 .8 22-4.8 3Z" fill="#d2aa81"/>
-  <!-- Screen-printed orange leather, three channels sweeping around the crown. -->
-  <circle cx="150" cy="68" r="35.6" fill="#472f35"/>
-  <circle cx="150" cy="68" r="34.5" fill="#d98b53"/>
-  <g clip-path="url(#ball)">
-    <path d="M111 62c12-19 29-27 46-26 10 .5 18 4 23 8-9-10-17-15-31-15-17 0-30 8-38 22Z" fill="#f0ca89"/>
-    <path d="M111 68c8-12 19-23 36-30-12 3-25 10-32 18Z" fill="#edb976"/>
-    <path d="M173 39c11 20 5 38-10 50-13 10-32 12-46 5l7 12 34 4 33-17 5-28-11-24Z" fill="#92584d"/>
-    <path d="M183 49c6 11 2 31-9 43-8 8-18 13-31 16l34 1 18-25V57Z" fill="#634451"/>
-    <path d="M168 40c9 10 13 21 10 33-3 10-10 20-20 26-12 7-30 8-41 4l-3-11c12 6 29 7 42 1 20-10 26-30 12-53Z" fill="url(#stipple)" opacity=".74"/>
-    <g stroke="#50393b" stroke-width="2.45" stroke-linecap="round">
-      <path d="M123 36c1 14 9 25 23 37 12 11 24 19 38 24"/>
-      <path d="M111 83c16-2 28-10 40-21 12-10 23-17 36-19"/>
-      <path d="M143 30c-8 10-7 20 .7 27 9 9 25 11 43 4"/>
-      <path d="M122 97c8-2 12-6 14-12 3-9-.5-16-9-22-4-3-9-4-15-4"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- A few precise construction traces give the vertical section its scale. -->
+    <g stroke="#818077" stroke-width=".7">
+      <path d="m150.2 11-.2 16.2m.5 82.6-.2 18.1m.3 110.8.2 15.9m-8.2-237.3 15 .3" opacity=".65"/>
+      <path d="M105 44.2c5-11 20.4-19.2 37.6-20.3m23.3 3.8c15.2 4.4 25.6 15.2 28.3 27.3M101.5 37.3l7.8 9.8m83.3-1.2 9-5m-125 30.8-17.4-1.1m154.9-4.6 16.2-.4" opacity=".57"/>
+      <path d="M80.1 56.4c-3.2 17.9 9.1 45.7 24.9 61.7m104.9-66.2c7.6 4.8 10 8.1 10.4 15.8 1.3 21.8-13.9 44.8-36.4 65.5" opacity=".67"/>
+      <path d="M84.5 233.7c22.2-7.4 86.2-10.7 120.3-2.3m-99.8 13c19.5 5.5 67.1 7.5 94.2-1.1" opacity=".57"/>
     </g>
-    <g stroke="#f6cb86" stroke-width=".75" stroke-linecap="round">
-      <path d="M122 37c1.1 9 4.7 17 11 24m15 15c9 8 17 14 26 18"/>
-      <path d="M116 83c12-2 22-8 29-14m9-8c6-5 12-9 17-11"/>
-      <path d="M139 39c-1 7 1 11 3 14"/>
+    <path d="M75 240.2c19.6-9.5 58.4-13.9 93.6-13.8 22.8.3 48.3 3.2 61.5 7.8l-15.2 6.9c-27.1 4.7-70.8 10.6-101.1 10Z" fill="url(#ground)" opacity=".71"/>
+
+    <!-- The back four ribbons receive the deepest graphite. -->
+    <use xlink:href="#rear-left" fill="#aaada2" stroke="#53564d" stroke-width="1.2"/>
+    <use xlink:href="#rear-left" fill="url(#reverse)"/>
+    <path d="M84.1 55.7c.5 27.6 15.4 51.4 35.2 72.5l12.8 13.4" stroke="#e7e5d8" stroke-width="1.3"/>
+    <use xlink:href="#rear-inner" fill="#d6d7cb" stroke="#53574c" stroke-width="1.45"/>
+    <path d="M109.8 44.5c-5.7 35.7 2.9 60.3 15.2 80.9l16 25.2c-21.6-25.6-37.6-50.2-38-75.2-.5-13.2.3-21.1 1.9-28.6Z" fill="#999d90"/>
+    <path d="M103.9 47.4c-3.6 27.7 1.7 53.7 12.3 71.9l9.8 15.6-3.7-2.5-11.2-16.3c-11.4-22.6-12.5-43.4-7.2-68.7Z" fill="url(#plate)"/>
+    <use xlink:href="#rear-right" fill="#afb3a7" stroke="#50534a" stroke-width="1.2"/>
+    <use xlink:href="#rear-right" fill="url(#plate)"/>
+    <path d="M178 40c7.1 12.1 10.3 24.4 9.3 38.1-1.4 21.9-12.7 42.8-27.2 63.7 17.2-20.1 28.8-41.2 31.2-66.2 1.1-11.2-1.1-22.6-4.4-28.7Z" fill="#e7e6da"/>
+    <use xlink:href="#rear-outer" fill="#a1a598" stroke="#4a4d45" stroke-width="1.35"/>
+    <use xlink:href="#rear-outer" fill="url(#reverse)"/>
+    <path d="M209.2 53.2c4.5 21.6-.1 37.9-14.6 55.3-7 8.7-16.5 17.6-23.7 24.6 12.6-10.5 24.3-21.4 33.5-33.3 10-14.3 14.7-26.4 12.2-40.9Z" fill="#d6d9ca"/>
+    <path d="M138 97q12 4 24 0l-7 9-1 21-8 3 1-24Z" fill="#5e6154" stroke="#464a41" stroke-width="1"/>
+    <path d="m148 103 4 1 .8 22-4.8 3Z" fill="#bfc2b4"/>
+
+    <!-- The original ball is the only spot of copper. Broken seams describe the sphere. -->
+    <circle cx="150" cy="68" r="34.6" fill="#d7a37b"/>
+    <g clip-path="url(#leather)">
+      <path d="M111 59c11-13.6 25.5-22.7 42.2-23.7 10.5-.7 21 2.5 29.4 7.4-8.5-9.7-18.6-15.1-31.4-15.4-18.8-.3-32.8 9.4-40.2 24Z" fill="#eee4d2"/>
+      <path d="M111 65c8.6-11.3 19.6-19.4 34.6-25.5-14.9 3.4-27.1 12.6-34.6 21.7Z" fill="#e5c5a4"/>
+      <path d="M167 37c13.5 11.7 17.9 28.8 10.7 43.1-7 14.1-21.4 21-37.4 20.3l-12.4-1.9 10.4 8.7 30.7-1.4 19.8-17.7 6.4-24.3-9.2-17.9Z" fill="#aa866e"/>
+      <path d="M166.7 36.8c11.4 11.6 15 27 10.8 39.9-3.7 11.6-13.1 19.8-26 24.4l-18.2 2.7-14.4-4.3 6.5 12.3 44.9 1.9 23.9-25.3 2.4-37.2Z" fill="url(#plate)" opacity=".88"/>
+      <g stroke="#514a3f">
+        <path d="M122.2 35.3c2.2 16.3 11.8 27.2 25.1 38.9 11.6 10.2 24.9 19.6 37.1 23.9" stroke-width="2.3"/>
+        <path d="M111.8 83.7c15.9-2.3 28.1-10.1 39.6-21.2 11.7-10.6 23.4-16.8 36.2-19" stroke-width="2"/>
+        <path d="M143.6 29.7c-8 10.6-7.4 20.8.4 28 9.1 8.5 24.8 10.3 43.4 3.5" stroke-width="1.85"/>
+        <path d="M121.7 97c8.4-1.9 12.8-6 14.7-12.4 2.3-8.4-1.8-15.9-9.2-21-4.3-3-9.6-4.9-15.7-4.6" stroke-width="1.85"/>
+      </g>
+      <path d="M124.7 42.7c1.3 6.3 5.7 13.4 11.8 20.4m14.5 13.1c7.1 7.3 14.3 12.4 21.1 16M116.5 84.5c8.9-1.8 19.2-7.2 25.8-12.9m16-14.1c3.9-3.3 9.9-7.2 14.4-9m-31.9-8.8c-1.1 4.8-.7 9.1 1.4 13" stroke="#f3dbc2" stroke-width=".72"/>
     </g>
+    <circle cx="150" cy="68" r="34.55" stroke="#42443d" stroke-width="1.8"/>
+    <path d="M117.7 81.1c4.8 11.7 17.2 20.7 29.6 21.3m33.2-51.6c-.8-2-2.5-4.2-4-5.8" stroke="#42443b" stroke-width="2.2"/>
+
+    <!-- Four near ribbons wrap across the stem; the edge, bevel and return each have their own weight. -->
+    <use xlink:href="#front-left" fill="#ecebe1" stroke="#484d42" stroke-width="1.55"/>
+    <path d="M83 67c5 22.6 15.8 35.5 31.3 49l24.5 20.6c18.5 15.1 25.8 32.3 23.8 48.6l-5.6 4.2c1-18.7-8.3-35.7-26.4-51.1l-22.9-19.7C91.1 103.9 84 86.6 82.2 72Z" fill="#91958a" stroke="#575a50" stroke-width=".85"/>
+    <path d="m74 68 9-5 5.8 3-6.5 5.8Z" fill="#f5f2e6" stroke="#63675a" stroke-width=".8"/>
+    <path d="M77.6 76.6c2.7 13.1 10.8 26.3 19.5 36.3m5.4 6.4 17.3 17.3" stroke="#86897b" stroke-width=".75"/>
+    <use xlink:href="#front-right" fill="#e8e7db" stroke="#454a42" stroke-width="1.6"/>
+    <path d="M211 74c-2.1 21-13.1 37.4-28.3 53.3l-15.9 16c-16.9 18-25.6 33.9-25.2 48.3l6.6.2c.5-14.5 10.2-28.9 26.2-43.9 20.1-19.2 36.7-42.3 40-69.8Z" fill="#bfc2b6"/>
+    <path d="M211.4 75c-1.7 21.3-12.7 37-27.3 52.8l-16 16.6c-13.3 13.4-23.7 30.3-25.5 44.1 2.5-11.5 11.7-26 26.5-41.9l15.8-16.5c15.7-16.5 25.5-32.9 29.1-51.1Z" fill="url(#plate)"/>
+    <path d="m206 70 7.2 2.2 4 6.1-3.2.9Z" fill="#e7e6d9" stroke="#63675b" stroke-width=".8"/>
+    <use xlink:href="#front-cross" fill="#f1f0e6" stroke="#41473e" stroke-width="1.55"/>
+    <path d="M107 75c12.1 16.8 34 29 50.5 41.3 23.6 17.1 30.3 32.2 20.4 50.4l-11.6 19.5c3.6-8.3 10.6-18.2 12-26.6 2-13.6-8.9-28.2-22-37.4-17.8-12.9-36.3-24.3-49.7-42.7Z" fill="#676d5e"/>
+    <path d="m95.2 82 11.7-8 4 .5-11.8 9.3Z" fill="#e7e8db" stroke="#64675c" stroke-width=".75"/>
+    <path d="M101 84.9c7.9 10.8 23.7 22.8 37 32.2m17.2 13.2c8.3 7.7 11.5 15.1 10.6 23.6m-2.2 10.2-7 13.5" stroke="#838779" stroke-width=".78"/>
+    <use xlink:href="#front-return" fill="#e2e3d7" stroke="#41473e" stroke-width="1.65"/>
+    <path d="M201.6 84.8c-8.4 14.4-23.7 25.6-41.5 37.5l-11.8 8.3c-16.7 11.7-25.7 26.4-25.6 37.3-.1 10.2 4.9 18.6 12.9 25.7l5.1.5c-7.4-8-12-16.7-10.4-28.3 1.3-10.8 10.3-21.6 24.8-31.3l21.2-15.2c13.9-9.8 24.7-20.6 28.5-29.1Z" fill="#919789"/>
+    <path d="M201 87.8c-7.9 12.8-21.2 23.2-36.3 33.6l-12.3 8.4c-16.8 11.9-26.6 23.1-28.1 36-.9 10.8 4.8 20 11.5 27.5l3.6.4c-7.4-9.4-11.4-18.3-8.6-30.1 2-9.9 11.4-20.2 23.5-28.6l21.8-15.5c14.5-10.4 22.4-18.6 28.7-29.9Z" fill="url(#plate)" opacity=".93"/>
+    <path d="m201 83 5 1 5 6-3 2Z" fill="#f0efe4" stroke="#575d50" stroke-width=".85"/>
+    <path d="M138.9 151c6.7-7.9 13-12.4 22-18.5m12.1-8.7c8.6-5.6 15.9-11.3 22.4-18.7" stroke="#f7f5e9" stroke-width="1.05"/>
+    <path d="M95.1 83.1c5.8 10.5 16.8 19.7 31.7 31m-3.5 49.6c-2.2 12.2 3.9 22.3 11.5 29.2m38.9-55.1c14.5-10.4 26-20.5 33-32.2" stroke="#45493e" stroke-width="1.85"/>
+
+    <!-- Darker cast shadow and edge return keep the silver stem visually planted. -->
+    <path d="M136 186c4 4 15 6 24 1l-.7 9c1.1 4 5.4 7 13.5 9.7l6.2 3.5c1 4-13.8 8.3-31 8.1-15-.1-28.7-3.2-29-7.1l6.2-4.2c8-3.8 12.4-7.1 12.1-11.3Z" fill="#d5d7c9" stroke="#4a4e43" stroke-width="1.3"/>
+    <path d="M136 186c4 3 15 6 24 1l-.3 4.3c-8.8 3.5-18 1.8-23.2-.9Z" fill="#f2efe2" stroke="#65695b" stroke-width=".72"/>
+    <path d="M154.8 193c-2 7 .7 12 8.2 16.1l8.6 3.9-10.4 2.5c-3.7-5.8-8.9-9.1-10.8-14.4l.6-7.6Z" fill="#808575"/>
+    <path d="M129 210.5c6.5-2 10.6-4.1 13.6-8.5m-9.6 9.7c5.7-1.6 9.1-4 11.6-7" stroke="#676c5d" stroke-width=".73"/>
+    <path d="M110 210.5c0-3.3 9-6.7 25-8.1-5.1 3.5-9.1 4.5-10.1 6.3-2.6 4 12.8 5.8 24 5.8 16 0 27.9-3 26.7-5.7-1.1-1.7-5.1-2.8-9.5-5.4 14.6 1.8 23.7 4.9 23.5 8.1l-.9 6.1c-15 8.6-67.7 8.2-77.6-.3Z" fill="#b4b7a8" stroke="#484d42" stroke-width="1.4"/>
+    <path d="M110.5 211.1c3.8 9 66.6 11.9 78.6.8m-74 5c3.5 1.3 10 2.8 18 3.7" stroke="#f5f1e3" stroke-width="1"/>
+    <path d="M105 218.5q4.8-3.3 13-3.5c11.2 6 53.4 7 65.3 0q8 .6 12 4l1.7 14c-10 12.2-79.8 13.2-94.5.1Z" fill="#666b5e" stroke="#3e433b" stroke-width="1.7"/>
+    <path d="M105 218.5c8.8 8.3 76.8 10.4 90.3.5l.4 3.3c-19 8.8-76.2 7.2-91-.4Z" fill="#dadccd"/>
+    <path d="M111 223.7c6.1 2.4 11.8 3.4 18.7 4.3l-.5 9.2c-8.3-1.1-14.8-2.7-20.3-5Z" fill="url(#reverse)"/>
+    <path d="m133.7 227.7 32.8-.1-.1 6.9c-9.2 1-24 .9-32.5-.4Z" fill="#c1c4b5" stroke="#4d5246" stroke-width=".75"/>
+    <path d="m137.6 231 23.3.1" stroke="#777d6c" stroke-width=".85"/>
+    <path d="M102 232.5c13.5 9.6 75.5 11.4 95.1.1l3.1 3.4v3.4c-17.4 12.1-84.4 11.2-100.3-.3v-3Z" fill="#a0a491" stroke="#464d41" stroke-width="1.4"/>
+    <path d="M100.5 236.6c16.4 10.6 79.4 11.7 99.8-.5" stroke="#f1efdf" stroke-width="1.1"/>
+    <path d="M100.8 239.4c10.6 7.2 30.5 9 50.2 9.2m13.7-.4c14.3-.9 24.9-2.6 33.7-7" stroke="#42473d" stroke-width="1.85"/>
   </g>
-  <!-- Four near blades. The small return at each top edge shows the thickness of the metal. -->
-  <path d="M74 68q4-5 9-5c-.4 22 10 40 28 56l23 20c18 16 25 32 24 50l-12 5c1-17-7-33-22-47l-24-23C82 105 73 88 74 68Z" fill="#cd9060"/>
-  <path d="M74 68 83 63l6 3-7 6Z" fill="#fae1b1"/>
-  <path d="M74 68c-.5 20 11 39 28 56l29 28c10 10 15 21 17 35-5-13-12-23-23-34l-25-24c-20-20-28-39-26-61Z" fill="#efd09a"/>
-  <path d="M83 68c5 22 16 34 32 48l24 20c19 15 26 32 24 49l-6 5c1-19-8-36-26-51l-23-20C92 104 84 87 82 72Z" fill="#80515a"/>
-  <path d="M206 70q5 2 8 8c-2 27-19 49-40 70-17 16-26 29-26 44l-14-2c-.4-20 11-38 29-55l18-17c15-15 23-30 25-48Z" fill="#b67b58"/>
-  <path d="M206 70c-2 20-11 36-28 52l-18 18c-16 16-24 33-23 47l5 4c1-18 10-32 27-49l20-20c15-16 23-30 25-44l-2-5Z" fill="#f2d095"/>
-  <path d="m206 70 7 2 4 6-3 1Z" fill="#fce2b0"/>
-  <path d="M95 82c3-4 7-7 12-8 8 17 26 27 44 39l12 9c17 13 22 27 13 44-4 7-11 14-15 25l-16 2c3-13 11-22 15-31 5-10 3-19-7-28-7-7-20-15-29-23-14-11-24-19-29-29Z" fill="#ca8c59"/>
-  <path d="M95 82c11 16 22 24 40 37l17 13c15 12 17 25 8 39-4 6-8 13-9 22l-6 1c1-12 8-22 13-32 5-10 2-18-6-26l-20-16c-20-15-30-24-37-38Z" fill="#f3d39b"/>
-  <path d="m95 82 12-8 4 .6-12 9.1Z" fill="#f7dfad"/>
-  <path d="M109 78c12 16 34 28 50 40 24 18 29 30 17 50l-8 13 10-24c4-15-7-26-20-36-17-13-38-26-49-43Z" fill="#895950"/>
-  <path d="M201 83q5 3 7 9c-7 18-27 32-47 46-17 12-25 23-22 35 2 8 9 13 12 20l-15 2c-10-7-15-18-14-28 2-18 14-29 32-42l21-15c12-8 21-17 26-27Z" fill="#b87854"/>
-  <path d="M201 83c-7 13-20 24-35 34l-15 10c-17 12-27 24-28 38-.4 12 4 22 13 29l5-.4c-8-10-13-19-11-31 3-11 11-20 24-29l23-16c14-10 23-19 28-29Z" fill="#e2ad73"/>
-  <path d="M203 89c-7 14-22 26-41 39-16 11-25 19-30 30 7-10 16-17 31-26 21-14 36-24 45-40l-2-4Z" fill="#f5d8a4"/>
-  <path d="m201 83 5 1 5 6-3 2Z" fill="#f9e4bb"/>
-  <path d="M125 166c2-7 5-13 9-17-7 12-6 23-2 33l4 8c-8-8-12-17-11-24Z" fill="url(#cut-lines)"/>
-  <g stroke="#ffe6b8" stroke-linecap="round">
-    <path d="M78 76c2 13 9 25 16 34m9 11 17 17" stroke-width=".9"/>
-    <path d="M166 142c13-14 23-19 34-36" stroke-width=".95"/>
-    <path d="M104 88c8 10 22 20 33 28m19 16c6 6 9 13 9 20" stroke-width=".95"/>
-    <path d="M137 149c5-6 10-10 17-15m16-11c11-8 21-15 27-22" stroke-width=".8"/>
-  </g>
-  <!-- A narrow collar, spun foot, then the low stepped presentation plinth. -->
-  <path d="M136 186c4 4 15 6 24 1l-.7 9c1.1 4 5.4 7 13.5 9.7l6.2 3.5c1 4-13.8 8.3-31 8.1-15-.1-28.7-3.2-29-7.1l6.2-4.2c8-3.8 12.4-7.1 12.1-11.3Z" fill="#ba825b"/>
-  <path d="M136 186c4 3 15 6 24 1l-.3 4.3c-8.8 3.5-18 1.8-23.2-.9Z" fill="#e6bd84"/>
-  <path d="M149 193c.3 8-1.4 11.3-8 15.5l-15 5.1c-4.6-.9-7-2.2-7-3.6l6.2-4.2c8-3.8 12.4-7.1 12.1-11.3l-.4-2.8c4 1.2 7.6 1.6 12.1 1.3Z" fill="#e1af74"/>
-  <path d="M154.8 193c-2 7 .7 12 8.2 16.1l8.6 3.9-10.4 2.5c-3.7-5.8-8.9-9.1-10.8-14.4l.6-7.6Z" fill="#78515a"/>
-  <path d="M129 210.5c6.6-2.1 10.6-4.1 13.6-8.2" stroke="#fce3b2" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M110 210.5c0-3.3 9-6.7 25-8.1-5.1 3.5-9.1 4.5-10.1 6.3-2.6 4 12.8 5.8 24 5.8 16 0 27.9-3 26.7-5.7-1.1-1.7-5.1-2.8-9.5-5.4 14.6 1.8 23.7 4.9 23.5 8.1l-.9 6.1c-15 8.6-67.7 8.2-77.6-.3Z" fill="#70535b"/>
-  <path d="M110 210.5c2.2 9 68 12 79.6 1l-.2 3.8c-12.8 10-71.6 9.4-79.2-.8Z" fill="#d5a675"/>
-  <path d="M105 218.5q4.8-3.3 13-3.5c11.2 6 53.4 7 65.3 0q8 .6 12 4l1.7 14c-10 12.2-79.8 13.2-94.5.1Z" fill="#4a3e49" stroke="#201e2a" stroke-width="1.4"/>
-  <path d="M105 218.5c8.8 8.3 76.8 10.4 90.3.5l.4 3.3c-19 8.8-76.2 7.2-91-.4Z" fill="#bc9071"/>
-  <path d="M111 222.5c6 2.4 11 3.5 19 4.4l-.6 10.7c-8-1.1-14.6-2.6-20-5.1Z" fill="#61515b"/>
-  <path d="m134 227.4 32.5.2-.2 7.2c-9 1.1-24 .9-32.6-.4Z" fill="#ac8367"/>
-  <path d="m138.3 230.9 23.2.2" stroke="#705356" stroke-width=".8" stroke-linecap="round"/>
-  <path d="M102 232.5c13.5 9.6 75.5 11.4 95.1.1l3.1 3.4v3.4c-17.4 12.1-84.4 11.2-100.3-.3v-3Z" fill="#654c56"/>
-  <path d="M100 236.5c16.4 10.6 79.4 11.7 100.2-.5" stroke="#d7ac81" stroke-width="1.2"/>
 </svg>

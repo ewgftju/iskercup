@@ -23,6 +23,22 @@ const spotName = (spot) =>
   spot === 'desk' ? t('Төрешілер үстелі', 'Судейский стол') : benchLabel(spot);
 const periodText = (m) => (m.period > 4 ? 'OT' + (m.period - 4) : m.period ? 'Q' + m.period : '');
 
+// Dimension lines are a continuation of the two playing boundaries in the current projection.
+function dimensions(camera) {
+  const { measures, project } = camera;
+  function measure(start, end, label) {
+    let [a, b] = [project(...start), project(...end)];
+    if (a[0] > b[0]) [a, b] = [b, a];
+    const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const mid = length / 2;
+    return `<g transform="translate(${a[0]} ${a[1]}) rotate(${angle})">
+      <path d="M-7 0H${mid-23} M${mid+23} 0H${length+7} M-3 5l6-10 M${length-3} 5l6-10"/>
+      <text x="${mid}" y="0" text-anchor="middle" dominant-baseline="central">${label}</text></g>`;
+  }
+  return measure(...measures[0], '28 м') + measure(...measures[1], '15 м');
+}
+
 function scoreText(m) {
   if (!m) return 'ISKER';
   if (m.status !== 'scheduled' && Array.isArray(m.score)) return m.score.join(' : ');
@@ -42,7 +58,7 @@ function zoneLink(spot, contents, className, match, selected) {
 
 function layout() {
   const title = U.lang === 'ru' ? 'Арена <em>ISKER CUP</em>' : '<em>ISKER CUP</em> аренасы';
-  return `<div class="ar-air" aria-hidden="true"></div><div class="shell ar-shell">
+  return `<div class="shell ar-shell">
     <header class="ar-header">
       <div><div class="ar-kicker"><i></i>${t('Атырау · Әуесқой баскетбол лигасы 5×5', 'Атырау · Любительская баскетбольная лига 5×5')}</div><h1>${title}</h1></div>
     </header>
@@ -58,6 +74,7 @@ function layout() {
           </div>
         </div>
         <div class="ar-drawing" tabindex="0" role="group" aria-label="${t('Алаңды сүйреп айналдыр. Бағыттау пернелері ракурсты өзгертеді, Home бастапқы көріністі қайтарады.', 'Тяни, чтобы вращать зал. Стрелки меняют поворот и наклон, Home возвращает исходный вид.')}">
+          <svg class="ar-measures" aria-hidden="true" viewBox="${HALL_FRAME.join(' ')}"></svg>
           <div class="ar-model" data-model aria-hidden="true"></div><svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-zone></g><g data-guides></g></svg>
           <div class="ar-pins" data-pins></div>
         </div>
@@ -98,6 +115,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   const find = (selector) => host.querySelector(selector);
   const drawing = find('.ar-drawing'),
     surface = find('[data-surface]');
+  const measures = find('.ar-measures');
   const zoneLayer = find('[data-zone]');
   const pinLayer = find('[data-pins]'),
     sheet = find('#ar-sheet'),
@@ -156,7 +174,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
 
   function drawCamera() {
     art = createHallCamera(yaw, pitch);
-    camera = HALL_FRAME;
+    camera = compact.matches ? art.compactFrame : HALL_FRAME;
     if (closeView) {
       const [cx, cy] = art.project(closeEnd * 6.1, 0, 1.15);
       const width = compact.matches ? 510 : 555;
@@ -164,6 +182,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       camera = [cx - width / 2, cy - height / 2, width, height];
     }
     zoomButton.setAttribute('aria-pressed', String(closeView));
+    measures.innerHTML = closeView || compact.matches ? '' : dimensions(art);
     drawing.style.aspectRatio = `${camera[2]} / ${camera[3]}`;
     surface.setAttribute('viewBox', camera.join(' '));
     paintGame();
@@ -196,7 +215,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       positionPin(btn, x2, y2);
       if (Math.abs(dx) > 1)
         leaders.push(
-          `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#dac7a7" stroke-width="1.7"/>`
+          `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#716656" stroke-width="1.35"/>`
         );
     }
     find('[data-guides]').innerHTML = leaders.join('');
