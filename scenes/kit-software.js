@@ -19,6 +19,11 @@ export function softwareKitPainter(canvas) {
     textures.set(map, tex);
     return tex;
   }
+  function channel(t, i, right, below, diagonal, kx, ky) {
+    const top = t[i] + (t[right] - t[i]) * kx;
+    const bottom = t[below] + (t[diagonal] - t[below]) * kx;
+    return top + (bottom - top) * ky;
+  }
   function parts(scene) {
     const parts = [];
     scene.updateMatrixWorld(true);
@@ -157,11 +162,18 @@ export function softwareKitPainter(canvas) {
           if (t) {
             const sx = (ua + ub * v + uc * u) / z,
               sy = (va + vb * v + vc * u) / z;
-            const index =
-              4 * ((((sy - Math.floor(sy)) * th) | 0) * tw + (((sx - Math.floor(sx)) * tw) | 0));
-            tr = t[index];
-            tg = t[index + 1];
-            tb = t[index + 2];
+            const tx = (sx - Math.floor(sx)) * (tw - 1),
+              ty = (sy - Math.floor(sy)) * (th - 1);
+            const ix = tx | 0,
+              iy = ty | 0,
+              kx = tx - ix,
+              ky = ty - iy;
+            const i0 = (iy * tw + ix) * 4;
+            const i1 = ix + 1 < tw ? i0 + 4 : i0;
+            const dy = iy + 1 < th ? tw * 4 : 0;
+            tr = channel(t, i0, i1, i0 + dy, i1 + dy, kx, ky);
+            tg = channel(t, i0 + 1, i1 + 1, i0 + dy + 1, i1 + dy + 1, kx, ky);
+            tb = channel(t, i0 + 2, i1 + 2, i0 + dy + 2, i1 + dy + 2, kx, ky);
           }
           const p = pos * 4;
           pixels[p] = r * tr * shade + er;

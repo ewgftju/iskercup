@@ -80,13 +80,6 @@ export function softwarePainter(canvas, model) {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     for (const q of items) {
-      const [x, z] = q.centre;
-      if (
-        state.attack &&
-        (Math.abs(x) > 15.85 || Math.abs(z) > 8.45) &&
-        x * camera.near[0] + z * camera.near[1] > 3
-      )
-        continue;
       closePath(q);
       ctx.globalAlpha = q.opacity ?? 1;
       const color =

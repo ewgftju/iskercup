@@ -15,7 +15,7 @@ export const MIN_PITCH = 19,
 export const wrapAngle = (degrees) => ((degrees % 360) + 360) % 360;
 export const shortestTurn = (from, to) => wrapAngle(to - from + 180) - 180;
 const radians = Math.PI / 180;
-const FRAME = [0, 0, 1000, 555];
+export const HALL_FRAME = [0, 0, 1000, 555];
 // The far lighting gantry and the deck's lower corners set the framing for a full turn.
 const silhouette = [
   [-17.4, -15.9, -1.35],
@@ -45,9 +45,9 @@ export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
     r = Math.max(...xs),
     t = Math.min(...ys),
     bot = Math.max(...ys);
-  const scale = Math.min((FRAME[2] - 48) / (r - l), (FRAME[3] - 42) / (bot - t));
-  const tx = FRAME[2] / 2 - (scale * (r + l)) / 2;
-  const ty = FRAME[3] / 2 - (scale * (bot + t)) / 2;
+  const scale = Math.min((HALL_FRAME[2] - 48) / (r - l), (HALL_FRAME[3] - 42) / (bot - t));
+  const tx = HALL_FRAME[2] / 2 - (scale * (r + l)) / 2;
+  const ty = HALL_FRAME[3] / 2 - (scale * (bot + t)) / 2;
   const project = (x, z, h = 0) => [
     tx + scale * dot(right, x, z, h),
     ty + scale * dot(down, x, z, h),
@@ -66,20 +66,4 @@ export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
     return m;
   }
   return { project, depth, matrix, near };
-}
-
-export function frameCourt(camera, attack, compact) {
-  if (!attack) return FRAME;
-  const ratio = compact ? 1.31 : FRAME[2] / FRAME[3];
-  const points = [camera.project(12.425, 0, 3.45)];
-  for (const x of [2, 14]) for (const z of [-7.25, 7.25]) points.push(camera.project(x, z, 0.55));
-  const xs = points.map((p) => p[0]),
-    ys = points.map((p) => p[1]);
-  const xmin = Math.min(...xs),
-    xmax = Math.max(...xs),
-    ymin = Math.min(...ys),
-    ymax = Math.max(...ys);
-  const w = Math.max(xmax - xmin + 52, (ymax - ymin + 46) * ratio),
-    h = w / ratio;
-  return [(xmin + xmax - w) / 2, (ymin + ymax - h) / 2, w, h];
 }

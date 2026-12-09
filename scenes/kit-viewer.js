@@ -63,28 +63,22 @@ export async function createKitViewer(canvas, signal) {
   light(0xe2ecff, 1.24, 2.4, 2.3, 2.8);
   light(0xffd6aa, 1.8, 0.8, 3.3, -2.6);
   light(0xe2f2f1, 1.05, -1.5, 1.4, -2.8);
-  let jersey,
+  let kit,
     studio,
-    fabric,
     original,
     width = 0,
     height = 0,
     destroyed = false,
     revision = 0;
-  let jerseyTask, studioTask;
-  const maps = new Map();
+  let kitTask, studioTask;
+  const fabrics = new Set(),
+    maps = new Map();
   async function model(file) {
     const res = await fetch(base + file, { signal });
     if (!res.ok) throw new Error(file);
     const gltf = await loader.parseAsync(await res.arrayBuffer(), base);
     const group = gltf.scene;
     if (destroyed || signal.aborted) {
-      group.traverse((object) => {
-        for (const m of [].concat(object.material || [])) {
-          m.map?.image?.close?.();
-          m.map?.dispose();
-        }
-      });
       freeModel(group);
       throw new DOMException('Closed', 'AbortError');
     }
@@ -92,19 +86,21 @@ export async function createKitViewer(canvas, signal) {
     group.visible = false;
     return group;
   }
-  function loadJersey() {
-    if (!jerseyTask)
-      jerseyTask = model('jersey.glb').then((group) => {
-        jersey = group;
+  function loadKit() {
+    if (!kitTask)
+      kitTask = model('uniform.glb').then((group) => {
+        kit = group;
         group.traverse((o) => {
-          if (o.isMesh && o.material?.name === 'KitFabric') fabric = o.material;
+          for (const mat of [].concat(o.material || []))
+            if (mat.name === 'KitFabric') fabrics.add(mat);
         });
-        if (!fabric?.map) throw new Error('Missing fabric');
-        original = fabric.map;
-        fabric.color.set(0xffffff);
+        original = [...fabrics][0]?.map;
+        if (!original) throw new Error('Missing fabric texture');
+        for (const mat of fabrics) mat.color.set(0xffffff);
+        original.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 1);
         return group;
       });
-    return jerseyTask;
+    return kitTask;
   }
   function loadStudio() {
     if (!studioTask) studioTask = model('studio.glb').then((group) => (studio = group));
@@ -129,7 +125,7 @@ export async function createKitViewer(canvas, signal) {
           map.colorSpace = SRGBColorSpace;
           map.wrapS = original.wrapS;
           map.wrapT = original.wrapT;
-          map.anisotropy = Math.min(4, renderer?.capabilities.getMaxAnisotropy() || 1);
+          map.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 1);
           map.needsUpdate = true;
           return map;
         })()
@@ -138,19 +134,19 @@ export async function createKitViewer(canvas, signal) {
   }
   async function prepare(id, mode) {
     const version = ++revision;
-    await Promise.all([loadJersey(), mode === 'locker' ? loadStudio() : null]);
+    await Promise.all([loadKit(), mode === 'locker' ? loadStudio() : null]);
     if (destroyed || signal.aborted || version !== revision) return false;
     const map = await loadTexture(id);
     if (destroyed || signal.aborted || version !== revision) return false;
     if (studio) studio.visible = mode === 'locker';
-    jersey.visible = true;
-    if (mode === 'locker') jersey.position.set(0.01, 0.55, 0.018);
-    else jersey.position.set(0, 0, 0);
-    fabric.map = map;
-    fabric.needsUpdate = true;
+    kit.visible = true;
+    kit.scale.setScalar(mode === 'locker' ? 0.91 : 1);
+    if (mode === 'locker') kit.position.set(0.01, 0.54, 0.018);
+    else kit.position.set(0, 0, 0);
+    for (const mat of fabrics) mat.map = map;
     return true;
   }
-  function render(mode, angle, tilt) {
+  function render(mode, angle, tilt, detail) {
     const w = canvas.parentElement.clientWidth,
       h = canvas.parentElement.clientHeight;
     if (destroyed || !w || !h) return;
@@ -163,21 +159,22 @@ export async function createKitViewer(canvas, signal) {
       camera.updateProjectionMatrix();
     }
     const locker = mode === 'locker';
-    const targetX = locker ? -0.201 : 0,
-      targetY = locker ? 0.88 : 0.415;
-    const span = locker ? 2.03 : 1.03;
+    const targetX = locker ? -0.18 : 0,
+      targetY = locker ? 1.055 : detail ? 0.92 : 0.662,
+      targetZ = locker ? 0.025 : 0;
+    const span = locker ? 2.36 : detail ? 0.8 : 1.46;
     const radius =
       (span / (2 * Math.tan((camera.fov * Math.PI) / 360))) *
-      Math.max(1, (locker ? 0.76 : 0.72) / camera.aspect);
-    const yaw = angle + (locker ? 0.2 : 0.07),
-      pitch = tilt + (locker ? 0.18 : 0.04),
+      Math.max(1, (locker ? 0.7 : 0.62) / camera.aspect);
+    const yaw = angle + (locker ? 0.198 : 0.117),
+      pitch = tilt + (locker ? 0.179 : 0.048),
       flat = radius * Math.cos(pitch);
     camera.position.set(
       targetX + flat * Math.sin(yaw),
       targetY + radius * Math.sin(pitch),
-      flat * Math.cos(yaw)
+      targetZ + flat * Math.cos(yaw)
     );
-    camera.lookAt(targetX, targetY, 0);
+    camera.lookAt(targetX, targetY, targetZ);
     if (renderer) renderer.render(scene, camera);
     else software.render(scene, camera, mode);
   }
@@ -191,9 +188,8 @@ export async function createKitViewer(canvas, signal) {
         (m) => m.dispose(),
         () => {}
       );
-    original?.image?.close?.();
-    original?.dispose();
-    freeModel(jersey);
+    for (const mat of fabrics) mat.map = original;
+    freeModel(kit);
     freeModel(studio);
     renderer?.dispose();
     renderer?.forceContextLoss();

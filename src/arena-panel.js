@@ -134,20 +134,3 @@ export function eveningPanel(match, spot) {
     return `<h2>${t('Маусым күнтізбесі', 'Календарь сезона')}</h2>${btnLink('#calendar', t('Күнтізбе', 'Календарь'), 'calendar')}`;
   return eveningTabs(match) + (spot === 'desk' ? matchDetail(match) : benchDetail(match, spot));
 }
-
-export function practicePanel(scenario, targets, current, total, choice) {
-  const selected = scenario.choices[choice];
-  const name = (v) => E(U.l(v));
-  return `<div class="ar-drillhead"><span class="ar-small">${t('Тактикалық жаттығу', 'Тактическая тренировка')}</span><span class="ar-counter">${current + 1} / ${total}</span></div>
-    <h2 class="ar-drilltitle">${name(scenario.title)}</h2>
-    <p class="ar-prompt">${name(scenario.prompt)}</p>
-    ${
-      selected
-        ? `<div class="ar-feedback ${selected.good ? 'ar-open' : 'ar-covered'}" role="status">
-      <strong>${name(selected.outcome)}</strong><p>${name(selected.body)}</p></div>
-      <div class="ar-actions"><button type="button" class="ar-action ar-primary" data-next>${t('Келесі шабуыл', 'Следующее владение')}</button>
-        <button type="button" class="ar-action" data-replay>${icon('rotate', 16)}${t('Қайталау', 'Повторить')}</button></div>`
-        : `<div class="ar-passlist">${scenario.choices.map((option, i) => `<button type="button" data-pass="${i}">${jersey(targets[i].number)}<span>${E(U.l(option.label).replace(/^№\s*\d+\s*·\s*/, ''))}</span>${icon('chev', 14)}</button>`).join('')}</div>
-      <p class="ar-note">${t('Допты беру үшін алаңдағы ойыншыны таңда.', 'Нажми на партнёра на паркете, чтобы отдать пас.')}</p>`
-    }`;
-}

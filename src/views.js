@@ -23,6 +23,7 @@ import {
 } from './ui.js';
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
 import { icon, wordmark } from './graphics.js';
+import { kitColors, kitCopy, kitDirectory, kitStage } from './kits.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
 const block = (title, action = '') =>
@@ -204,32 +205,13 @@ export function calendar(p) {
       ' · 01.01–10.01.2027</p>'
   );
 }
-export function teams() {
+export function teams(selected) {
   return shell(
     head(
       t('2026/27 маусымы', 'Сезон 2026/27'),
       t('Лига командалары', 'Команды лиги'),
       t('Сегіз команданың алдын ала тізімі.', 'Предварительный состав участников сезона.')
-    ) +
-      '<div id="lockers">' +
-      '<div class="teams-grid">' +
-      S.teams
-        .map(
-          (team) =>
-            '<a class="team-card" href="#team/' +
-            team.id +
-            '">' +
-            teamMark(team, 'large') +
-            '<div><h3>' +
-            E(name(team)) +
-            '</h3><span>' +
-            E(teamType(team.type, lang)) +
-            '</span></div>' +
-            icon('chev', 16) +
-            '</a>'
-        )
-        .join('') +
-      '</div></div>'
+    ) + kitDirectory(S.teams.map(assetTeam), lang, selected)
   );
 }
 export function teamPage(id) {
@@ -237,51 +219,56 @@ export function teamPage(id) {
   if (!team) return notFound();
   const games = nextMatchesFor(id, S, L),
     roster = S.players.filter((p) => p.team === id),
-    r = L.standings().find((r) => r.team.id === id);
+    r = L.standings().find((row) => row.team.id === id);
+  const hasKit = kitColors.has(id);
+  const header = `<header class="team-profile">${teamMark(team, 'profile')}<div>
+    <span class="kicker">${E(teamType(team.type, lang))}</span><h1>${E(name(team))}</h1>
+    ${external(team.url, t('Команданың ресурсы', 'Ресурс команды'), 'mini-link')}</div></header>`;
+  const metrics =
+    '<div class="metrics">' +
+    [
+      [r.gp, t('Ойын', 'Игры')],
+      [r.w, t('Жеңіс', 'Победы')],
+      [r.l, t('Жеңіліс', 'Поражения')],
+      [r.pts, t('Турнирлік ұпай', 'Турнирные очки')],
+    ]
+      .map(([value, label]) => `<div><strong>${value}</strong><span>${E(label)}</span></div>`)
+      .join('') +
+    '</div>';
+  const players =
+    '<section class="section club-roster">' +
+    block(t('Маусым құрамы', 'Заявка на сезон')) +
+    (roster.length
+      ? '<div class="roster">' +
+        roster
+          .map((player) =>
+            link(
+              '#player/' + encodeURIComponent(player.id),
+              '№ ' + (player.number ?? '—') + ' · ' + l(player.name),
+              'team-card'
+            )
+          )
+          .join('') +
+        '</div>'
+      : empty(
+          'user',
+          t('Өтінім күтілуде', 'Состав ожидается'),
+          t(
+            'Тіркелгеннен кейін ойыншылардың нөмірлері мен профильдері осында болады.',
+            'После подачи заявки здесь появятся игровые номера и профили игроков.'
+          )
+        )) +
+    '</section>';
+  const gallery = hasKit
+    ? `<figure class="club-uniform">${kitStage(assetTeam(team), lang, 'uniform')}<figcaption>${E(kitCopy[lang].sample)}</figcaption></figure>`
+    : '';
+  const overview = hasKit
+    ? `<div class="club-overview">${header}${metrics}${gallery}${players}</div>`
+    : header + metrics + players;
   return shell(
     back('#teams?team=' + encodeURIComponent(id), t('Барлық командалар', 'Все команды')) +
-      '<header class="team-profile">' +
-      teamMark(team, 'profile') +
-      '<div><span class="kicker">' +
-      E(teamType(team.type, lang)) +
-      '</span><h1>' +
-      E(name(team)) +
-      '</h1>' +
-      external(team.url, t('Команданың ресурсы', 'Ресурс команды'), 'mini-link') +
-      '</div></header>' +
-      '<div class="metrics">' +
-      [
-        [r.gp, t('Ойын', 'Игры')],
-        [r.w, t('Жеңіс', 'Победы')],
-        [r.l, t('Жеңіліс', 'Поражения')],
-        [r.pts, t('Турнирлік ұпай', 'Турнирные очки')],
-      ]
-        .map(([v, label]) => '<div><strong>' + v + '</strong><span>' + label + '</span></div>')
-        .join('') +
-      '</div>' +
+      overview +
       '<section class="section">' +
-      block(t('Маусым құрамы', 'Заявка на сезон')) +
-      (roster.length
-        ? '<div class="roster">' +
-          roster
-            .map((player) =>
-              link(
-                '#player/' + encodeURIComponent(player.id),
-                '№ ' + (player.number ?? '—') + ' · ' + l(player.name),
-                'team-card'
-              )
-            )
-            .join('') +
-          '</div>'
-        : empty(
-            'user',
-            t('Өтінім күтілуде', 'Состав ожидается'),
-            t(
-              'Тіркелгеннен кейін ойыншылардың нөмірлері мен профильдері осында болады.',
-              'После подачи заявки здесь появятся игровые номера и профили игроков.'
-            )
-          )) +
-      '</section><section class="section">' +
       block(t('Команда ойындары', 'Матчи команды')) +
       (games.length
         ? groupRows(games)

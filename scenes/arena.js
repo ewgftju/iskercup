@@ -1,20 +1,18 @@
 import * as U from '../src/ui.js';
 import { arenaMatch, courtPlayers } from '../src/league.js';
 import { icon } from '../src/graphics.js';
-import { eveningPanel, practicePanel, benchLabel } from '../src/arena-panel.js';
+import { eveningPanel, benchLabel } from '../src/arena-panel.js';
 import {
   createHallCamera,
-  frameCourt,
+  HALL_FRAME,
   COURT_SPOTS,
   BOARD_FACE,
   BASE_PITCH,
 } from './arena/hall-camera.js';
 import { mountHallRenderer } from './arena/hall-renderer.js';
 import { mountOrbit } from './arena/orbit.js';
-import { possessions, drawPossession, passTargets } from './arena/possession.js';
 
 const { t, E } = U;
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const spots = ['home', 'desk', 'away'];
 // A team sheet shows the two groups on their respective halves. These are diagram positions.
 const lineupPlaces = [
@@ -52,10 +50,6 @@ function layout() {
   return `<div class="ar-air" aria-hidden="true"><div class="ar-distant-lines"></div><div class="ar-ball-halo"></div><div class="ar-light-shaft"></div></div><div class="shell ar-shell">
     <header class="ar-header">
       <div><div class="ar-kicker"><i></i>${t('Атырау · Әуесқой баскетбол лигасы 5×5', 'Атырау · Любительская баскетбольная лига 5×5')}</div><h1>${title}</h1></div>
-      <div class="ar-modes" role="group" aria-label="${t('Алаң режимі', 'Режим площадки')}">
-        <button type="button" data-mode="match">${icon('court', 19)}${t('Матчтар', 'Матчи')}</button>
-        <button type="button" data-mode="attack">${icon('ball', 19)}${t('Шабуылды ойнау', 'Разыграть атаку')}</button>
-      </div>
     </header>
     <div class="ar-console">
       <section class="ar-stage" aria-label="${t('Интерактивті алаң', 'Интерактивный паркет')}">
@@ -68,12 +62,12 @@ function layout() {
           </div>
         </div>
         <div class="ar-drawing" tabindex="0" role="group" aria-label="${t('Алаңды сүйреп айналдыр. Бағыттау пернелері ракурсты өзгертеді, Home бастапқы көріністі қайтарады.', 'Тяни, чтобы вращать зал. Стрелки меняют поворот и наклон, Home возвращает исходный вид.')}">
-          <div class="ar-model" data-model aria-hidden="true"></div><svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-zone></g><g data-play></g><g data-guides></g></svg>
+          <div class="ar-model" data-model aria-hidden="true"></div><svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-zone></g><g data-guides></g></svg>
           <div class="ar-pins" data-pins></div>
         </div>
         <div class="ar-toolbar"><div class="ar-legend" data-legend></div><span class="ar-courtnote" data-courtnote></span></div>
       </section>
-      <aside id="ar-sheet" class="ar-sheet" aria-label="${t('Алаң деректері', 'Информация о выбранном матче или владении')}"></aside>
+      <aside id="ar-sheet" class="ar-sheet" aria-label="${t('Таңдалған матч туралы ақпарат', 'Информация о выбранном матче')}"></aside>
     </div>
     <footer class="ar-season"><span>${E(U.season.season)}</span>
       <a href="#teams">${E(U.season.teams.length)} ${t('команда', 'команд')}</a>
@@ -88,17 +82,12 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   let locked = saved?.locked ?? Boolean(requested);
   let match =
     (saved && U.league.matches.get(saved.matchId)) || requested || arenaMatch(U.season.matches);
-  let mode = (saved?.mode || params.get('mode')) === 'attack' ? 'attack' : 'match';
   let spot = saved?.spot || params.get('spot') || 'desk';
   if (!spots.includes(spot)) spot = 'desk';
-  let drill = clamp(saved?.drill || 0, 0, possessions.length - 1);
-  let choice = saved?.choice ?? null,
-    progress = choice === null ? 0 : 1;
   let yaw = saved?.yaw || 0,
     pitch = saved?.pitch ?? BASE_PITCH;
+  const camera = HALL_FRAME;
   let art,
-    camera,
-    actionFrame = 0,
     sceneFrame = 0;
   const compact = matchMedia('(max-width: 760px)');
   let floorPlayers = [];
@@ -107,8 +96,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   const find = (selector) => host.querySelector(selector);
   const drawing = find('.ar-drawing'),
     surface = find('[data-surface]');
-  const zoneLayer = find('[data-zone]'),
-    playLayer = find('[data-play]');
+  const zoneLayer = find('[data-zone]');
   const pinLayer = find('[data-pins]'),
     sheet = find('#ar-sheet'),
     legend = find('[data-legend]');
@@ -129,8 +117,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   function remember() {
     const search = new URLSearchParams();
     if (locked && match) search.set('game', match.id);
-    if (mode === 'attack') search.set('mode', mode);
-    if (mode === 'match' && spot !== 'desk') search.set('spot', spot);
+    if (spot !== 'desk') search.set('spot', spot);
     const suffix = search.toString();
     history.replaceState(
       history.state,
@@ -142,22 +129,11 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   function focusKey() {
     const el = document.activeElement;
     if (!el || !host.contains(el)) return null;
-    for (const key of [
-      'day',
-      'step',
-      'game',
-      'mode',
-      'spot',
-      'overview',
-      'pass',
-      'next',
-      'replay',
-      'turn',
-    ]) {
+    for (const key of ['day', 'step', 'game', 'spot', 'overview', 'turn']) {
       if (el.hasAttribute('data-' + key))
         return {
           selector: `[data-${key}="${CSS.escape(el.getAttribute('data-' + key))}"]`,
-          section: el.closest('.ar-pins, .ar-legend, .ar-sheet, .ar-orbit, .ar-modes'),
+          section: el.closest('.ar-pins, .ar-legend, .ar-sheet, .ar-orbit'),
         };
     }
     if (el.matches('a[href]'))
@@ -168,15 +144,8 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     return null;
   }
 
-  function paintPlay() {
-    playLayer.innerHTML =
-      mode === 'attack' ? drawPossession(art.project, drill, choice, progress) : '';
-  }
-
   function drawCamera() {
     art = createHallCamera(yaw, pitch);
-    const attack = mode === 'attack';
-    camera = frameCourt(art, attack, compact.matches);
     drawing.style.aspectRatio = `${camera[2]} / ${camera[3]}`;
     surface.setAttribute('viewBox', camera.join(' '));
     const tint = (id) => {
@@ -184,22 +153,16 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       return /^#[0-9a-f]{6}$/i.test(value) ? value : null;
     };
     renderer.render(art, camera, {
-      attack,
-      score: attack ? '5 × 5' : scoreText(match),
+      score: scoreText(match),
       home: tint('home'),
       away: tint('away'),
     });
     paintZones();
-    paintPlay();
     const w = drawing.clientWidth,
       h = drawing.clientHeight;
     const markers = Array.from(pinLayer.children).map((btn) => {
       const id = btn.dataset.spot;
-      const point = id
-        ? COURT_SPOTS[id]
-        : btn.hasAttribute('data-athlete')
-          ? floorPlayers[Number(btn.dataset.athlete)].point
-          : passTargets(drill)[Number(btn.dataset.pass)].point;
+      const point = id ? COURT_SPOTS[id] : floorPlayers[Number(btn.dataset.athlete)].point;
       const [x, y] = art.project(...point);
       return { btn, id, x, y, dx: 0, dy: 0 };
     });
@@ -233,7 +196,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   }
 
   function paintZones() {
-    if (mode !== 'match' || !match) {
+    if (!match) {
       zoneLayer.replaceChildren();
       return;
     }
@@ -261,8 +224,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   }
 
   function controls() {
-    host.dataset.mode = mode;
-    const reportPlayers = mode === 'match' && match && match.status !== 'final';
+    const reportPlayers = match && match.status !== 'final';
     floorPlayers = reportPlayers
       ? ['home', 'away'].flatMap((side) =>
           courtPlayers(match, U.season, U.league, side).map((player, i) => {
@@ -275,34 +237,16 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     find('[data-courtnote]').textContent = floorPlayers.length
       ? t('Хаттамадағы құрам · орналасуы шартты', 'Составы по протоколу · расстановка условная')
       : '';
-    find('[data-caption]').textContent =
-      mode === 'attack'
-        ? choice === null
-          ? t('Пасты кімге бересің?', 'Кому отдашь пас?')
-          : U.l(possessions[drill].choices[choice].outcome)
-        : match
-          ? [
-              U.date(match.date, 'short'),
-              scoreText(match),
-              match.status === 'live' ? 'LIVE ' + periodText(match) : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          : '';
-    for (const btn of host.querySelectorAll('[data-mode]'))
-      btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
-    if (mode === 'attack') {
-      legend.innerHTML = `<span class="ar-piecekey"><i></i>${t('Шабуыл', 'Атака')}</span><span class="ar-piecekey def"><i></i>${t('Қорғаныс', 'Защита')}</span>`;
-      pinLayer.innerHTML =
-        choice === null
-          ? passTargets(drill)
-              .map(
-                (target, i) =>
-                  `<button type="button" class="ar-passpin" data-number="${target.number}" data-pass="${i}" aria-label="${E(U.l(possessions[drill].choices[i].label))}" title="${E(U.l(possessions[drill].choices[i].label))}"></button>`
-              )
-              .join('')
-          : '';
-    } else if (match) {
+    find('[data-caption]').textContent = match
+      ? [
+          U.date(match.date, 'short'),
+          scoreText(match),
+          match.status === 'live' ? 'LIVE ' + periodText(match) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '';
+    if (match) {
       legend.innerHTML = spots
         .map((id) =>
           zoneLink(
@@ -341,10 +285,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     const before = focusKey();
     controls();
     drawCamera();
-    sheet.innerHTML =
-      mode === 'attack'
-        ? practicePanel(possessions[drill], passTargets(drill), drill, possessions.length, choice)
-        : eveningPanel(match, spot);
+    sheet.innerHTML = eveningPanel(match, spot);
     if (focusTo) {
       find(focusTo)?.focus({ preventScroll: true });
     } else if (
@@ -365,58 +306,9 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     remember();
     render();
   }
-  function applyPass(id) {
-    if (choice !== null || !possessions[drill].choices[id]) return;
-    choice = id;
-    progress = reducedMotion.matches ? 1 : 0;
-    render(document.activeElement?.matches(':focus-visible') ? '.ar-sheet [data-next]' : '');
-    if (progress === 1) return;
-    const start = performance.now();
-    let previousFrame = -Infinity;
-    function tick(now) {
-      if (now - previousFrame < 1000 / 30 && now - start < 2050) {
-        actionFrame = requestAnimationFrame(tick);
-        return;
-      }
-      previousFrame = now;
-      progress = Math.min(1, (now - start) / 2050);
-      paintPlay();
-      if (progress < 1) actionFrame = requestAnimationFrame(tick);
-      else actionFrame = 0;
-    }
-    actionFrame = requestAnimationFrame(tick);
-  }
-  function stopPlay() {
-    cancelAnimationFrame(actionFrame);
-    actionFrame = 0;
-    if (choice !== null) progress = 1;
-  }
   function onClick(event) {
-    const el = event.target.closest(
-      '[data-mode],[data-game],[data-step],[data-spot],[data-pass],[data-replay],[data-next],[data-overview]'
-    );
+    const el = event.target.closest('[data-game],[data-step],[data-spot],[data-overview]');
     if (!el || !host.contains(el)) return;
-    if (el.hasAttribute('data-mode')) {
-      if (mode === el.dataset.mode) return;
-      stopPlay();
-      mode = el.dataset.mode;
-      remember();
-      render();
-      return;
-    }
-    if (el.hasAttribute('data-pass')) {
-      applyPass(Number(el.dataset.pass));
-      return;
-    }
-    if (el.hasAttribute('data-replay') || el.hasAttribute('data-next')) {
-      const next = el.hasAttribute('data-next');
-      stopPlay();
-      choice = null;
-      progress = 0;
-      if (next) drill = (drill + 1) % possessions.length;
-      render(document.activeElement?.matches(':focus-visible') ? '.ar-passlist button' : '');
-      return;
-    }
     if (el.hasAttribute('data-game')) {
       setGame(U.league.matches.get(Number(el.dataset.game)));
       return;
@@ -457,7 +349,6 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   render();
 
   function dispose() {
-    stopPlay();
     cancelAnimationFrame(sceneFrame);
     removeOrbit();
     renderer.dispose();
@@ -465,7 +356,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     host.removeEventListener('click', onClick);
     host.removeEventListener('change', onChange);
   }
-  dispose.snapshot = () => ({ locked, matchId: match?.id, mode, spot, drill, choice, yaw, pitch });
+  dispose.snapshot = () => ({ locked, matchId: match?.id, spot, yaw, pitch });
   dispose.update = () => {
     match = (locked && U.league.matches.get(match?.id)) || arenaMatch(U.season.matches);
     render();

@@ -9,24 +9,19 @@ const vertex = `
   uniform float uBias;
   varying vec4 vColor;
   varying vec2 vUV;
-  varying vec2 vGround;
   void main(){
     gl_Position=uCamera*vec4(aPosition,1.);
     gl_Position.z-=uBias;
-    vColor=aColor; vUV=aUV; vGround=aPosition.xy;
+    vColor=aColor; vUV=aUV;
   }`;
 const fragment = `
   precision mediump float;
   varying vec4 vColor;
   varying vec2 vUV;
-  varying vec2 vGround;
   uniform sampler2D uTexture;
   uniform bool uTextured;
-  uniform bool uPractice;
-  uniform vec2 uFacing;
   uniform vec4 uTeam;
   void main(){
-    if(uPractice && (abs(vGround.x)>15.85 || abs(vGround.y)>8.45) && dot(vGround,uFacing)>3.) discard;
     vec4 paint=vColor;
     if(uTextured) paint=texture2D(uTexture,vUV)*vec4(1.,1.,1.,vColor.a);
     else if(uTeam.a>.5) paint.rgb=uTeam.rgb*(.63+.55*max(max(vColor.r,vColor.g),vColor.b));
@@ -64,7 +59,7 @@ function gpuPainter(canvas, model) {
     color = gl.getAttribLocation(program, 'aColor'),
     uv = gl.getAttribLocation(program, 'aUV');
   const uniforms = Object.fromEntries(
-    ['uCamera', 'uBias', 'uTexture', 'uTextured', 'uPractice', 'uFacing', 'uTeam'].map((name) => [
+    ['uCamera', 'uBias', 'uTexture', 'uTextured', 'uTeam'].map((name) => [
       name,
       gl.getUniformLocation(program, name),
     ])
@@ -130,8 +125,6 @@ function gpuPainter(canvas, model) {
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(uniforms.uCamera, false, camera.matrix(frame));
-    gl.uniform2f(uniforms.uFacing, camera.near[0], camera.near[1]);
-    gl.uniform1i(uniforms.uPractice, state.attack ? 1 : 0);
     for (const b of ordered) {
       const tex = textures.get(b.material),
         team = ['home', 'away'].includes(b.material) && state[b.material];

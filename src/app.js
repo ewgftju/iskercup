@@ -40,12 +40,12 @@ function route() {
     decoded = '';
   }
   const params = new URLSearchParams(idx === -1 ? '' : value.slice(idx + 1));
-  if (page === 'playbook') {
-    params.set('mode', 'attack');
+  if (page === 'playbook' || (page === 'home' && params.has('mode'))) {
+    params.delete('mode');
     history.replaceState(
       history.state,
       '',
-      location.pathname + location.search + '#home?' + params
+      location.pathname + location.search + U.url('home', Object.fromEntries(params))
     );
     return { page: 'home', id: '', p: params, path: 'home' };
   }
@@ -151,19 +151,18 @@ async function mount(page, id, token, p, savedArena) {
     fn = module.mountArena;
     args = { params: p, saved: savedArena };
   }
-  if (page === 'teams') {
-    element = 'lockers';
+  if ((page === 'teams' || page === 'team') && document.getElementById('kit-stage')) {
+    element = 'kit-stage';
     module = await import('../scenes/lockers.js');
     fn = module.mountLockers;
     args = {
       ...options,
-      teams: U.season.teams.map(U.assetTeam),
-      selected: p.get('team'),
-      onSelect: (teamId) => {
+      teams:
+        page === 'teams' ? U.season.teams.map(U.assetTeam) : [U.assetTeam(U.league.teams.get(id))],
+      onOpen: (teamId) => {
         p.set('team', teamId);
         history.replaceState(history.state, '', U.url('teams', Object.fromEntries(p)));
       },
-      onTeam: (teamId) => (location.hash = 'team/' + encodeURIComponent(teamId)),
     };
   }
   if (page === 'playoffs') {
@@ -228,7 +227,7 @@ async function mount(page, id, token, p, savedArena) {
   if (token !== renderId || !fn) return;
   const region = document.getElementById(element);
   if (region) {
-    region.replaceChildren();
+    if (element !== 'kit-stage') region.replaceChildren();
     disposed = fn(region, args);
   }
 }
@@ -246,7 +245,7 @@ function render({ reason = 'route' } = {}) {
     home: V.home,
     calendar: () => V.calendar(r.p),
     standings: () => V.standings(r.p),
-    teams: V.teams,
+    teams: () => V.teams(r.p.get('team')),
     team: () => V.teamPage(r.id),
     match: () => V.matchPage(r.id),
     ticket: () => V.ticketPage(r.id),
@@ -267,7 +266,7 @@ function render({ reason = 'route' } = {}) {
     .catch((err) => {
       if (token !== renderId) return;
       console.error('Scene unavailable', err);
-      const region = main.querySelector('#arena,#trophy,#desk,#lockers,#ticket,#player');
+      const region = main.querySelector('#arena,#trophy,#desk,#kit-stage,#ticket,#player');
       if (region && !region.children.length)
         region.innerHTML = U.empty(
           'grid',
@@ -280,7 +279,13 @@ function render({ reason = 'route' } = {}) {
     });
   if (previousRoute && previousRoute !== r.path && reason === 'route') {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    main.focus({ preventScroll: true });
+    const backToKit = r.page === 'teams' && previousRoute.startsWith('team/') && r.p.get('team');
+    const origin =
+      backToKit && main.querySelector('.kit-choice[data-team="' + CSS.escape(backToKit) + '"]');
+    if (origin) {
+      origin.focus({ preventScroll: true });
+      origin.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else main.focus({ preventScroll: true });
   } else if (keepFilter && reason === 'route')
     main
       .querySelector('[data-filter="' + CSS.escape(keepFilter) + '"]')
