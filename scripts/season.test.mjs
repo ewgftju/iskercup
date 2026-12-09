@@ -229,7 +229,7 @@ test('every concept kit has distinct locker, front and back renders, and both in
     assert.ok(gltf.meshes.length > 0);
     assert.ok(gltf.images.every((image) => image.bufferView !== undefined));
     if (model === 'uniform') {
-      assert.ok(gltf.meshes.some((m) => /shorts/i.test(m.name)));
+      assert.ok(![...gltf.meshes, ...gltf.nodes].some((part) => /shorts/i.test(part.name)));
       assert.ok(gltf.meshes.some((m) => /v-neck/i.test(m.name)));
       const fabric = gltf.materials.find((m) => m.name === 'KitFabric');
       assert.ok(fabric.normalTexture && fabric.pbrMetallicRoughness.baseColorTexture);

@@ -74,10 +74,10 @@
 }
 .kit-stage[data-mode='uniform'] img {
   object-fit: contain;
-  transform-origin: 50% 28%;
+  transform-origin: 50% 13%;
 }
 .kit-stage[data-mode='uniform'][data-detail='true'] img {
-  transform: scale(1.74);
+  transform: scale(1.6);
 }
 .kit-stage[data-live='true'] img {
   visibility: hidden;

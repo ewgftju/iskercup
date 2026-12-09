@@ -140,8 +140,9 @@ export async function createKitViewer(canvas, signal) {
     if (destroyed || signal.aborted || version !== revision) return false;
     if (studio) studio.visible = mode === 'locker';
     kit.visible = true;
-    kit.scale.setScalar(mode === 'locker' ? 0.91 : 1);
-    if (mode === 'locker') kit.position.set(0.01, 0.54, 0.018);
+    // Align the shoulders with the wooden hanger in the locker photograph.
+    kit.scale.setScalar(mode === 'locker' ? 1.15 : 1);
+    if (mode === 'locker') kit.position.set(0.01, 0.225, 0.018);
     else kit.position.set(0, 0, 0);
     for (const mat of fabrics) mat.map = map;
     return true;
@@ -160,9 +161,9 @@ export async function createKitViewer(canvas, signal) {
     }
     const locker = mode === 'locker';
     const targetX = locker ? -0.18 : 0,
-      targetY = locker ? 1.055 : detail ? 0.92 : 0.662,
+      targetY = locker ? 1.055 : detail ? 1.035 : 0.902,
       targetZ = locker ? 0.025 : 0;
-    const span = locker ? 2.36 : detail ? 0.8 : 1.46;
+    const span = locker ? 2.36 : detail ? 0.6 : 0.96;
     const radius =
       (span / (2 * Math.tan((camera.fov * Math.PI) / 360))) *
       Math.max(1, (locker ? 0.7 : 0.62) / camera.aspect);
