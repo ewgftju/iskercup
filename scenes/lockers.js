@@ -21,9 +21,9 @@ export function mountLockerDirectory(room, { lang, renderProfile }) {
     pending = null;
   }
 
-  function scrollToElement(element, block) {
+  function scrollToElement(element, block, behavior) {
     element.focus({ preventScroll: true });
-    element.scrollIntoView({ block, behavior: reduced.matches ? 'instant' : 'smooth' });
+    element.scrollIntoView({ block, behavior: reduced.matches ? 'instant' : behavior });
   }
 
   function choose(event) {
@@ -32,7 +32,7 @@ export function mountLockerDirectory(room, { lang, renderProfile }) {
     if (event.target.closest('#locker-team-info > .back')) {
       event.preventDefault();
       cancelOpening();
-      scrollToElement(bank.querySelector('[data-open="true"]'), 'center');
+      scrollToElement(bank.querySelector('[data-open="true"]'), 'center', 'instant');
       return;
     }
     const link = event.target.closest('.locker-choice');
@@ -60,7 +60,7 @@ export function mountLockerDirectory(room, { lang, renderProfile }) {
 
     function showDetails() {
       cancelOpening();
-      if (location.hash === link.hash && link.isConnected) scrollToElement(panel, 'start');
+      if (location.hash === link.hash && link.isConnected) scrollToElement(panel, 'start', 'smooth');
     }
     if (wasOpen || reduced.matches) return showDetails();
     const door = link.querySelector('.locker-door');
