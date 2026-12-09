@@ -7,6 +7,7 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
   const tabs = [...stage.querySelectorAll('button[data-mode]')];
   let team = teams.find((t) => t.id === stage.dataset.selected) || teams[0];
   let mode = stage.dataset.mode,
+    back = false,
     angle = 0,
     tilt = 0,
     detail = false;
@@ -31,21 +32,24 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
   const flip = find('[data-flip]'),
     zoom = find('[data-detail]'),
     status = find('[data-status]');
-  const tools = find('.kit-stage-tools'),
+  const lockerTools = find('[data-locker-tools]'),
+    uniformTools = find('[data-uniform-tools]'),
     tablist = find('.kit-tabs'),
     waiting = find('[data-loading]');
-  const backFacing = () => Math.cos(angle) < 0;
+  const canOrbit = () => mode === 'locker' && !failed && kitColors.has(team.id);
   function refresh() {
     const known = kitColors.has(team.id),
-      back = backFacing();
+      locker = mode === 'locker';
     if (known) {
-      const path = kitImage(mode === 'locker' ? 'locker' : back ? 'back' : 'front', team.id);
+      const path = kitImage(locker ? 'locker' : back ? 'back' : 'front', team.id);
       if (still.getAttribute('src') !== path) still.src = path;
     }
-    const label = (mode === 'locker' ? copy.lockerAlt : copy.kitAlt) + ' · ' + team.name;
-    still.alt = mode === 'locker' ? label : label + ' · ' + (back ? copy.back : copy.front);
+    const label = (locker ? copy.lockerAlt : copy.kitAlt) + ' · ' + team.name;
+    still.alt = locker ? label : label + ' · ' + (back ? copy.back : copy.front);
     mono.textContent = team.code || team.name;
     if (room) surface.href = '#team/' + encodeURIComponent(team.id);
+    else if (canOrbit()) surface.tabIndex = 0;
+    else surface.removeAttribute('tabindex');
     surface.setAttribute('aria-label', room ? copy.open + ' · ' + team.name : label);
     surface.setAttribute('aria-busy', String(loading));
     stage.dataset.selected = team.id;
@@ -55,11 +59,12 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
     still.hidden = !known;
     mono.hidden = known;
     canvas.hidden = !live;
-    tools.hidden = tablist.hidden = !known;
-    start.hidden = live || failed || loading;
+    tablist.hidden = !known;
+    lockerTools.hidden = !known || !locker || failed;
+    uniformTools.hidden = !known || locker;
+    start.hidden = live || loading;
     waiting.hidden = !loading;
     orbit.hidden = !live;
-    flip.hidden = zoom.hidden = mode !== 'uniform';
     flip.textContent = back ? copy.front : copy.back;
     zoom.setAttribute('aria-pressed', String(detail));
     zoom.setAttribute('aria-label', detail ? copy.full : copy.detail);
@@ -77,16 +82,16 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
   }
   function draw() {
     frame = 0;
-    if (viewer && live) viewer.render(mode, angle, tilt, detail);
+    if (viewer && live) viewer.render(angle, tilt);
   }
   function queueDraw() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (live && !frame) frame = requestAnimationFrame(draw);
   }
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(queueDraw) : null;
   observer?.observe(surface);
   window.addEventListener('resize', queueDraw, { signal: abort.signal });
-  async function inspect() {
-    if (failed || !kitColors.has(team.id)) return;
+  async function inspectLocker() {
+    if (!canOrbit()) return;
     const current = ++sequence;
     const focusedStart = document.activeElement === start;
     loading = true;
@@ -95,12 +100,12 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
     status.textContent = copy.loading;
     try {
       if (!task)
-        task = import('./kit-viewer.js').then((m) => m.createKitViewer(canvas, abort.signal));
+        task = import('./kit-viewer.js').then((m) => m.createLockerViewer(canvas, abort.signal));
       const active = await task;
       if (abort.signal.aborted) return;
       viewer = active;
       if (current !== sequence) return;
-      const ready = await viewer.prepare(team.id, mode);
+      const ready = await viewer.prepare(team.id);
       if (abort.signal.aborted || current !== sequence || !ready) return;
       live = true;
       loading = false;
@@ -123,7 +128,7 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
     live = false;
     loading = false;
     refresh();
-    status.textContent = copy.fallback;
+    if (mode === 'locker') status.textContent = copy.fallback;
   }
   canvas.addEventListener(
     'webglcontextlost',
@@ -142,31 +147,32 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
     loading = false;
     refresh();
     status.textContent = team.name;
-    if (wasInteractive && kitColors.has(t.id)) inspect();
+    if (wasInteractive) inspectLocker();
   }
   function turn(value) {
-    if (!kitColors.has(team.id)) return;
+    if (!canOrbit()) return;
     if (value) angle += value;
     else {
       angle = 0;
       tilt = 0;
     }
-    refresh();
     if (live) queueDraw();
-    else if (!loading) inspect();
+    else if (!loading) inspectLocker();
   }
   function switchMode(next) {
     if (next === mode) return;
     sequence++;
-    const resume = live || loading;
+    finish();
+    dragged = false;
     mode = next;
+    back = false;
     detail = false;
     angle = 0;
     tilt = 0;
     live = false;
     loading = false;
+    status.textContent = '';
     refresh();
-    if (resume) inspect();
   }
   stage.addEventListener(
     'click',
@@ -174,17 +180,15 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
       const button = e.target.closest('button');
       if (!button) return;
       if (button.hasAttribute('data-mode')) switchMode(button.dataset.mode);
-      else if (button === start) inspect();
+      else if (button === start) inspectLocker();
       else if (button.hasAttribute('data-move')) turn((Number(button.dataset.move) * Math.PI) / 6);
       else if (button === zoom) {
         detail = !detail;
         refresh();
-        if (live) queueDraw();
       } else if (button === flip) {
-        angle = backFacing() ? 0 : Math.PI;
-        tilt = 0;
+        back = !back;
         refresh();
-        if (live) queueDraw();
+        status.textContent = back ? copy.back : copy.front;
       }
     },
     events
@@ -247,19 +251,19 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
       events
     );
   }
-  surface.addEventListener('keydown', (e) => {
-    if (e.target !== surface) return;
+  function keyDown(e) {
+    if (e.target !== surface || !canOrbit()) return;
     if (['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) {
       e.preventDefault();
       turn(e.key === 'Home' ? 0 : e.key === 'ArrowLeft' ? -0.35 : 0.35);
     }
-  });
-  surface.addEventListener('pointerdown', (e) => {
+  }
+  function pointerDown(e) {
     dragged = false;
-    if (e.button !== 0 || !e.isPrimary || !kitColors.has(team.id) || failed) return;
+    if (e.button !== 0 || !e.isPrimary || (!room && !canOrbit())) return;
     pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, angle, tilt, drag: false };
-  });
-  surface.addEventListener('pointermove', (e) => {
+  }
+  function pointerMove(e) {
     if (!pointer || pointer.id !== e.pointerId) return;
     const dx = e.clientX - pointer.x,
       dy = e.clientY - pointer.y;
@@ -269,33 +273,41 @@ export function mountLockers(stage, { lang, teams, onOpen }) {
         return;
       }
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
-      pointer.drag = true;
       dragged = true;
+      // A drag on the linked photograph is not a click through to the profile.
+      if (!canOrbit()) {
+        pointer = null;
+        return;
+      }
+      pointer.drag = true;
       surface.setPointerCapture(e.pointerId);
       stage.classList.add('is-dragging');
-      if (!live && !loading) inspect();
+      if (!live && !loading) inspectLocker();
     }
-    const wasBack = backFacing();
     angle = pointer.angle - (dx / Math.max(180, surface.clientWidth)) * 2 * Math.PI;
     tilt = Math.max(
       -0.45,
       Math.min(0.66, pointer.tilt + (dy / Math.max(260, surface.clientHeight)) * 0.88)
     );
-    if (mode === 'uniform' && wasBack !== backFacing()) refresh();
     queueDraw();
-  });
+  }
   function finish() {
+    if (pointer && surface.hasPointerCapture(pointer.id)) surface.releasePointerCapture(pointer.id);
     pointer = null;
     stage.classList.remove('is-dragging');
   }
+  surface.addEventListener('keydown', keyDown, events);
+  surface.addEventListener('pointerdown', pointerDown, events);
+  surface.addEventListener('pointermove', pointerMove, events);
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    surface.addEventListener(type, finish);
+    surface.addEventListener(type, finish, events);
   surface.addEventListener('pointerleave', () => {
     if (!pointer?.drag) finish();
-  });
+  }, events);
   refresh();
   return () => {
     sequence++;
+    finish();
     abort.abort();
     observer?.disconnect();
     cancelAnimationFrame(frame);

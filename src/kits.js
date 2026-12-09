@@ -23,7 +23,7 @@ export const kitCopy = {
     locker: 'Шкафчик',
     front: 'Спереди',
     back: 'Сзади',
-    turn: 'Вращать в 3D',
+    inspectLocker: 'Осмотреть шкафчик в 3D',
     left: 'Повернуть влево',
     right: 'Повернуть вправо',
     reset: 'Исходный ракурс',
@@ -31,8 +31,8 @@ export const kitCopy = {
     kitAlt: 'Игровая майка',
     detail: 'Приблизить майку',
     full: 'Показать майку целиком',
-    loading: 'Загружаем 3D-модель',
-    fallback: 'Доступны виды майки спереди и сзади.',
+    loading: 'Загружаем шкафчик',
+    fallback: 'Доступно изображение шкафчика.',
   },
   kk: {
     room: 'Командалардың киім бөлмесі',
@@ -45,7 +45,7 @@ export const kitCopy = {
     locker: 'Шкаф',
     front: 'Алдынан',
     back: 'Артынан',
-    turn: '3D көрінісін бұру',
+    inspectLocker: 'Шкафты 3D форматында көру',
     left: 'Солға бұру',
     right: 'Оңға бұру',
     reset: 'Бастапқы ракурс',
@@ -53,13 +53,13 @@ export const kitCopy = {
     kitAlt: 'Ойын жейдесі',
     detail: 'Жейдені жақындату',
     full: 'Жейдені толық көрсету',
-    loading: '3D үлгісі жүктелуде',
-    fallback: 'Жейдені алдынан және артынан көруге болады.',
+    loading: 'Шкаф жүктелуде',
+    fallback: 'Шкафтың суретін көруге болады.',
   },
 };
 export const kitImage = (view, id) => `/assets/kits/${view}/${encodeURIComponent(id)}.webp`;
 
-// Include the product image and native profile links in the initial render. The model loads on interaction.
+// Show the studio photograph before the locker controls mount.
 export function kitStage(team, lang, mode, profileLink = false) {
   const copy = kitCopy[lang],
     known = kitColors.has(team.id);
@@ -67,7 +67,7 @@ export function kitStage(team, lang, mode, profileLink = false) {
   const tag = profileLink ? 'a' : 'div';
   const surfaceAttrs = profileLink
     ? `href="#team/${encodeURIComponent(team.id)}" draggable="false" aria-label="${E(copy.open + ' · ' + team.name)}"`
-    : `tabindex="0" role="group" aria-label="${E(alt)}"`;
+    : `role="group" aria-label="${E(alt)}"`;
   return `<div id="kit-stage" class="kit-stage" data-mode="${mode}" data-selected="${E(team.id)}" data-live="false">
     <${tag} class="kit-photo" data-photo ${surfaceAttrs}>
       <img data-still decoding="async" draggable="false" ${known ? `src="${kitImage(mode === 'locker' ? 'locker' : 'front', team.id)}"` : 'hidden'} alt="${E(alt)}">
@@ -77,17 +77,20 @@ export function kitStage(team, lang, mode, profileLink = false) {
       <button type="button" data-mode="uniform">${icon('layers', 15)}${E(copy.uniform)}</button>
       <button type="button" data-mode="locker">${icon('locker', 15)}${E(copy.locker)}</button>
     </div>
-    <div class="kit-stage-tools" hidden>
-      <button type="button" data-start>${icon('rotate', 16)}<span>${E(copy.turn)}</span></button>
+    <div class="kit-stage-tools" data-locker-tools hidden>
+      <button type="button" data-start>${icon('rotate', 16)}<span>${E(copy.inspectLocker)}</span></button>
       <div class="kit-orbit" data-orbit hidden>
         <button type="button" data-move="-1" aria-label="${E(copy.left)}" title="${E(copy.left)}"><span class="kit-mirror">${icon('chev', 15)}</span></button>
         <button type="button" data-move="0" aria-label="${E(copy.reset)}" title="${E(copy.reset)}">360°</button>
         <button type="button" data-move="1" aria-label="${E(copy.right)}" title="${E(copy.right)}">${icon('chev', 15)}</button>
       </div>
-      <button type="button" data-flip hidden>${E(copy.back)}</button>
-      <button type="button" class="kit-zoom" data-detail aria-pressed="false" aria-label="${E(copy.detail)}" title="${E(copy.detail)}" hidden><span aria-hidden="true">+</span></button>
       <span class="kit-loading" role="status" data-loading hidden>${E(copy.loading)}</span>
-    </div><span class="sr" aria-live="polite" data-status></span>
+    </div>
+    <div class="kit-stage-tools" data-uniform-tools hidden>
+      <button type="button" data-flip>${E(copy.back)}</button>
+      <button type="button" class="kit-zoom" data-detail aria-pressed="false" aria-label="${E(copy.detail)}" title="${E(copy.detail)}"><span aria-hidden="true">+</span></button>
+    </div>
+    <span class="sr" aria-live="polite" data-status></span>
   </div>`;
 }
 

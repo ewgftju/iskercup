@@ -2,8 +2,8 @@
 export function softwareKitPainter(canvas) {
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) throw new Error('Canvas unavailable');
-  const meshes = new Map(),
-    textures = new WeakMap();
+  const textures = new WeakMap();
+  let meshes;
   let image = null,
     depth = null;
   function textureData(map) {
@@ -191,21 +191,21 @@ export function softwareKitPainter(canvas) {
     image = ctx.createImageData(canvas.width, canvas.height);
     depth = new Float32Array(canvas.width * canvas.height);
   }
-  function render(scene, camera, mode) {
+  function render(scene, camera) {
     if (!image) return;
     camera.updateMatrixWorld(true);
     const proj = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse).elements;
-    if (!meshes.has(mode)) meshes.set(mode, parts(scene));
+    meshes ??= parts(scene);
     image.data.fill(0);
     depth.fill(0);
-    for (const part of meshes.get(mode)) drawTriangles(part, proj);
+    for (const part of meshes) drawTriangles(part, proj);
     ctx.putImageData(image, 0, 0);
   }
   return {
     resize,
     render,
     dispose() {
-      meshes.clear();
+      meshes = null;
       image = null;
       depth = null;
     },

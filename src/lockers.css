@@ -23,11 +23,13 @@
   position: absolute;
   inset: 0;
   overflow: clip;
-  cursor: grab;
-  touch-action: pan-y pinch-zoom;
   user-select: none;
 }
-.kit-stage.is-dragging .kit-photo {
+.kit-stage[data-mode='locker'] .kit-photo {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.kit-stage[data-mode='locker'].is-dragging .kit-photo {
   cursor: grabbing;
 }
 .kit-photo:focus-visible {

@@ -30,7 +30,7 @@ function freeModel(group) {
   }
 }
 
-export async function createKitViewer(canvas, signal) {
+export async function createLockerViewer(canvas, signal) {
   if (signal.aborted) throw new DOMException('Closed', 'AbortError');
   const config = { antialias: true, alpha: true, powerPreference: 'low-power' };
   const gl = canvas.getContext('webgl2', config);
@@ -90,6 +90,9 @@ export async function createKitViewer(canvas, signal) {
     if (!kitTask)
       kitTask = model('uniform.glb').then((group) => {
         kit = group;
+        // Align the shoulders with the wooden hanger in the locker photograph.
+        kit.scale.setScalar(1.15);
+        kit.position.set(0.01, 0.225, 0.018);
         group.traverse((o) => {
           for (const mat of [].concat(o.material || []))
             if (mat.name === 'KitFabric') fabrics.add(mat);
@@ -132,22 +135,18 @@ export async function createKitViewer(canvas, signal) {
       );
     return maps.get(id);
   }
-  async function prepare(id, mode) {
+  async function prepare(id) {
     const version = ++revision;
-    await Promise.all([loadKit(), mode === 'locker' ? loadStudio() : null]);
+    await Promise.all([loadKit(), loadStudio()]);
     if (destroyed || signal.aborted || version !== revision) return false;
     const map = await loadTexture(id);
     if (destroyed || signal.aborted || version !== revision) return false;
-    if (studio) studio.visible = mode === 'locker';
+    studio.visible = true;
     kit.visible = true;
-    // Align the shoulders with the wooden hanger in the locker photograph.
-    kit.scale.setScalar(mode === 'locker' ? 1.15 : 1);
-    if (mode === 'locker') kit.position.set(0.01, 0.225, 0.018);
-    else kit.position.set(0, 0, 0);
     for (const mat of fabrics) mat.map = map;
     return true;
   }
-  function render(mode, angle, tilt, detail) {
+  function render(angle, tilt) {
     const w = canvas.parentElement.clientWidth,
       h = canvas.parentElement.clientHeight;
     if (destroyed || !w || !h) return;
@@ -159,16 +158,14 @@ export async function createKitViewer(canvas, signal) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
-    const locker = mode === 'locker';
-    const targetX = locker ? -0.18 : 0,
-      targetY = locker ? 1.055 : detail ? 1.035 : 0.902,
-      targetZ = locker ? 0.025 : 0;
-    const span = locker ? 2.36 : detail ? 0.6 : 0.96;
+    const targetX = -0.18,
+      targetY = 1.055,
+      targetZ = 0.025;
+    const span = 2.36;
     const radius =
-      (span / (2 * Math.tan((camera.fov * Math.PI) / 360))) *
-      Math.max(1, (locker ? 0.7 : 0.62) / camera.aspect);
-    const yaw = angle + (locker ? 0.198 : 0.117),
-      pitch = tilt + (locker ? 0.179 : 0.048),
+      (span / (2 * Math.tan((camera.fov * Math.PI) / 360))) * Math.max(1, 0.7 / camera.aspect);
+    const yaw = angle + 0.198,
+      pitch = tilt + 0.179,
       flat = radius * Math.cos(pitch);
     camera.position.set(
       targetX + flat * Math.sin(yaw),
@@ -177,7 +174,7 @@ export async function createKitViewer(canvas, signal) {
     );
     camera.lookAt(targetX, targetY, targetZ);
     if (renderer) renderer.render(scene, camera);
-    else software.render(scene, camera, mode);
+    else software.render(scene, camera);
   }
   function dispose() {
     if (destroyed) return;
