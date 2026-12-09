@@ -17,7 +17,7 @@ import {
   shortestTurn,
 } from '../scenes/arena/hall-camera.js';
 import { createHallModel } from '../scenes/arena/court-model.js';
-import { kitColors, kitDirectory } from '../src/kits.js';
+import { kitColors, kitDirectory, lockerPhoto, lockerProfile } from '../src/kits.js';
 import { assetTeam, setData } from '../src/ui.js';
 import { teamPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
@@ -191,48 +191,45 @@ test('editing a protocol keeps previous events, rejects contradictory finals and
   });
   assert.equal(s.matches[0].score[0], 70);
 });
-test('every uniform card goes directly to its team profile and remains a native link', () => {
+test('named locker doors link directly to the team and restore the selected open door', () => {
   setData(season);
+  const teams = season.teams.map(assetTeam);
   for (const lang of ['ru', 'kk']) {
-    const directory = kitDirectory(season.teams.map(assetTeam), lang, 'supros');
-    assert.equal((directory.match(/<a class="kit-choice"/g) || []).length, season.teams.length);
-    assert.doesNotMatch(directory, /data-profile|class="kit-profile"/);
-    assert.match(directory, /data-team="supros" data-preview="true"/);
-    for (const team of season.teams) {
+    const directory = kitDirectory(teams, lang, 'supros');
+    assert.equal((directory.match(/class="locker-bay locker-choice"/g) || []).length, teams.length);
+    assert.equal((directory.match(/data-open="true"/g) || []).length, 1);
+    assert.match(directory, /data-team="supros" data-open="true"/);
+    assert.ok(kitDirectory(teams, lang, 'unknown').includes('data-team="isker" data-open="true"'));
+    for (const team of teams) {
       assert.ok(directory.includes('href="#team/' + team.id + '"'));
+      assert.ok(directory.includes('<span class="locker-nameplate"><span>' + team.name + '</span>'));
+      assert.ok(directory.includes(lockerPhoto(team.id)));
+      const cabinet = lockerProfile(team, lang);
+      assert.ok(cabinet.includes(lockerPhoto(team.id)));
+      assert.match(cabinet, /class="locker-bay" data-open="true"/);
+      assert.match(cabinet, /aria-controls="team-locker-interior"/);
+      assert.doesNotMatch(cabinet, /<canvas|data-orbit|360°/);
       const profile = teamPage(team.id);
-      assert.ok(profile.includes('data-mode="uniform" data-selected="' + team.id + '"'));
+      assert.ok(profile.includes('id="locker-profile" data-team="' + team.id + '"'));
       assert.ok(profile.includes('href="#teams?team=' + team.id + '"'));
       assert.match(profile, /class="metrics"/);
       assert.match(profile, /club-roster/);
     }
   }
+  const unpictured = kitDirectory([{ id: 'new', name: 'Test & Club' }], 'ru');
+  assert.match(unpictured, /Test &amp; Club/);
+  assert.match(unpictured, /Форма ожидается/);
+  assert.doesNotMatch(unpictured, /new\.webp/);
 });
-test('every concept kit has distinct locker, front and back renders, and both interactive models ship', async () => {
-  const ids = [...kitColors.keys()];
-  assert.equal(new Set([...kitColors.values()].map(([primary]) => primary)).size, ids.length);
-  const kitFile = (path) => readFile(new URL('../assets/kits/' + path, import.meta.url));
-  for (const view of ['locker', 'front', 'back']) {
-    const bodies = await Promise.all(ids.map((id) => kitFile(view + '/' + id + '.webp')));
-    assert.equal(new Set(bodies.map((b) => b.toString('base64'))).size, ids.length);
-    for (const image of bodies) assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+test('each locker has two distinct studio views and shares the door used for its opening', async () => {
+  const images = new Set();
+  const paths = [...kitColors.keys()].flatMap(id => [lockerPhoto(id), lockerPhoto(id, true)]);
+  paths.push('/assets/locker-room/door.webp', '/assets/locker-room/room.webp');
+  for (const path of paths) {
+    const bytes = await readFile(new URL('..' + path, import.meta.url));
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    images.add(bytes.toString('base64'));
   }
-  for (const id of ids.filter((id) => id !== 'isker')) {
-    const image = await kitFile('map/' + id + '.webp');
-    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
-  }
-  for (const model of ['uniform', 'studio']) {
-    const bytes = await kitFile(model + '.glb');
-    assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
-    assert.equal(bytes.readUInt32LE(8), bytes.length);
-    const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
-    assert.ok(gltf.meshes.length > 0);
-    assert.ok(gltf.images.every((image) => image.bufferView !== undefined));
-    if (model === 'uniform') {
-      assert.ok(![...gltf.meshes, ...gltf.nodes].some((part) => /shorts/i.test(part.name)));
-      assert.ok(gltf.meshes.some((m) => /v-neck/i.test(m.name)));
-      const fabric = gltf.materials.find((m) => m.name === 'KitFabric');
-      assert.ok(fabric.normalTexture && fabric.pbrMetallicRoughness.baseColorTexture);
-    }
-  }
+  assert.equal(images.size, paths.length);
 });

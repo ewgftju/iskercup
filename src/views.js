@@ -23,7 +23,7 @@ import {
 } from './ui.js';
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
 import { icon, wordmark } from './graphics.js';
-import { kitColors, kitCopy, kitDirectory, kitStage } from './kits.js';
+import { kitColors, kitDirectory, lockerProfile } from './kits.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
 const block = (title, action = '') =>
@@ -81,7 +81,7 @@ export function home() {
   const opening = arenaMatch(S.matches);
   const final = S.matches.find((m) => m.stage === 'final');
   const card = (type, path, title, desc) => `<a class="league-tile tile-${type}" href="${path}">
-    <img class="league-tile-art" src="/assets/arena/${type}.svg" width="780" height="320" loading="lazy" decoding="async" alt="">
+    <img class="league-tile-art" src="${type === 'lockers' ? '/assets/locker-room/room.webp' : '/assets/arena/' + type + '.svg'}" width="780" height="320" loading="lazy" decoding="async" alt="">
     <div class="league-tile-copy"><h3>${E(title)}</h3><p>${E(desc)}</p></div></a>`;
   return (
     '<section id="arena" class="arena"><div class="shell ar-fallback"><p>' +
@@ -208,9 +208,9 @@ export function calendar(p) {
 export function teams(selected) {
   return shell(
     head(
-      t('2026/27 маусымы', 'Сезон 2026/27'),
-      t('Лига командалары', 'Команды лиги'),
-      t('Сегіз команданың алдын ала тізімі.', 'Предварительный состав участников сезона.')
+      t('2026/27 маусымы · Алдын ала құрам', 'Сезон 2026/27 · Предварительный состав'),
+      t('Киім бөлмесі', 'Раздевалка команд'),
+      t('Команданың жейдесін, құрамын және матчтарын көру үшін шкафты ашыңыз.', 'Откройте шкафчик команды, чтобы увидеть её майку, состав и матчи.')
     ) + kitDirectory(S.teams.map(assetTeam), lang, selected)
   );
 }
@@ -259,9 +259,7 @@ export function teamPage(id) {
           )
         )) +
     '</section>';
-  const gallery = hasKit
-    ? `<figure class="club-uniform">${kitStage(assetTeam(team), lang, 'uniform')}<figcaption>${E(kitCopy[lang].sample)}</figcaption></figure>`
-    : '';
+  const gallery = hasKit ? lockerProfile(assetTeam(team), lang) : '';
   const overview = hasKit
     ? `<div class="club-overview">${header}${metrics}${gallery}${players}</div>`
     : header + metrics + players;

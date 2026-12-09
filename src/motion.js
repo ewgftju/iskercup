@@ -4,7 +4,7 @@ export function pageMotion(main, page) {
   const tiles = [...main.querySelectorAll('.league-tile')];
   const cards = [
     ...main.querySelectorAll(
-      '.league-tile,.partners .partner-row a,.teams-grid .team-card,.kit-choice,.match-day,.media-item'
+      '.league-tile,.partners .partner-row a,.teams-grid .team-card,.locker-choice,.match-day,.media-item'
     ),
   ];
   const lower = main.querySelector('.home-below'),
@@ -69,7 +69,7 @@ export function pageMotion(main, page) {
   }
   function focus(e) {
     const el = e.target.closest(
-      '.league-tile,.team-card,.kit-choice,.match-day,.media-item,.partner-row a'
+      '.league-tile,.team-card,.locker-choice,.match-day,.media-item,.partner-row a'
     );
     if (!el) return;
     for (const a of el.getAnimations?.() || []) if (animations.has(a)) a.finish();

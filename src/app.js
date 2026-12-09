@@ -144,6 +144,7 @@ async function mount(page, id, token, p, savedArena) {
   let module,
     fn,
     args = options,
+    keepMarkup = false,
     element;
   if (page === 'home') {
     element = 'arena';
@@ -151,14 +152,14 @@ async function mount(page, id, token, p, savedArena) {
     fn = module.mountArena;
     args = { params: p, saved: savedArena };
   }
-  if ((page === 'teams' || page === 'team') && document.getElementById('kit-stage')) {
-    element = 'kit-stage';
+  if (page === 'teams' || page === 'team') {
+    element = page === 'teams' ? 'locker-directory' : 'locker-profile';
+    if (!document.getElementById(element)) return;
+    keepMarkup = true;
     module = await import('../scenes/lockers.js');
-    fn = module.mountLockers;
+    fn = page === 'teams' ? module.mountLockerDirectory : module.mountLockerProfile;
     args = {
       ...options,
-      teams:
-        page === 'teams' ? U.season.teams.map(U.assetTeam) : [U.assetTeam(U.league.teams.get(id))],
       onOpen: (teamId) => {
         p.set('team', teamId);
         history.replaceState(history.state, '', U.url('teams', Object.fromEntries(p)));
@@ -227,7 +228,7 @@ async function mount(page, id, token, p, savedArena) {
   if (token !== renderId || !fn) return;
   const region = document.getElementById(element);
   if (region) {
-    if (element !== 'kit-stage') region.replaceChildren();
+    if (!keepMarkup) region.replaceChildren();
     disposed = fn(region, args);
   }
 }
@@ -266,7 +267,7 @@ function render({ reason = 'route' } = {}) {
     .catch((err) => {
       if (token !== renderId) return;
       console.error('Scene unavailable', err);
-      const region = main.querySelector('#arena,#trophy,#desk,#kit-stage,#ticket,#player');
+      const region = main.querySelector('#arena,#trophy,#desk,#locker-directory,#locker-profile,#ticket,#player');
       if (region && !region.children.length)
         region.innerHTML = U.empty(
           'grid',
@@ -281,7 +282,7 @@ function render({ reason = 'route' } = {}) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const backToKit = r.page === 'teams' && previousRoute.startsWith('team/') && r.p.get('team');
     const origin =
-      backToKit && main.querySelector('.kit-choice[data-team="' + CSS.escape(backToKit) + '"]');
+      backToKit && main.querySelector('.locker-choice[data-team="' + CSS.escape(backToKit) + '"]');
     if (origin) {
       origin.focus({ preventScroll: true });
       origin.scrollIntoView({ block: 'nearest', behavior: 'instant' });
