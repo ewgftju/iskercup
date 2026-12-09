@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" fill="none">
+  <defs>
+    <pattern id="maple" width="492" height="104" patternUnits="userSpaceOnUse" patternTransform="rotate(-12 800 360)">
+      <g stroke="#c3c6ac" stroke-opacity=".125" stroke-width=".9">
+        <path d="M0 0h492M0 26h492M0 52h492M0 78h492M87 0v26m231-26v26M204 26v26m223-26v26M26 52v26m218-26v26M143 78v26m262-26v26"/>
+      </g>
+      <g stroke="#d3c39c" stroke-opacity=".072" stroke-width=".7" stroke-linecap="round">
+        <path d="M94 18c49 1 83-8 133-4s63 3 84 3m-174 6c41-6 70-5 90-3M9 37c38 4 71-7 110-5s49 7 75 5m47 9c41 1 69-6 104-5s53 4 74 3M65 68c20 1 37-5 64-5s41 3 66 1m65 10c53-5 108-10 178-5M2 93c32 3 75-8 121-6m37 10c57-1 96-7 150-5"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="1600" height="720" fill="url(#maple)"/>
+  <g transform="rotate(-12 800 360)" stroke="#b7c7b1" stroke-opacity=".24" stroke-width="1.6">
+    <path d="M-143-6H1744V711H-143zM804-6v717"/>
+    <ellipse cx="804" cy="352" rx="94" ry="94"/>
+    <path d="M-143 221H83v262h-226m226-262a131 131 0 0 1 0 262M-143 57h112a310 310 0 0 1 0 590h-112M1744 221h-226v262h226m-226-262a131 131 0 0 0 0 262m226-426h-112a310 310 0 0 0 0 590h112"/>
+    <path d="M83 221a131 131 0 0 0 0 262m1435-262a131 131 0 0 1 0 262" stroke-dasharray="7 9" stroke-opacity=".65"/>
+  </g>
+</svg>

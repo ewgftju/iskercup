@@ -12,6 +12,39 @@ export const kitColors = new Map([
   ['wolves', '#a53d56'],
 ]);
 
+const kitTrim = {
+  isker: '#f2d18a', supros: '#12333e', barsy: '#165442', egmg: '#f5e7f0',
+  kursai: '#fff0d2', dostyq: '#175c57', silleno: '#f4eee4', wolves: '#ffdde3',
+};
+const demoKits = [
+  { body: '#076d67', trim: '#fff0bb', numbers: [4, 11, 23, 8, 34] },
+  { body: '#fff1d3', trim: '#973d33', numbers: [6, 14, 9, 22, 31] },
+];
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+function colourDistance(a, b) {
+  const other = channels(b);
+  return Math.hypot(...channels(a).map((n, i) => n - other[i]));
+}
+const alternate = (color) => colourDistance(color, '#fff1d3') > 210 ? '#fff1d3' : '#173e46';
+
+export function courtUniforms(teams, lineups = [[], []]) {
+  const uniforms = teams.map((team, side) => {
+    const demo = demoKits[side];
+    const body = [team?.kitColor, kitColors.get(team?.id), team?.color]
+      .find((value) => /^#[0-9a-f]{6}$/i.test(value)) || demo.body;
+    const trim = team ? kitTrim[team.id] || alternate(body) : demo.trim;
+    return { body, trim, numbers: demo.numbers.map((n, i) => lineups[side][i]?.number ?? n) };
+  });
+  // Keep a resolved kit intact when only the other participant is pending.
+  if (colourDistance(uniforms[0].body, uniforms[1].body) < 86) {
+    const change = !teams[0] && teams[1] ? 0 : 1;
+    const kit = uniforms[change];
+    kit.trim = kit.body;
+    kit.body = alternate(uniforms[1 - change].body);
+  }
+  return uniforms;
+}
+
 export const lockerCopy = {
   ru: {
     room: 'Раздевалка команд', open: 'Открыть шкафчик', close: 'Закрыть шкафчик',

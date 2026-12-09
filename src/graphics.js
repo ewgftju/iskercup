@@ -10,6 +10,9 @@ const icons = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
   pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
   play: '<path d="m8 4 12 8-12 8z"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="3.2"/>',
+  zoom: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/>',
+  jersey: '<path d="m7.5 3-3.4 1.5.9 4.7-1.6 2v8.7q8.6 2.2 17.2 0v-8.7l-1.6-2 .9-4.7L16.5 3q-4.5 6-9 0Z" fill="var(--swatch)" stroke="var(--piping)"/><path d="m8.5 4.2 3.5 4 3.5-4M6.3 13v5m11.4-5v5" stroke="var(--piping)" stroke-width="1.3"/>',
   book: '<path d="M3 5c3-1 6 0 9 2 3-2 6-3 9-2v14c-3-1-6 0-9 2-3-2-6-3-9-2zM12 7v14"/>',
   share:
     '<circle cx="17" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="17" cy="19" r="3"/><path d="m8.5 10.5 6-4m-6 7 6 4"/>',

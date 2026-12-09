@@ -1,5 +1,7 @@
 import { createHallModel } from './court-model.js';
 import { softwarePainter } from './hall-software.js';
+import { createAthleteMesh } from './athlete-mesh.js';
+import { createContactShadows } from './contact-shadows.js';
 
 const vertex = `
   attribute vec3 aPosition;
@@ -120,12 +122,38 @@ function gpuPainter(canvas, model) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   }
   const lineLimits = gl.getParameter(gl.ALIASED_LINE_WIDTH_RANGE);
-  function render(camera, frame, surfaces, state) {
+  const playerBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
+  function drawPlayers(mesh, shadows, upload) {
+    gl.uniform4f(uniforms.uTeam, 0, 0, 0, 0);
+    gl.uniform1i(uniforms.uTextured, 0);
+    gl.uniform1f(uniforms.uBias, 0);
+    gl.bindTexture(gl.TEXTURE_2D, textures.get('floor'));
+    gl.disableVertexAttribArray(uv);
+    gl.vertexAttrib2f(uv, 0, 0);
+    function draw(batch, buffer, floats) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      if (upload) gl.bufferData(gl.ARRAY_BUFFER, batch.vertices.subarray(0, batch.count * floats), gl.STREAM_DRAW);
+      gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, floats * 4, 0);
+      gl.vertexAttribPointer(color, floats - 3, gl.FLOAT, false, floats * 4, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, batch.count);
+    }
+    gl.depthMask(false);
+    draw(shadows, shadowBuffer, 7);
+    gl.depthMask(true);
+    draw(mesh, playerBuffer, 6);
+    gl.enableVertexAttribArray(uv);
+  }
+  function render(camera, frame, surfaces, state, mesh, shadows, upload) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(uniforms.uCamera, false, camera.matrix(frame));
+    let playersDrawn = false;
     for (const b of ordered) {
+      if (b.translucent && !playersDrawn) {
+        drawPlayers(mesh, shadows, upload);
+        playersDrawn = true;
+      }
       const tex = textures.get(b.material),
         team = ['home', 'away'].includes(b.material) && state[b.material];
       const rgb = team ? toRGB(team) : [0, 0, 0];
@@ -145,9 +173,12 @@ function gpuPainter(canvas, model) {
         );
       gl.drawArrays(b.width ? gl.LINES : gl.TRIANGLES, 0, b.count);
     }
+    if (!playersDrawn) drawPlayers(mesh, shadows, upload);
     gl.depthMask(true);
   }
   function dispose() {
+    gl.deleteBuffer(playerBuffer);
+    gl.deleteBuffer(shadowBuffer);
     for (const b of ordered) gl.deleteBuffer(b.buffer);
     for (const value of textures.values()) gl.deleteTexture(value);
     gl.deleteProgram(program);
@@ -207,13 +238,14 @@ function initialFloor() {
 
 export function mountHallRenderer(host, invalidate) {
   const model = createHallModel(),
+    shadows = createContactShadows(),
     surfaces = {
       floor: initialFloor(),
       board: display('ISKER', 'board'),
       branding: display('ISKER CUP  /  ATYRAU', 'branding'),
       clock: display('– –', 'clock'),
     };
-  let canvas,
+  let canvas, athletes, geometry, lastPlay, lastKits,
     paint,
     dead = false,
     score = null,
@@ -238,6 +270,8 @@ export function mountHallRenderer(host, invalidate) {
       paint = softwarePainter(canvas, model);
     }
     host.dataset.renderer = paint?.setTexture ? 'webgl' : 'canvas';
+    athletes = createAthleteMesh(!paint?.setTexture);
+    lastPlay = null;
     for (const [key, tex] of Object.entries(surfaces)) paint?.setTexture?.(key, tex);
     canvas.addEventListener('webglcontextlost', lost);
     lastWidth = 0;
@@ -264,7 +298,7 @@ export function mountHallRenderer(host, invalidate) {
   image.src = '/assets/arena/parquet.webp';
   const sizeObserver = new ResizeObserver(invalidate);
   sizeObserver.observe(host);
-  function render(camera, frame, state) {
+  function render(camera, frame, state, play, kits) {
     if (dead || !paint) return;
     if (state.score !== score) {
       score = state.score;
@@ -280,7 +314,14 @@ export function mountHallRenderer(host, invalidate) {
       lastWidth = w;
       lastHeight = h;
     }
-    paint.render(camera, frame, surfaces, state);
+    const changed = play !== lastPlay || kits !== lastKits;
+    if (changed) {
+      geometry = athletes.update(play, kits);
+      shadows.update(play);
+      lastPlay = play;
+      lastKits = kits;
+    }
+    paint.render(camera, frame, surfaces, state, geometry, shadows, changed);
   }
   return {
     render,

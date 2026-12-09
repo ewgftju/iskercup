@@ -285,7 +285,7 @@ function render({ reason = 'route' } = {}) {
         );
     })
     .finally(() => {
-      if (token === renderId) removeMotion = pageMotion(main, r.page);
+      if (token === renderId) removeMotion = pageMotion(main);
     });
   const lockerPanel = r.page === 'teams' && main.querySelector('#locker-team-info:not([hidden])');
   if (lockerPanel && previousRoute && !previousRoute.startsWith('team/') && reason === 'route') {

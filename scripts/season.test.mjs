@@ -17,7 +17,9 @@ import {
   shortestTurn,
 } from '../scenes/arena/hall-camera.js';
 import { createHallModel } from '../scenes/arena/court-model.js';
-import { kitColors, kitDirectory, lockerPhoto, lockerProfile } from '../src/kits.js';
+import { samplePlay, PLAY_DURATION } from '../scenes/arena/demo-play.js';
+import { createAthleteMesh } from '../scenes/arena/athlete-mesh.js';
+import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } from '../src/kits.js';
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage } from '../src/players.js';
@@ -67,6 +69,60 @@ test('the court projection anchors both benches and the scorer table', () => {
   for (const point of Object.values(COURT_SPOTS)) {
     assert.notDeepEqual(front.project(...point), side.project(...point));
     assert.ok(side.project(...point).every(Number.isFinite));
+  }
+});
+test('the demo carries ten stable players and one continuous ball through both possessions', () => {
+  const opening = samplePlay(0);
+  const phases = new Set();
+  const shotEnds = new Set();
+  let previous = opening;
+  const steps = Math.ceil(PLAY_DURATION * 30);
+  for (let i = 1; i <= steps; i++) {
+    const frame = samplePlay(i * PLAY_DURATION / steps);
+    const ball = frame.ball;
+    assert.equal(frame.players.length, 10);
+    for (const [index, p] of frame.players.entries()) {
+      assert.equal(p.index, index);
+      assert.ok(Math.abs(p.x) <= 14 && Math.abs(p.z) <= 7.5 && p.jump >= 0);
+      assert.ok(Math.hypot(p.x - previous.players[index].x, p.z - previous.players[index].z) < .26);
+    }
+    assert.ok(ball.h >= .13 && ball.h < 6);
+    assert.ok(Math.hypot(ball.x - previous.ball.x, ball.z - previous.ball.z, ball.h - previous.ball.h) < .48);
+    phases.add(frame.phase);
+    if (ball.h > 3.05 && frame.phase === 'shot') shotEnds.add(Math.sign(ball.x));
+    previous = frame;
+  }
+  for (const phase of ['dribble', 'pass', 'shot', 'net', 'carom']) assert.ok(phases.has(phase));
+  assert.deepEqual(shotEnds, new Set([-1, 1]));
+  assert.ok(Math.hypot(previous.ball.x - opening.ball.x, previous.ball.z - opening.ball.z) < .0001);
+});
+test('the arena follows actual kits when slots resolve and reserves demo colours for unknown sides', () => {
+  const s = structuredClone(season);
+  s.draw = { 1: 'isker', 8: 'supros', 2: 'kursai', 7: 'dostyq' };
+  const league = makeLeague(s);
+  const kitsFor = (match) => courtUniforms([league.resolve(match.home), league.resolve(match.away)]);
+  assert.deepEqual(kitsFor(s.matches[0]).map((kit) => kit.body), ['isker', 'supros'].map((id) => kitColors.get(id)));
+  assert.deepEqual(kitsFor(s.matches[1]).map((kit) => kit.body), ['kursai', 'dostyq'].map((id) => kitColors.get(id)));
+  const demo = courtUniforms([null, null]);
+  assert.notEqual(demo[0].body, demo[1].body);
+  const same = { id: 'guest', kitColor: demo[0].body };
+  const mixed = courtUniforms([null, same], [[], [{ number: 99 }]]);
+  assert.notEqual(mixed[0].body, mixed[1].body);
+  assert.equal(mixed[1].body, same.kitColor);
+  assert.equal(mixed[1].numbers[0], 99);
+  assert.ok(s.matches.every((m) => m.score == null));
+});
+test('both renderers receive finite coloured triangles for a full, articulated squad', () => {
+  const kits = courtUniforms([null, null]);
+  for (const simplified of [true, false]) {
+    const model = createAthleteMesh(simplified);
+    const first = model.update(samplePlay(0), kits);
+    const initial = first.vertices.slice(0, 6 * 90);
+    const next = model.update(samplePlay(2), kits);
+    assert.equal(next.count % 3, 0);
+    assert.equal(next.vertices.length, next.count * 6);
+    assert.ok(next.count > 3000 && next.vertices.every(Number.isFinite));
+    assert.notDeepEqual(next.vertices.slice(0, initial.length), initial);
   }
 });
 test('a full orbit closes the circle and the GPU and clickable map agree from every side', () => {

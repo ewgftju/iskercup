@@ -85,11 +85,6 @@ export function home() {
   const opening = arenaMatch(S.matches);
   const final = S.matches.find((m) => m.stage === 'final');
   const seeds = new Set(S.matches.filter((m) => m.stage === 'qf').flatMap((m) => [m.home, m.away]));
-  const bracket = `<svg class="cup-mini-bracket" viewBox="0 0 56 40" fill="none" aria-hidden="true">
-    <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M2 2h9v5H2m0 5h9v5H2m0 6h9v5H2m0 5h9v5H2"/>
-      <path d="M11 4.5h11v10H11m0 11h11v10H11"/>
-      <path d="M22 9.5h12v21H22m12-10.5h15"/></g><circle cx="50" cy="20" r="2.7" fill="currentColor"/></svg>`;
   const cupDate = final
     ? `<p>${t('Финал', 'Финал')} <span aria-hidden="true">·</span> <time datetime="${E(final.date)}">${E(date(final.date))}</time></p>`
     : '';
@@ -107,20 +102,25 @@ export function home() {
       : '') +
     link('#calendar', t('Ойын күнтізбесі', 'Календарь матчей'), 'ar-fallback-link', 'calendar') +
     '</div></section>' +
-    '<div class="home-below"><div class="league-print" aria-hidden="true"><svg viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M-85 65 405-170 1415 317 925 552zM160-52l1010 487m-469-480L214 194"/><ellipse cx="653" cy="233" rx="220" ry="104" transform="rotate(24 653 233)"/><path data-seam d="M-100 377C155 314 103 106 356 116S760 465 1074 293s257-216 488-165" stroke-dasharray="7 10"/></g><g data-trace-ball><circle r="14" fill="currentColor"/><path d="M-13-4q12 3 25 0M-5-12q8 14 1 25M9-9Q-6-3-11 7" fill="none" stroke="var(--paper)" stroke-width="1.6"/></g></svg></div>' +
+    '<div class="home-below">' +
     shell(
       '<section class="home-section league-routes">' +
-        block(t('Лига ішінде', 'Внутри лиги')) +
+        block(t('Лига ішінде', 'Внутри лиги'), '<span class="routes-mark" aria-hidden="true"></span>') +
         '<div class="league-gallery">' +
         `<a class="league-tile tile-lockers" href="#teams">
-          <img class="league-tile-art" src="/assets/locker-room/room.webp" width="1080" height="454" loading="lazy" decoding="async" alt="">
-          <div class="league-tile-copy"><h3>${t('Киім бөлмесі', 'Раздевалка команд')}</h3><p>${t('Ойыншылар мен өтінімдер', 'Игроки и заявки на сезон')}</p></div></a>
+          <div class="league-tile-copy">
+            <span class="league-tile-meta">${E(S.teams.length)} ${t('команда', 'команд')}</span>
+            <div><h3>${t('Киім бөлмесі', 'Раздевалка команд')}</h3><p>${t('Ойыншылар мен өтінімдер', 'Игроки и заявки на сезон')}</p></div>
+          </div>
+          <img class="league-tile-art" src="/assets/arena/locker-print.svg" width="320" height="320" loading="lazy" alt="">
+        </a>
         <a class="league-tile tile-cup" href="#playoffs">
-          <img class="league-tile-art" src="/assets/arena/trophy-courtside.webp" width="1450" height="610" loading="lazy" decoding="async" alt="">
-          <div class="league-tile-copy cup-tile-copy">
-            <div class="cup-format">${bracket}<div><strong>Плей-офф</strong>${seeds.size ? `<span>${t('Команда саны', 'Команд в сетке')} · ${seeds.size}</span>` : ''}</div></div>
+          <div class="league-tile-copy">
+            <span class="league-tile-meta">${t('Плей-офф', 'Плей-офф')}${seeds.size ? ' · ' + seeds.size + ' ' + t('команда', 'команд') : ''}</span>
             <div><h3>${t('Кубокқа жол', 'Путь к кубку')}</h3>${cupDate}</div>
-          </div></a>` +
+          </div>
+          <img class="league-tile-art" src="/assets/arena/finals-print.svg" width="320" height="320" loading="lazy" alt="">
+        </a>` +
         '</div></section>' +
         partners()
     ) +

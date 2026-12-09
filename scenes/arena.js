@@ -11,17 +11,12 @@ import {
 } from './arena/hall-camera.js';
 import { mountHallRenderer } from './arena/hall-renderer.js';
 import { mountOrbit } from './arena/orbit.js';
+import { courtUniforms } from '../src/kits.js';
+import { samplePlay } from './arena/demo-play.js';
+import { mountDemoClock } from './arena/demo-clock.js';
 
 const { t, E } = U;
 const spots = ['home', 'desk', 'away'];
-// A team sheet shows the two groups on their respective halves. These are diagram positions.
-const lineupPlaces = [
-  [2.3, 0],
-  [4.1, -5.3],
-  [6.3, 5.0],
-  [9.2, -3.4],
-  [11.3, 2.7],
-];
 const mirror = (symbol) => `<span class="ar-mirror">${symbol}</span>`;
 const spotIcon = (spot) => (spot === 'desk' ? icon('file', 15) : icon('user', 15));
 const spotName = (spot) =>
@@ -47,7 +42,7 @@ function zoneLink(spot, contents, className, match, selected) {
 
 function layout() {
   const title = U.lang === 'ru' ? 'Арена <em>ISKER CUP</em>' : '<em>ISKER CUP</em> аренасы';
-  return `<div class="ar-air" aria-hidden="true"><div class="ar-distant-lines"></div><div class="ar-ball-halo"></div><div class="ar-light-shaft"></div></div><div class="shell ar-shell">
+  return `<div class="ar-air" aria-hidden="true"></div><div class="shell ar-shell">
     <header class="ar-header">
       <div><div class="ar-kicker"><i></i>${t('Атырау · Әуесқой баскетбол лигасы 5×5', 'Атырау · Любительская баскетбольная лига 5×5')}</div><h1>${title}</h1></div>
     </header>
@@ -55,6 +50,7 @@ function layout() {
       <section class="ar-stage" aria-label="${t('Интерактивті алаң', 'Интерактивный паркет')}">
         <div class="ar-brow"><span class="ar-caption">${icon('court', 16)}<span data-caption></span></span>
           <div class="ar-orbit" role="group" aria-label="${t('Алаң көрінісі', 'Ракурс площадки')}">
+            <button type="button" class="ar-close-view" data-close-view aria-pressed="false" aria-label="${t('Жақын көрініс', 'Крупный план')}" title="${t('Жақын көрініс', 'Крупный план')}">${icon('zoom', 15)}<span class="ar-full-label" aria-hidden="true">${t('Жақын көрініс', 'Крупный план')}</span><span class="ar-short-label" aria-hidden="true">${t('Жақын', 'Крупно')}</span></button>
             <button type="button" data-turn="-1" aria-label="${t('Солға бұру', 'Повернуть зал влево')}" title="${t('Солға бұру', 'Повернуть зал влево')}">${mirror(icon('chev', 15))}</button>
             <button type="button" data-turn="0" aria-label="${t('Бастапқы ракурс', 'Исходный ракурс')}" title="${t('Бастапқы ракурс', 'Исходный ракурс')}">${icon('rotate', 15)}<span aria-hidden="true">360°</span></button>
             <button type="button" data-tilt aria-pressed="false" aria-label="${t('Жоғарыдан қарау', 'Вид сверху')}" title="${t('Жоғарыдан қарау', 'Вид сверху')}">${icon('layers', 15)}</button>
@@ -65,7 +61,9 @@ function layout() {
           <div class="ar-model" data-model aria-hidden="true"></div><svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-zone></g><g data-guides></g></svg>
           <div class="ar-pins" data-pins></div>
         </div>
-        <div class="ar-toolbar"><div class="ar-legend" data-legend></div><span class="ar-courtnote" data-courtnote></span></div>
+        <div class="ar-toolbar"><div class="ar-legend" data-legend></div>
+          <button type="button" class="ar-demo" data-demo aria-label="${t('Демо-ойын', 'Демо-игра')}" data-resume="${t('Демо-ойынды жалғастыру', 'Продолжить демо-игру')}" data-pause="${t('Демо-ойынды кідірту', 'Приостановить демо-игру')}">${icon('pause', 13)}${icon('play', 13)}<span class="ar-full-label" aria-hidden="true">${t('Демо-ойын', 'Демо-игра')}</span><span class="ar-short-label" aria-hidden="true">Демо</span></button>
+        </div>
       </section>
       <aside id="ar-sheet" class="ar-sheet" aria-label="${t('Таңдалған матч туралы ақпарат', 'Информация о выбранном матче')}"></aside>
     </div>
@@ -86,11 +84,15 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   if (!spots.includes(spot)) spot = 'desk';
   let yaw = saved?.yaw || 0,
     pitch = saved?.pitch ?? BASE_PITCH;
-  const camera = HALL_FRAME;
+  let camera = HALL_FRAME;
+  let closeView = saved?.closeView ?? false;
+  let play = samplePlay(saved?.demo?.seconds ?? 0);
+  let closeEnd = Math.sign(play.ball.x) || 1;
+  let kits, hallState;
   let art,
     sceneFrame = 0;
   const compact = matchMedia('(max-width: 760px)');
-  let floorPlayers = [];
+  let playerLinks = [];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   host.innerHTML = layout();
   const find = (selector) => host.querySelector(selector);
@@ -113,6 +115,14 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     pitch = b;
     drawCamera();
   });
+
+  const zoomButton = find('[data-close-view]');
+  function zoom() {
+    closeView = !closeView;
+    closeEnd = Math.sign(play.ball.x) || 1;
+    drawCamera();
+  }
+  zoomButton.addEventListener('click', zoom);
 
   function remember() {
     const search = new URLSearchParams();
@@ -146,28 +156,26 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
 
   function drawCamera() {
     art = createHallCamera(yaw, pitch);
+    camera = HALL_FRAME;
+    if (closeView) {
+      const [cx, cy] = art.project(closeEnd * 6.1, 0, 1.15);
+      const width = compact.matches ? 510 : 555;
+      const height = width * (compact.matches ? .68 : HALL_FRAME[3] / HALL_FRAME[2]);
+      camera = [cx - width / 2, cy - height / 2, width, height];
+    }
+    zoomButton.setAttribute('aria-pressed', String(closeView));
     drawing.style.aspectRatio = `${camera[2]} / ${camera[3]}`;
     surface.setAttribute('viewBox', camera.join(' '));
-    const tint = (id) => {
-      const value = match && U.league.resolve(match[id])?.color;
-      return /^#[0-9a-f]{6}$/i.test(value) ? value : null;
-    };
-    renderer.render(art, camera, {
-      score: scoreText(match),
-      home: tint('home'),
-      away: tint('away'),
-    });
+    paintGame();
     paintZones();
     const w = drawing.clientWidth,
       h = drawing.clientHeight;
-    const markers = Array.from(pinLayer.children).map((btn) => {
+    const benches = [...pinLayer.querySelectorAll('.ar-pin')].map((btn) => {
       const id = btn.dataset.spot;
-      const point = id ? COURT_SPOTS[id] : floorPlayers[Number(btn.dataset.athlete)].point;
-      const [x, y] = art.project(...point);
+      const [x, y] = art.project(...COURT_SPOTS[id]);
       return { btn, id, x, y, dx: 0, dy: 0 };
     });
     // Keep the bench targets distinct even when the sideline is seen end-on.
-    const benches = markers.filter((m) => m.id);
     for (let i = 0; i < benches.length; i++)
       for (let j = i + 1; j < benches.length; j++) {
         const a = benches[i],
@@ -182,17 +190,38 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
         b.dx += spread * sign;
       }
     const leaders = [];
-    for (const { btn, x, y, dx, dy } of markers) {
+    for (const { btn, x, y, dx, dy } of benches) {
       const x2 = x + (dx * camera[2]) / Math.max(w, 1),
         y2 = y + (dy * camera[3]) / Math.max(h, 1);
-      btn.style.left = `${(100 * (x2 - camera[0])) / camera[2]}%`;
-      btn.style.top = `${(100 * (y2 - camera[1])) / camera[3]}%`;
+      positionPin(btn, x2, y2);
       if (Math.abs(dx) > 1)
         leaders.push(
           `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#dac7a7" stroke-width="1.7"/>`
         );
     }
     find('[data-guides]').innerHTML = leaders.join('');
+  }
+
+  function positionPin(button, x, y) {
+    const left = (x - camera[0]) / camera[2], top = (y - camera[1]) / camera[3];
+    button.hidden = left < 0 || left > 1 || top < 0 || top > 1;
+    button.style.left = `${100 * left}%`;
+    button.style.top = `${100 * top}%`;
+  }
+  function paintGame() {
+    renderer.render(art, camera, hallState, play, kits);
+    for (const link of playerLinks) {
+      const player = play.players[Number(link.dataset.athlete)];
+      positionPin(link, ...art.project(player.x, player.z, 1.38 + player.jump));
+    }
+    if (drawing.dataset.play !== play.phase) drawing.dataset.play = play.phase;
+  }
+  function advance(seconds) {
+    play = samplePlay(seconds);
+    if (closeView && closeEnd * play.ball.x < -3.8) {
+      closeEnd *= -1;
+      drawCamera();
+    } else paintGame();
   }
 
   function paintZones() {
@@ -224,19 +253,16 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   }
 
   function controls() {
-    const reportPlayers = match && match.status !== 'final';
-    floorPlayers = reportPlayers
-      ? ['home', 'away'].flatMap((side) =>
-          courtPlayers(match, U.season, U.league, side).map((player, i) => {
-            const [x, z] = lineupPlaces[i],
-              sign = side === 'home' ? -1 : 1;
-            return { side, player, point: [sign * x, sign * z, 0.25] };
-          })
-        )
-      : [];
-    find('[data-courtnote]').textContent = floorPlayers.length
-      ? t('Хаттамадағы құрам · орналасуы шартты', 'Составы по протоколу · расстановка условная')
-      : '';
+    const sides = ['home', 'away'];
+    const teams = sides.map((side) => match && U.league.resolve(match[side]));
+    const lineups = sides.map((side) => match && match.status !== 'final'
+      ? courtPlayers(match, U.season, U.league, side) : []);
+    kits = courtUniforms(teams, lineups);
+    hallState = { score: scoreText(match), home: kits[0].body, away: kits[1].body };
+    sides.forEach((side, i) => {
+      host.style.setProperty('--arena-' + side, kits[i].body);
+      host.style.setProperty('--arena-' + side + '-trim', kits[i].trim);
+    });
     find('[data-caption]').textContent = match
       ? [
           U.date(match.date, 'short'),
@@ -251,7 +277,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
         .map((id) =>
           zoneLink(
             id,
-            spotIcon(id) +
+            (id === 'desk' ? spotIcon(id) : icon('jersey', 19)) +
               `<span>${E(id === 'desk' ? t('Хаттама', 'Протокол') : benchLabel(id))}</span>`,
             'ar-key',
             match,
@@ -262,23 +288,19 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       pinLayer.innerHTML = spots
         .map((id) => zoneLink(id, `<span>${spotIcon(id)}</span>`, 'ar-pin', match, spot))
         .join('');
-      for (const [index, { side, player }] of floorPlayers.entries()) {
-        const title = `${U.l(player.name)} · ${U.league.side(match[side], U.lang)}`;
-        pinLayer.insertAdjacentHTML(
-          'beforeend',
-          `<a href="#player/${E(encodeURIComponent(player.id))}" class="ar-athlete ${side}" data-athlete="${index}" aria-label="${E(title)}" title="${E(title)}"><span>${E(player.number ?? '·')}</span></a>`
-        );
-      }
-      for (const side of ['home', 'away']) {
-        const color = U.league.resolve(match[side])?.color;
-        if (color && /^#[0-9a-f]{6}$/i.test(color))
-          drawing.style.setProperty('--arena-' + side, color);
-        else drawing.style.removeProperty('--arena-' + side);
+      for (const [sideIndex, lineup] of lineups.entries()) {
+        const side = sides[sideIndex];
+        lineup.forEach((player, i) => {
+          const title = `${U.l(player.name)} · ${U.league.side(match[side], U.lang)}`;
+          pinLayer.insertAdjacentHTML('beforeend',
+            `<a href="#player/${E(encodeURIComponent(player.id))}" class="ar-athlete ${side}" data-athlete="${sideIndex * 5 + i}" aria-label="${E(title)}" title="${E(title)}"><span>${E(player.number ?? '·')}</span></a>`);
+        });
       }
     } else {
       pinLayer.replaceChildren();
       legend.replaceChildren();
     }
+    playerLinks = [...pinLayer.querySelectorAll('.ar-athlete')];
   }
 
   function render(focusTo = '') {
@@ -347,16 +369,19 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   host.addEventListener('click', onClick);
   host.addEventListener('change', onChange);
   render();
+  const demo = mountDemoClock(drawing, find('[data-demo]'), reducedMotion, saved?.demo, advance);
 
   function dispose() {
     cancelAnimationFrame(sceneFrame);
+    demo.dispose();
+    zoomButton.removeEventListener('click', zoom);
     removeOrbit();
     renderer.dispose();
     compact.removeEventListener('change', drawCamera);
     host.removeEventListener('click', onClick);
     host.removeEventListener('change', onChange);
   }
-  dispose.snapshot = () => ({ locked, matchId: match?.id, spot, yaw, pitch });
+  dispose.snapshot = () => ({ locked, matchId: match?.id, spot, yaw, pitch, closeView, demo: demo.snapshot() });
   dispose.update = () => {
     match = (locked && U.league.matches.get(match?.id)) || arenaMatch(U.season.matches);
     render();

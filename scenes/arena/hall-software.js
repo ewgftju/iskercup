@@ -1,7 +1,10 @@
-// A painter's renderer keeps the same model and camera usable without GPU acceleration.
+import { createActorRaster } from './actor-raster.js';
+
+// Keep the stationary stand in one canvas and the animated court in a depth-tested overlay.
 export function softwarePainter(canvas, model) {
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return null;
+  const actors = createActorRaster(canvas, model);
   const points = [],
     index = new Map();
   function number(point) {
@@ -65,7 +68,7 @@ export function softwarePainter(canvas, model) {
     ctx.drawImage(image, 0, 0, 1, 1);
     ctx.restore();
   }
-  function render(camera, frame, surfaces, state) {
+  function drawHall(camera, frame, surfaces, state) {
     const w = canvas.width,
       h = canvas.height,
       m = camera.matrix(frame);
@@ -97,5 +100,15 @@ export function softwarePainter(canvas, model) {
     }
     ctx.globalAlpha = 1;
   }
-  return { render, dispose() {} };
+  let cached;
+  function render(camera, frame, surfaces, state, mesh, shadows) {
+    const key = [camera, frame, canvas.width, canvas.height, surfaces.floor, surfaces.board, state.home, state.away];
+    if (!cached || key.some((value, i) => value !== cached[i])) {
+      drawHall(camera, frame, surfaces, state);
+      actors.prepare(camera, frame);
+      cached = key;
+    }
+    actors.draw(mesh, shadows);
+  }
+  return { render, dispose() { actors.dispose(); } };
 }
