@@ -21,14 +21,12 @@ import {
   status,
   scoreLabel,
 } from './ui.js';
-import { upcomingDay, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
+import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
 import { graphic, icon, wordmark } from './graphics.js';
-const liveDay = () => upcomingDay(S.matches);
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
 const block = (title, action = '') =>
   '<div class="block-head"><h2>' + E(title) + '</h2>' + action + '</div>';
-const itemLink = (id) => '#match/' + id;
 export const pageNames = () => ({
   home: t('Басты бет', 'Главная'),
   calendar: t('Күнтізбе', 'Календарь'),
@@ -80,9 +78,7 @@ function partners() {
   );
 }
 export function home() {
-  const day = liveDay(),
-    games = S.matches.filter((m) => m.date === day);
-  const eastern = day.startsWith('2026') ? '2026' : '2027';
+  const opening = arenaMatch(S.matches);
   const card = (type, path, name, desc) =>
     '<a class="feature" href="' +
     path +
@@ -94,74 +90,22 @@ export function home() {
     E(desc) +
     '</p></div></a>';
   return (
-    '<section class="hero"><div class="shell hero-grid"><div class="hero-copy"><div class="kicker"><i></i>' +
-    t('АТЫРАУ · 2026/27 МАУСЫМЫ', 'АТЫРАУ · СЕЗОН 2026/27') +
-    '</div><h1 aria-label="ISKER Cup 5×5">' +
-    wordmark() +
-    '<span class="five">5×5</span></h1><p>' +
-    t(
-      'Атыраудың ересектер арасындағы әуесқой баскетбол лигасы',
-      'Взрослая любительская баскетбольная лига Атырау'
-    ) +
-    '</p><div class="hero-actions">' +
-    link('#calendar', t('Ойын күнтізбесі', 'Календарь матчей'), 'btn primary', 'calendar') +
-    link('#teams', t('Командалар', 'Команды'), 'btn bare') +
-    '</div></div><div id="hero-scene" class="hero-scene"><img class="hero-still" src="/assets/shot/poster.webp" alt="' +
-    t('Доп лақтыратын ойыншы', 'Игрок перед броском') +
-    '"></div></div></section>' +
-    '<div class="season-band"><div class="shell"><div><strong>18.12.26 <em>—</em> 07.03.27</strong><span>' +
-    t('Маусым күндері', 'Даты сезона') +
-    '</span></div><div><strong>08</strong><span>' +
-    t('Команда', 'Команд') +
-    '</span></div><div><strong>36</strong><span>' +
-    t('Ойын', 'Матчей') +
-    '</span></div><div><strong>18</strong><span>' +
-    t('Ойын күні', 'Игровых дней') +
-    '</span></div></div></div>' +
+    '<section id="arena" class="arena"><div class="shell ar-fallback"><p>' +
+    t('Атырау · Әуесқой баскетбол лигасы', 'Атырау · Любительская баскетбольная лига') +
+    '</p><h1>ISKER CUP 5×5</h1>' +
+    (opening
+      ? link(
+          '#match/' + opening.id,
+          date(opening.date) + ' · ' + opening.time,
+          'btn primary',
+          'clock'
+        )
+      : '') +
+    link('#calendar', t('Ойын күнтізбесі', 'Календарь матчей'), 'ar-fallback-link', 'calendar') +
+    '</div></section>' +
     shell(
       '<section class="home-section">' +
-        block(
-          t('Ойын кеші', 'Игровой вечер'),
-          link('#calendar', t('Барлық ойындар', 'Все матчи'), 'mini-link', 'calendar')
-        ) +
-        '<div class="evening"><div class="even-date"><span>' +
-        E(date(day, 'weekday')) +
-        '</span><b>' +
-        day.slice(-2) +
-        '</b><strong>' +
-        E(date(day, 'month')) +
-        ' ' +
-        eastern +
-        '</strong></div><div class="even-body"><span class="kicker">' +
-        E(stage(games[0].stage)) +
-        ' · ' +
-        t('Атырау уақыты', 'Время Атырау') +
-        '</span>' +
-        games
-          .map(
-            (m) =>
-              '<a href="#match/' +
-              m.id +
-              '"><strong>' +
-              E(scoreLabel(m)) +
-              '</strong><span>' +
-              E(L.side(m.home, lang)) +
-              ' <em>×</em> ' +
-              E(L.side(m.away, lang)) +
-              '</span>' +
-              icon('chev', 16) +
-              '</a>'
-          )
-          .join('') +
-        '</div><a class="stub" href="#ticket/' +
-        day +
-        '">' +
-        icon('ticket', 27) +
-        '<b>' +
-        t('Кеш билеті', 'Билет вечера') +
-        '</b><i class="bars" aria-hidden="true"></i></a></div></section>' +
-        '<section class="home-section">' +
-        block(t('3D баскетбол', 'Баскетбол в 3D')) +
+        block(t('Лига ішінде', 'Внутри лиги')) +
         '<div class="features">' +
         card(
           'plays',
@@ -175,7 +119,7 @@ export function home() {
         card(
           'lockers',
           '#teams',
-          t('Сегіз шкаф', 'Восемь шкафчиков'),
+          t('Командалар киім бөлмесі', 'Раздевалка команд'),
           t('Команданың шкафын ашып, құрамын қара.', 'Открой шкафчик команды и зайди в её профиль.')
         ) +
         card(
@@ -193,7 +137,11 @@ export function home() {
   );
 }
 export function calendar(p) {
-  const filter = { stage: p.get('stage') || '', day: p.get('day') || '', team: p.get('team') || '' };
+  const filter = {
+    stage: p.get('stage') || '',
+    day: p.get('day') || '',
+    team: p.get('team') || '',
+  };
   const list = S.matches.filter(
     (m) =>
       (!filter.stage ||
@@ -374,7 +322,11 @@ export function matchPage(id) {
       ) +
       '<div id="desk"></div><div class="related">' +
       external(m.broadcastUrl, t('Тікелей эфир', 'Трансляция'), 'btn secondary') +
-      external(m.protocolUrl, t('Матчтың ресми хаттамасы', 'Официальный протокол'), 'btn secondary') +
+      external(
+        m.protocolUrl,
+        t('Матчтың ресми хаттамасы', 'Официальный протокол'),
+        'btn secondary'
+      ) +
       link('#ticket/' + m.date, t('Кеш билеті', 'Билет игрового вечера'), 'btn primary', 'ticket') +
       link(
         isRegular(m) ? '#standings' : '#playoffs',
@@ -659,7 +611,13 @@ export function media(p) {
       tabs
         .map(
           ([k, n]) =>
-            '<a class="' + (k === tab ? 'active' : '') + '" href="#media?tab=' + k + '">' + n + '</a>'
+            '<a class="' +
+            (k === tab ? 'active' : '') +
+            '" href="#media?tab=' +
+            k +
+            '">' +
+            n +
+            '</a>'
         )
         .join('') +
       '</nav>' +

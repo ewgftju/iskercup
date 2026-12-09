@@ -127,16 +127,17 @@ function localizedMatch(m) {
     events: m.events || [],
   };
 }
-async function mount(page, id, token, p) {
+async function mount(page, id, token, p, savedArena) {
   const options = { lang: U.lang };
   let module,
     fn,
     args = options,
     element;
   if (page === 'home') {
-    element = 'hero-scene';
-    module = await import('../scenes/hero.js');
-    fn = module.mountHero;
+    element = 'arena';
+    module = await import('../scenes/arena.js');
+    fn = module.mountArena;
+    args = { params: p, saved: savedArena };
   }
   if (page === 'teams') {
     element = 'lockers';
@@ -224,6 +225,7 @@ function render({ reason = 'route' } = {}) {
   const r = route(),
     token = ++renderId,
     keepFilter = document.activeElement?.dataset?.filter;
+  const savedArena = r.page === 'home' && reason === 'lang' ? disposed?.snapshot?.() : null;
   if (disposed) disposed();
   disposed = null;
   const lookup = {
@@ -248,10 +250,10 @@ function render({ reason = 'route' } = {}) {
     r.page === 'home'
       ? 'ISKER Cup 5×5 · Атырау'
       : (title || V.pageNames()[r.page] || 'ISKER Cup') + ' · ISKER Cup 5×5';
-  mount(r.page, r.id, token, r.p).catch((err) => {
+  mount(r.page, r.id, token, r.p, savedArena).catch((err) => {
     if (token !== renderId) return;
     console.error('Scene unavailable', err);
-    const region = main.querySelector('#hero-scene,#playbook,#trophy,#desk,#lockers,#ticket,#player');
+    const region = main.querySelector('#arena,#playbook,#trophy,#desk,#lockers,#ticket,#player');
     if (region && !region.children.length)
       region.innerHTML = U.empty(
         'grid',
@@ -345,11 +347,18 @@ async function refresh(initial = false) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const signature = JSON.stringify(data);
-    if (signature === dataSignature) return;
+    if (signature === dataSignature) {
+      if (route().page === 'home') disposed?.followClock?.();
+      return;
+    }
     const previous = U.season;
     U.setData(data);
     dataSignature = signature;
     const r = route();
+    if (previous && r.page === 'home' && disposed?.update) {
+      disposed.update();
+      return;
+    }
     if (
       previous &&
       r.page === 'match' &&

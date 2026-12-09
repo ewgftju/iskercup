@@ -83,7 +83,8 @@ export function dateLabel(iso, lang, style = 'long') {
   return day + ' ' + m;
 }
 export function stageLabel(stage, lang) {
-  if (/^r\d$/.test(stage)) return translate(lang, stage.slice(1) + '-тур', stage.slice(1) + '-й тур');
+  if (/^r\d$/.test(stage))
+    return translate(lang, stage.slice(1) + '-тур', stage.slice(1) + '-й тур');
   const names = {
     qf: ['Ширек финал', 'Четвертьфинал'],
     sf: ['Жартылай финал', 'Полуфинал'],
@@ -172,6 +173,27 @@ export function upcomingDay(matches, now = new Date()) {
       )
     ) || days.at(-1)
   );
+}
+// A published live game takes priority. The evening selector also works for past dates.
+export function arenaMatch(matches, day = '', now = new Date()) {
+  const games = matches
+    .filter((m) => !day || m.date === day)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  return (
+    games.find((m) => m.status === 'live') ||
+    games.find(
+      (m) => m.status !== 'final' && seasonTime(m).getTime() + 90 * 60000 > now.getTime()
+    ) ||
+    games.at(-1)
+  );
+}
+// A team registration alone does not identify who is playing in a particular game.
+export function courtPlayers(match, data, league, side) {
+  const ids = match.onCourt?.[side];
+  const team = league.resolve(match[side]);
+  if (!team || !Array.isArray(ids) || ids.length > 5 || new Set(ids).size !== ids.length) return [];
+  const roster = new Map(data.players.filter((p) => p.team === team.id).map((p) => [p.id, p]));
+  return ids.every((id) => roster.has(id)) ? ids.map((id) => roster.get(id)) : [];
 }
 export function nextMatchesFor(teamId, data, league) {
   return data.matches.filter(

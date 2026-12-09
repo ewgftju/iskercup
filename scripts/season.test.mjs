@@ -1,9 +1,74 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { makeLeague, icsFile, isRegular, upcomingDay, dateLabel } from '../src/league.js';
+import {
+  makeLeague,
+  icsFile,
+  isRegular,
+  upcomingDay,
+  dateLabel,
+  arenaMatch,
+  courtPlayers,
+} from '../src/league.js';
+import { createCourtArt, COURT_SPOTS } from '../scenes/arena/court-art.js';
+import { possessions, passTargets, drawPossession } from '../scenes/arena/possession.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
+test('publishing a substitution updates one bench atomically and accepts a withdrawn lineup', () => {
+  const s = structuredClone(season);
+  const [a, b] = s.teams;
+  const game = s.matches[0];
+  s.draw = { 1: a.id, 8: b.id };
+  s.players = [
+    { id: 'p-a', team: a.id },
+    { id: 'p-b', team: b.id },
+    { id: 'p-a2', team: a.id },
+  ];
+  patchMatch(s, game.id, { onCourt: { home: ['p-a'], away: ['p-b'] } });
+  patchMatch(s, game.id, { onCourt: { home: ['p-a2'] } });
+  assert.deepEqual(courtPlayers(game, s, makeLeague(s), 'away'), [s.players[1]]);
+  for (const ids of [['p-b'], ['p-a', 'p-a'], ['unknown'], Array(6).fill('p-a')]) {
+    assert.throws(() => patchMatch(s, game.id, { onCourt: { home: ids } }));
+    assert.deepEqual(game.onCourt.home, ['p-a2']);
+  }
+  patchMatch(s, game.id, { onCourt: { home: [] } });
+  assert.deepEqual(game.onCourt.away, ['p-b']);
+  patchMatch(s, game.id, { onCourt: null });
+  assert.deepEqual(courtPlayers(game, s, makeLeague(s), 'away'), []);
+});
+test('the hall follows the game on court and lets a visitor revisit another evening', () => {
+  const [first, second, third] = season.matches.map((m) => ({ ...m, status: 'scheduled' }));
+  const games = [third, second, first],
+    before = new Date('2026-12-09T00:00:00Z');
+  assert.equal(arenaMatch(games, '', before).id, first.id);
+  second.status = 'live';
+  assert.equal(arenaMatch(games, '', before).id, second.id);
+  assert.equal(arenaMatch(games, third.date, before).id, third.id);
+  second.status = 'scheduled';
+  first.status = 'final';
+  assert.equal(arenaMatch(games, first.date, before).id, second.id);
+  second.status = 'final';
+  assert.equal(arenaMatch(games, first.date, before).id, second.id);
+  assert.equal(arenaMatch(games, '2027-01-01', before), undefined);
+});
+test('the same court projection anchors both benches and every playable pass', () => {
+  const front = createCourtArt(0),
+    side = createCourtArt(15);
+  for (const point of Object.values(COURT_SPOTS)) {
+    assert.notDeepEqual(front.project(...point), side.project(...point));
+    assert.ok(side.project(...point).every(Number.isFinite));
+  }
+  for (let i = 0; i < possessions.length; i++) {
+    const targets = passTargets(i);
+    assert.equal(targets.length, 2);
+    assert.notDeepEqual(targets[0].point, targets[1].point);
+    assert.equal(possessions[i].choices.filter((x) => x.good).length, 1);
+    const start = drawPossession(front.project, i, null, 0);
+    const results = [0, 1].map((branch) => drawPossession(front.project, i, branch, 1));
+    assert.equal(new Set([start, ...results]).size, 3);
+    for (const image of results) assert.doesNotMatch(image, /NaN|undefined|Infinity/);
+  }
+});
 test('published schedule contains one complete round robin and the supplied medal order', () => {
   assert.equal(season.teams.length, 8);
   assert.equal(season.matches.length, 36);

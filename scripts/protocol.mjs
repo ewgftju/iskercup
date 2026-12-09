@@ -1,6 +1,7 @@
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { makeLeague, courtPlayers } from '../src/league.js';
 const numeric = (n) => Number.isSafeInteger(n) && n >= 0;
 function requireValue(ok, message) {
   if (!ok) throw new Error(message);
@@ -26,11 +27,26 @@ export function patchMatch(season, id, patch) {
     'forfeit',
     'protocolUrl',
     'broadcastUrl',
+    'onCourt',
   ];
   for (const k of Object.keys(patch))
     requireValue(allowed.includes(k), 'Unknown protocol field: ' + k);
   const { event, ...fields } = patch;
   const next = { ...m, ...fields };
+  if (patch.onCourt != null) {
+    requireValue(plain(patch.onCourt), 'Use home and away arrays of registered player IDs');
+    next.onCourt = { ...m.onCourt, ...patch.onCourt };
+    const league = makeLeague(season);
+    for (const [side, ids] of Object.entries(patch.onCourt)) {
+      requireValue(side === 'home' || side === 'away', 'Unknown lineup side');
+      requireValue(
+        Array.isArray(ids) &&
+          ids.length <= 5 &&
+          courtPlayers(next, season, league, side).length === ids.length,
+        'List up to five different registered players for the selected team'
+      );
+    }
+  }
   requireValue(['scheduled', 'live', 'final'].includes(next.status), 'Unknown match status');
   requireValue(
     next.status === 'scheduled' ? next.score === null : pair(next.score),
@@ -43,7 +59,10 @@ export function patchMatch(season, id, patch) {
   if (next.clock != null)
     requireValue(/^(?:0?\d|10):[0-5]\d$/.test(next.clock), 'Use mm:ss for the game clock');
   if (next.quarters != null)
-    requireValue(Array.isArray(next.quarters) && next.quarters.every(pair), 'Invalid quarter scores');
+    requireValue(
+      Array.isArray(next.quarters) && next.quarters.every(pair),
+      'Invalid quarter scores'
+    );
   if (next.forfeit != null)
     requireValue(['home', 'away'].includes(next.forfeit), 'Invalid forfeiting team');
   if (next.stats != null)
