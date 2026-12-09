@@ -289,7 +289,7 @@ mast.addEventListener('click', (e) => {
     mast.querySelector('[data-lang="' + value + '"]')?.focus({ preventScroll: true });
     return;
   }
-  if (e.target.closest('[data-theme]')) {
+  if (e.target.closest('button[data-theme]')) {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     savePref('theme', next);
