@@ -29,8 +29,8 @@ import { kitColors, kitDirectory, lockerProfile } from './kits.js';
 import { directoryFilters, positionLabel } from './players.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
-const block = (title, action = '') =>
-  '<div class="block-head"><h2>' + E(title) + '</h2>' + action + '</div>';
+const block = (title, action = '', level = 2) =>
+  `<div class="block-head"><h${level}>${E(title)}</h${level}>${action}</div>`;
 export const pageNames = () => ({
   home: t('Басты бет', 'Главная'),
   calendar: t('Күнтізбе', 'Календарь'),
@@ -211,23 +211,30 @@ export function calendar(p) {
   );
 }
 export function teams(selected) {
+  const team = L.teams.get(selected);
   return shell(
     head(
       t('2026/27 маусымы · Алдын ала құрам', 'Сезон 2026/27 · Предварительный состав'),
       t('Киім бөлмесі', 'Раздевалка команд'),
       t('Команданың жейдесін, құрамын және матчтарын көру үшін шкафты ашыңыз.', 'Откройте шкафчик команды, чтобы увидеть её майку, состав и матчи.')
-    ) + kitDirectory(S.teams.map(assetTeam), lang, selected)
+    ) + `<div id="locker-explorer">${kitDirectory(S.teams.map(assetTeam), lang, selected)}
+      <section id="locker-team-info" tabindex="-1" aria-labelledby="locker-team-name" data-team="${E(team?.id)}"${team ? '' : ' hidden'}>${team ? teamInfo(team, true) : ''}</section></div>`
   );
 }
 export function teamPage(id) {
   const team = L.teams.get(id);
-  if (!team) return notFound();
+  return team ? shell(teamInfo(team)) : notFound();
+}
+export function teamInfo(team, inLockerRoom = false) {
+  const id = team.id;
   const games = nextMatchesFor(id, S, L),
     roster = directoryRoster.filter((p) => p.team === id),
     r = L.standings().find((row) => row.team.id === id);
   const hasKit = kitColors.has(id);
+  const heading = inLockerRoom ? 'h2' : 'h1';
+  const subsection = inLockerRoom ? 3 : 2;
   const header = `<header class="team-profile">${teamMark(team, 'profile')}<div>
-    <span class="kicker">${E(teamType(team.type, lang))}</span><h1>${E(name(team))}</h1>
+    <span class="kicker">${E(teamType(team.type, lang))}</span><${heading}${inLockerRoom ? ' id="locker-team-name"' : ''}>${E(name(team))}</${heading}>
     ${external(team.url, t('Команданың ресурсы', 'Ресурс команды'), 'mini-link')}</div></header>`;
   const metrics =
     '<div class="metrics">' +
@@ -244,12 +251,13 @@ export function teamPage(id) {
     '<section class="section club-roster">' +
     block(
       roster.some((p) => p.demo) ? t('Сынақ құрамы', 'Тестовый состав') : t('Маусым құрамы', 'Заявка на сезон'),
-      link(url('players', { team: id }), t('Ойыншылар каталогы', 'Каталог игроков'), 'mini-link')
+      link(url('players', { team: id }), t('Ойыншылар каталогы', 'Каталог игроков'), 'mini-link'),
+      subsection
     ) +
     (roster.length
       ? '<div class="roster club-player-list">' +
         roster
-          .map((player) => `<a class="team-card" href="#player/${E(encodeURIComponent(player.id))}">
+          .map((player) => `<a class="team-card" href="${E(url('player/' + encodeURIComponent(player.id), { from: inLockerRoom ? 'locker' : '' }))}">
             <b class="club-player-number">№ ${E(player.number ?? '—')}</b>
             <span><strong>${E(l(player.name))}</strong><small>${E(positionLabel(player.position))}</small></span></a>`)
           .join('') +
@@ -267,11 +275,11 @@ export function teamPage(id) {
   const overview = hasKit
     ? `<div class="club-overview">${header}${metrics}${gallery}${players}</div>`
     : header + metrics + players;
-  return shell(
-    back('#teams?team=' + encodeURIComponent(id), t('Барлық командалар', 'Все команды')) +
+  return (
+    back(url('teams', { team: id }), t('Барлық командалар', 'Все команды')) +
       overview +
       '<section class="section">' +
-      block(t('Команда ойындары', 'Матчи команды')) +
+      block(t('Команда ойындары', 'Матчи команды'), '', subsection) +
       (games.length
         ? groupRows(games)
         : empty(
@@ -616,7 +624,9 @@ export function playerPage(id, params = new URLSearchParams()) {
   const directory = url('players', directoryFilters(params));
   if (!player) return shell(back(directory, all) + head('ISKER Cup', t('Ойыншы табылмады', 'Игрок не найден')));
   const team = L.teams.get(player.team);
-  const club = team && url('team/' + encodeURIComponent(team.id));
+  const club = team && (params.get('from') === 'locker'
+    ? url('teams', { team: team.id })
+    : url('team/' + encodeURIComponent(team.id)));
   const fromDirectory = params.get('from') === 'players' || !team;
   const summary = [l(player.hometown), l(player.profession)].filter(Boolean).join(' · ');
   return shell(

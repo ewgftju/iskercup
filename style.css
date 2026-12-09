@@ -450,7 +450,7 @@ main:focus {
   gap: 16px;
   margin-bottom: 18px;
 }
-.block-head h2,
+.block-head :is(h2, h3),
 .section > h2 {
   font:
     700 clamp(2rem, 3.4vw, 3.25rem) / 1 Court,
@@ -667,7 +667,7 @@ main:focus {
   margin-bottom: clamp(24px, 3vw, 44px);
 }
 .page-title h1,
-.team-profile h1,
+.team-profile :is(h1, h2),
 .initial h1 {
   font:
     700 clamp(2.9rem, 5.7vw, 5.1rem) / 1.02 Court,
@@ -886,7 +886,7 @@ main:focus {
   gap: 22px;
   margin: 10px 0 28px;
 }
-.team-profile h1 {
+.team-profile :is(h1, h2) {
   font-size: clamp(2.5rem, 5vw, 4.1rem);
 }
 .metrics {
@@ -1533,7 +1533,7 @@ main:focus {
   .block-head {
     align-items: flex-end;
   }
-  .block-head h2 {
+  .block-head :is(h2, h3) {
     font-size: 1.75rem;
   }
 }

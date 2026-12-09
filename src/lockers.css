@@ -125,21 +125,7 @@
 .locker-bay[data-open='true'] .locker-shade {
   opacity: 0;
 }
-.locker-choice[data-open='false']:focus-visible .locker-door {
-  transform: rotateY(-70deg);
-}
-.locker-choice[data-open='false']:focus-visible .locker-shade {
-  opacity: .13;
-}
-@media (hover: hover) and (pointer: fine) {
-  .locker-choice[data-open='false']:hover .locker-door {
-    transform: rotateY(-70deg);
-    transition-delay: 80ms;
-  }
-  .locker-choice[data-open='false']:hover .locker-shade {
-    opacity: .13;
-  }
-}
+#locker-team-info:focus { outline: none; }
 .locker-pending {
   display: grid;
   place-items: center;

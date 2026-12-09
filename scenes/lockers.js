@@ -1,48 +1,73 @@
 import { lockerCopy, lockerPhoto } from '../src/kits.js';
 
-export function mountLockerDirectory(room, { onOpen }) {
+export function mountLockerDirectory(room, { lang, renderProfile }) {
   const bank = room.querySelector('.locker-bank');
+  if (!bank) return () => {};
   const lockers = [...bank.querySelectorAll('.locker-choice')];
+  const panel = room.querySelector('#locker-team-info');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
   let pending = null;
+  let disposeProfile;
+
+  function bindProfile() {
+    const figure = panel.querySelector('#locker-profile');
+    disposeProfile = figure ? mountLockerProfile(figure, { lang }) : null;
+  }
+  bindProfile();
 
   function cancelOpening() {
     pending?.cancel();
     pending = null;
   }
 
+  function scrollToElement(element, block) {
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ block, behavior: reduced.matches ? 'instant' : 'smooth' });
+  }
+
   function choose(event) {
-    const link = event.target.closest('.locker-choice');
-    if (!link || event.defaultPrevented || event.button !== 0 ||
+    if (event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (pending?.link === link) {
+    if (event.target.closest('#locker-team-info > .back')) {
       event.preventDefault();
+      cancelOpening();
+      scrollToElement(bank.querySelector('[data-open="true"]'), 'center');
       return;
     }
+    const link = event.target.closest('.locker-choice');
+    if (!link) return;
+    event.preventDefault();
+    if (pending?.link === link) return;
     cancelOpening();
     const wasOpen = link.dataset.open === 'true';
-    for (const item of lockers) item.dataset.open = String(item === link);
+    for (const item of lockers) {
+      item.dataset.open = String(item === link);
+      if (item === link) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    }
     const photo = link.querySelector('img');
     if (photo) photo.loading = 'eager';
+    const id = link.dataset.team;
+    if (panel.dataset.team !== id || panel.hidden) {
+      disposeProfile?.();
+      panel.innerHTML = renderProfile(id);
+      panel.dataset.team = id;
+      panel.hidden = false;
+      bindProfile();
+    }
+    if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
 
-    if (wasOpen || reduced.matches) {
-      onOpen(link.dataset.team);
-      return; // Keep native link navigation, including keyboard activation.
-    }
-    event.preventDefault();
-    const from = location.hash;
-    const door = link.querySelector('.locker-door');
-    function enter() {
+    function showDetails() {
       cancelOpening();
-      if (location.hash !== from || !link.isConnected) return;
-      onOpen(link.dataset.team);
-      location.hash = link.hash;
+      if (location.hash === link.hash && link.isConnected) scrollToElement(panel, 'start');
     }
+    if (wasOpen || reduced.matches) return showDetails();
+    const door = link.querySelector('.locker-door');
     function opened(event) {
-      if (event.target === door && event.propertyName === 'transform') enter();
+      if (event.target === door && event.propertyName === 'transform') showDetails();
     }
-    const timer = setTimeout(enter, 780);
+    const timer = setTimeout(showDetails, 780);
     door.addEventListener('transitionend', opened);
     pending = { link, cancel() {
       clearTimeout(timer);
@@ -65,6 +90,7 @@ export function mountLockerDirectory(room, { onOpen }) {
   room.addEventListener('keydown', moveFocus, { signal: controller.signal });
   return () => {
     cancelOpening();
+    disposeProfile?.();
     controller.abort();
   };
 }

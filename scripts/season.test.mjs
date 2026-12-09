@@ -21,7 +21,7 @@ import { kitColors, kitDirectory, lockerPhoto, lockerProfile } from '../src/kits
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage } from '../src/players.js';
-import { playerPage, teamPage } from '../src/views.js';
+import { playerPage, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('publishing a substitution updates one bench atomically and accepts a withdrawn lineup', () => {
@@ -193,7 +193,7 @@ test('editing a protocol keeps previous events, rejects contradictory finals and
   });
   assert.equal(s.matches[0].score[0], 70);
 });
-test('named locker doors link directly to the team and restore the selected open door', () => {
+test('locker links select a team within the room and restore its open door', () => {
   setData(season);
   const teams = season.teams.map(assetTeam);
   for (const lang of ['ru', 'kk']) {
@@ -203,7 +203,7 @@ test('named locker doors link directly to the team and restore the selected open
     assert.match(directory, /data-team="supros" data-open="true"/);
     assert.ok(kitDirectory(teams, lang, 'unknown').includes('data-team="isker" data-open="true"'));
     for (const team of teams) {
-      assert.ok(directory.includes('href="#team/' + team.id + '"'));
+      assert.ok(directory.includes('href="#teams?team=' + team.id + '"'));
       assert.ok(directory.includes('<span class="locker-nameplate"><span>' + team.name + '</span>'));
       assert.ok(directory.includes(lockerPhoto(team.id)));
       const cabinet = lockerProfile(team, lang);
@@ -222,6 +222,27 @@ test('named locker doors link directly to the team and restore the selected open
   assert.match(unpictured, /Test &amp; Club/);
   assert.match(unpictured, /Форма ожидается/);
   assert.doesNotMatch(unpictured, /new\.webp/);
+});
+test('the selected profile is below the locker bank and its roster returns to the same team', () => {
+  setData({ ...season, players: [] });
+  for (const id of [undefined, 'missing']) {
+    assert.match(teamsPage(id), /id="locker-team-info"[^>]* hidden>/);
+    assert.doesNotMatch(teamsPage(id), /class="club-overview"/);
+  }
+  for (const club of season.teams) {
+    const html = teamsPage(club.id);
+    assert.match(html, /<h1>[^<]+<\/h1>/);
+    assert.ok(html.indexOf('id="locker-directory"') < html.indexOf('id="locker-team-info"'));
+    assert.match(html, /<h2 id="locker-team-name">/);
+    assert.equal((html.match(/aria-current="true"/g) || []).length, 1);
+    assert.equal((html.match(/class="club-overview"/g) || []).length, 1);
+    assert.ok(html.includes('id="locker-profile" data-team="' + club.id + '"'));
+    const id = displayRoster({ ...season, players: [] }).find((p) => p.team === club.id).id;
+    assert.ok(html.includes('href="#player/' + id + '?from=locker"'));
+    assert.ok(playerPage(id, new URLSearchParams('from=locker')).includes('href="#teams?team=' + club.id + '"'));
+    assert.ok(playerPage(id).includes('href="#team/' + club.id + '"'));
+  }
+  setData(season);
 });
 test('each locker has two distinct studio views and shares the door used for its opening', async () => {
   const images = new Set();

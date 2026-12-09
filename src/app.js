@@ -160,18 +160,14 @@ async function mount(page, id, token, p, savedArena) {
     fn = mountDirectory;
   }
   if (page === 'teams' || page === 'team') {
-    element = page === 'teams' ? 'locker-directory' : 'locker-profile';
+    element = page === 'teams' ? 'locker-explorer' : 'locker-profile';
     if (!document.getElementById(element)) return;
     keepMarkup = true;
     module = await import('../scenes/lockers.js');
     fn = page === 'teams' ? module.mountLockerDirectory : module.mountLockerProfile;
-    args = {
-      ...options,
-      onOpen: (teamId) => {
-        p.set('team', teamId);
-        history.replaceState(history.state, '', U.url('teams', Object.fromEntries(p)));
-      },
-    };
+    if (page === 'teams') {
+      args = { ...options, renderProfile: (teamId) => V.teamInfo(U.league.teams.get(teamId), true) };
+    }
   }
   if (page === 'playoffs') {
     element = 'trophy';
@@ -291,7 +287,14 @@ function render({ reason = 'route' } = {}) {
     .finally(() => {
       if (token === renderId) removeMotion = pageMotion(main, r.page);
     });
-  if (previousRoute && previousRoute !== r.path && reason === 'route') {
+  const lockerPanel = r.page === 'teams' && main.querySelector('#locker-team-info:not([hidden])');
+  if (lockerPanel && previousRoute && !previousRoute.startsWith('team/') && reason === 'route') {
+    lockerPanel.focus({ preventScroll: true });
+    lockerPanel.scrollIntoView({ block: 'start', behavior: 'instant' });
+  } else if (r.page === 'teams' && previousRoute === r.path && reason === 'route') {
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } else if (previousRoute && previousRoute !== r.path && reason === 'route') {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const backToKit = r.page === 'teams' && previousRoute.startsWith('team/') && r.p.get('team');
     let origin = backToKit && main.querySelector('.locker-choice[data-team="' + CSS.escape(backToKit) + '"]');

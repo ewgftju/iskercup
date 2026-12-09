@@ -1,4 +1,4 @@
-import { E } from './ui.js';
+import { E, url } from './ui.js';
 import { icon } from './graphics.js';
 
 export const kitColors = new Map([
@@ -49,7 +49,7 @@ export function kitDirectory(teams, lang, selectedId) {
   const selected = teams.find((team) => team.id === selectedId) || teams[0];
   const lockers = teams.map((team) => {
     const open = team === selected;
-    return `<a class="locker-bay locker-choice" href="#team/${encodeURIComponent(team.id)}" data-team="${E(team.id)}" data-open="${open}" aria-label="${E(team.name)}" style="--club-color:${kitColors.get(team.id) || '#8e9186'}">
+    return `<a class="locker-bay locker-choice" href="${E(url('teams', { team: team.id }))}" data-team="${E(team.id)}" data-open="${open}" aria-controls="locker-team-info"${team.id === selectedId ? ' aria-current="true"' : ''} aria-label="${E(team.name)}" style="--club-color:${kitColors.get(team.id) || '#8e9186'}">
       ${nameplate(team)}
       <span class="locker-well">${inside(team, copy, open, false)}</span>
     </a>`;
