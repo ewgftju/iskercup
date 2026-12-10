@@ -17,7 +17,7 @@
       "id": "supros",
       "name": "SUPROS",
       "code": "SUP",
-      "color": "#147e92",
+      "color": "#277d90",
       "type": "corporate",
       "url": "https://supros.kz/",
       "brand": "supros"
@@ -59,13 +59,13 @@
       "brand": null
     },
     {
-      "id": "silleno",
-      "name": "SILLENO",
-      "code": "SIL",
-      "color": "#405f99",
-      "type": "corporate",
-      "url": "https://silleno.kz/",
-      "brand": "silleno"
+      "id": "pride",
+      "name": "Pride",
+      "code": "PRD",
+      "color": "#303438",
+      "type": "club",
+      "url": null,
+      "brand": null
     },
     {
       "id": "wolves",

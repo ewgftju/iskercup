@@ -3,6 +3,7 @@
 const TAU = Math.PI * 2;
 const INK = 0, CLOTH = 1, PIPING = 2, PANEL = 3, SKIN = 4, HAIR = 5;
 const SOLE = 6, UPPER = 7, SOCK = 8, LEATHER = 9, CHANNEL = 10, MARK = 11;
+const PINSTRIPE = 12, SEAM = 13;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const mixPoint = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -192,8 +193,39 @@ function shortsLeg(n,low) {
   });
 }
 
+// Follow the existing fabric panels so the print bends with the torso and each shorts leg.
+function clothPrint(mesh, low) {
+  const print = new Part();
+  const { shape, indices, materials } = mesh;
+  function stitch(a, b, t) {
+    const normal = unit([0, 1, 2].map(k => mix(shape[a + 3 + k], shape[b + 3 + k], t)));
+    const point = normal.map((n, k) => mix(shape[a + k], shape[b + k], t) + .002 * n);
+    return print.vertex(point, normal);
+  }
+  // Each fabric panel consists of two triangles with corners ordered around the garment.
+  for (let i = 0; i < materials.length - 1; i += 2) {
+    const material = materials[i];
+    const offset = i * 3;
+    const a = indices[offset] * 6, b = indices[offset + 1] * 6;
+    const c = indices[offset + 2] * 6, d = indices[offset + 5] * 6;
+    const height = (shape[c + 2] + shape[d + 2] - shape[a + 2] - shape[b + 2]) * .5;
+    if (height < .009) continue;
+    if (material === CLOTH || material === PANEL) {
+      for (const centre of low ? [.5] : [.26, .74]) {
+        const half = .037;
+        print.quad(stitch(a, b, centre - half), stitch(a, b, centre + half),
+          stitch(d, c, centre + half), stitch(d, c, centre - half), PINSTRIPE);
+      }
+    } else if (material === PIPING && height < .035) {
+      print.quad(stitch(a, d, .16), stitch(b, c, .16), stitch(b, c, .46), stitch(a, d, .46), SEAM);
+    }
+  }
+  return print.finish();
+}
+
 function makeParts(low) {
   const sides = low ? 5 : 10, bodySides = low ? 8 : 16;
+  const vest = torso(bodySides, low), shorts = shortsLeg(sides, low);
   const arm = low ? [
     [-.026,0,.064,.063],[.072,-.006,.086,.076],[.318,0,.050,.048],
   ] : [
@@ -207,7 +239,7 @@ function makeParts(low) {
     [.25,-.006,.053,.048],[.268,-.005,.052,.047],[.28,-.003,.049,.044],[.450,0,.037,.035],
   ];
   return {
-    torso: torso(bodySides,low),
+    torso: vest, jerseyPrint: clothPrint(vest, low),
     heads: [0,1,2].map((style)=>head(low ? 7 : 12,style,low)),
     hips: segment(low ? [[-.07,0,.122,.17],[.012,0,.142,.179],[.035,0,.137,.177]] :
       [[-.08,0,.117,.17],[-.046,-.003,.131,.178],[.004,0,.142,.179],[.035,0,.137,.177]], bodySides,
@@ -216,7 +248,7 @@ function makeParts(low) {
     forearm: segment(low ? [forearm[0],forearm[1],forearm[3]] : forearm,sides,SKIN),
     hand: segment(low ? [hand[0],hand[1],hand[3]] : hand, low ? 4 : 8, SKIN,low ? 'top' : true),
     thigh: segment([[.241,.005,.094,.084],[.417,0,.063,.059],[.472,0,.060,.057]],low ? 4 : sides,SKIN),
-    shorts: shortsLeg(sides,low),
+    shorts, shortsPrint: clothPrint(shorts, low),
     shin: segment(low ? [shin[0],shin[2],shin[4],shin[7]] : shin,low ? 4 : sides,
       (i) => low ? i===2 ? SOCK : SKIN : i<4 ? SKIN : i===5 ? PIPING : SOCK),
     shoe: shoe(low ? 6 : 11, low)
@@ -293,12 +325,13 @@ const rgb = (hex) => [1,3,5].map((i)=>parseInt(hex.slice(i,i+2),16)/255);
 const hexColor = (value, other) => /^#[a-f\d]{6}$/i.test(value || '') ? value : other;
 const tone = (a,b,t) => a.map((c,i)=>mix(c,b[i],t));
 const brightness = (c) => .2126*c[0]+.7152*c[1]+.0722*c[2];
-function outfit(index, body, trim) {
+function outfit(index, body, trim, stripe) {
   const panel = rgb(body), binding = rgb(trim), dark = rgb('#17262b'), pale = rgb('#fff2d5');
   const emblem = Math.abs(brightness(panel)-brightness(binding))>.36 ? binding : brightness(panel)>.48 ? dark : pale;
-  return [dark, panel, binding, tone(panel,dark,.52),rgb(skins[index]),rgb(hair[index]),
+  return [dark, panel, binding, stripe ? tone(panel,binding,.12) : tone(panel,dark,.52),rgb(skins[index]),rgb(hair[index]),
     rgb('#ebe9dd'), index%3===1 ? rgb('#dfded2') : tone(dark,panel,.17),
-    index%4===2 ? rgb('#424348') : rgb('#e7e6dc'), rgb('#e77e35'),rgb('#442d26'),emblem];
+    index%4===2 ? rgb('#424348') : rgb('#e7e6dc'), rgb('#e77e35'),rgb('#442d26'),emblem,
+    stripe ? rgb(stripe) : panel, rgb('#20354a')];
 }
 
 const identityAt = (f,r,h) => [f,r,h,1,0,0,0,1,0,0,0,1];
@@ -419,9 +452,10 @@ export function createAthleteMesh(lowDetail = false) {
   function athlete(p, uni, gameBall) {
     const index=p.index, team=uni || fallback;
     const body=hexColor(team.body,fallback.body),trim=hexColor(team.trim,fallback.trim);
+    const stripe=hexColor(team.stripe,null);
     const previous=kits[index];
-    if (!previous || previous.body!==body || previous.trim!==trim)
-      kits[index]={body,trim,paint:outfit(index,body,trim)};
+    if (!previous || previous.body!==body || previous.trim!==trim || previous.stripe!==stripe)
+      kits[index]={body,trim,stripe,paint:outfit(index,body,trim,stripe)};
     palette=kits[index].paint;
     const number=String(team.numbers?.[index%5] ?? fallback.numbers[index%5]);
     if (!digits.has(number)) digits.set(number,numerals(number));
@@ -441,6 +475,7 @@ export function createAthleteMesh(lowDetail = false) {
     ] : null;
     draw(models.hips,identityAt(...pelvis));
     draw(models.torso,torsoBasis);
+    if (stripe) draw(models.jerseyPrint,torsoBasis);
     draw(digits.get(number),torsoBasis);
     // The neck counters the trunk's lean: the head continues looking across the floor.
     const headBasis=tiltedAt(pelvis,lean*.42,.075*Math.sin(phase)*speed);
@@ -470,6 +505,7 @@ export function createAthleteMesh(lowDetail = false) {
       const knee=middleJoint(hip,ankle,.472,.451,[1,side*.115,-.12]);
       const femur=bone(hip,knee,.472), tibia=bone(knee,ankle,.445);
       draw(models.thigh,femur); draw(models.shorts,femur);
+      if (stripe) draw(models.shortsPrint,femur);
       draw(models.shin,tibia);
       const toeRoll = speed * lift * (.30 - .55 * flight);
       draw(models.shoe,tiltedAt(ankle,toeRoll,side*(.085+.105*guard)));

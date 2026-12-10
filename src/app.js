@@ -33,7 +33,7 @@ document.documentElement.dataset.theme = readPref('theme', 'light') === 'dark' ?
 function route() {
   const value = location.hash.slice(1) || 'home';
   const idx = value.indexOf('?');
-  const path = idx === -1 ? value : value.slice(0, idx);
+  let path = idx === -1 ? value : value.slice(0, idx);
   const [page, id] = path.replace(/^\/+|\/+$/g, '').split('/');
   let decoded;
   try {
@@ -42,6 +42,17 @@ function route() {
     decoded = '';
   }
   const params = new URLSearchParams(idx === -1 ? '' : value.slice(idx + 1));
+  // Keep links shared before the seventh participant changed usable.
+  const oldClub = page === 'team' && decoded === 'silleno';
+  const oldPlayer = page === 'player' && /^demo-silleno-\d+$/.test(decoded);
+  const oldFilter = params.get('team') === 'silleno';
+  if (oldClub || oldPlayer || oldFilter) {
+    if (oldClub) decoded = 'pride';
+    if (oldPlayer) decoded = decoded.replace('demo-silleno-', 'demo-pride-');
+    if (oldClub || oldPlayer) path = page + '/' + encodeURIComponent(decoded);
+    if (oldFilter) params.set('team', 'pride');
+    history.replaceState(history.state, '', location.pathname + location.search + U.url(path, Object.fromEntries(params)));
+  }
   if (page === 'playbook' || (page === 'home' && params.has('mode'))) {
     params.delete('mode');
     history.replaceState(

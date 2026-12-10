@@ -9,7 +9,7 @@ const TEAM_NAMES = [
   'EGMG',
   'Kursai',
   'Dostyq',
-  'SILLENO',
+  'Pride',
   'Western Wolves',
 ];
 const COPY = {

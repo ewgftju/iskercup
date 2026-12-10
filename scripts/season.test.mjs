@@ -101,7 +101,7 @@ test('the arena follows actual kits when slots resolve and reserves demo colours
   s.draw = { 1: 'isker', 8: 'supros', 2: 'kursai', 7: 'dostyq' };
   const league = makeLeague(s);
   const kitsFor = (match) => courtUniforms([league.resolve(match.home), league.resolve(match.away)]);
-  assert.deepEqual(kitsFor(s.matches[0]).map((kit) => kit.body), ['isker', 'supros'].map((id) => kitColors.get(id)));
+  assert.deepEqual(kitsFor(s.matches[0]).map((kit) => kit.body), [kitColors.get('isker'), '#f1f3f2']);
   assert.deepEqual(kitsFor(s.matches[1]).map((kit) => kit.body), ['kursai', 'dostyq'].map((id) => kitColors.get(id)));
   const demo = courtUniforms([null, null]);
   assert.notEqual(demo[0].body, demo[1].body);
@@ -111,6 +111,32 @@ test('the arena follows actual kits when slots resolve and reserves demo colours
   assert.equal(mixed[1].body, same.kitColor);
   assert.equal(mixed[1].numbers[0], 99);
   assert.ok(s.matches.every((m) => m.score == null));
+});
+test('SUPROS uses its two pinstriped kits on either side of a fixture and keeps individual numbers', () => {
+  const team = season.teams.find(t => t.id === 'supros'), green = {id:'isker'}, white = {id:'dostyq'};
+  for (const index of [0, 1]) {
+    const picked = opponent => {
+      const teams = [opponent, opponent], lineups = [[], []];
+      teams[index] = team;
+      lineups[index] = [{number: 0}, {number: 24}];
+      return courtUniforms(teams, lineups)[index];
+    };
+    const light = picked(green), teal = picked(white);
+    assert.equal(light.trim, teal.body);
+    assert.equal(teal.trim, light.body);
+    assert.notEqual(light.stripe, teal.stripe);
+    assert.equal(teal.body, kitColors.get('supros'));
+    assert.deepEqual(light.numbers.slice(0, 2), [0, 24]);
+    assert.deepEqual(picked(null), teal);
+    const uniforms = [null, null];
+    uniforms[index] = index === 0 ? light : teal;
+    for (const low of [false, true]) {
+      const actor = createAthleteMesh(low), frame = samplePlay(1);
+      const blank = actor.update(frame, uniforms.map(kit => kit && {...kit, stripe: null})).count;
+      const print = actor.update(frame, uniforms);
+      assert.ok(print.count > blank && print.vertices.every(Number.isFinite));
+    }
+  }
 });
 test('both renderers receive finite coloured triangles for a full, articulated squad', () => {
   const kits = courtUniforms([null, null]);
@@ -324,6 +350,7 @@ test('the selected profile is below the locker bank and its roster returns to th
 test('each locker has two distinct studio views and shares the door used for its opening', async () => {
   const images = new Set();
   const paths = [...kitColors.keys()].flatMap(id => [lockerPhoto(id), lockerPhoto(id, true)]);
+  paths.push(lockerPhoto('supros', false, 'teal'), lockerPhoto('supros', true, 'teal'));
   paths.push('/assets/locker-room/door.webp', '/assets/locker-room/room.webp');
   for (const path of paths) {
     const bytes = await readFile(new URL('..' + path, import.meta.url));
@@ -332,6 +359,18 @@ test('each locker has two distinct studio views and shares the door used for its
     images.add(bytes.toString('base64'));
   }
   assert.equal(images.size, paths.length);
+});
+
+test('Pride occupies the seventh place and only SUPROS has a kit colour selector', () => {
+  assert.equal(season.teams[6].id, 'pride');
+  assert.equal(season.teams[6].name, 'Pride');
+  assert.ok(!season.teams.some(team => team.id === 'silleno'));
+  for (const lang of ['ru', 'kk']) {
+    const jersey = lockerProfile({id:'supros', name:'SUPROS'}, lang);
+    assert.match(jersey, /data-kit-colour="white" aria-pressed="true"/);
+    assert.match(jersey, /data-kit-colour="teal" aria-pressed="false"/);
+    assert.doesNotMatch(lockerProfile({id:'pride', name:'Pride'}, lang), /data-kit-colour/);
+  }
 });
 
 test('test rosters cover eight clubs and an official registration replaces only its own examples', () => {

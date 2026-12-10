@@ -1,20 +1,25 @@
 import { E, url } from './ui.js';
 import { icon } from './graphics.js';
 
+const suprosKits = {
+  white: { body: '#f1f3f2', trim: '#277d90', stripe: '#a1b0bb' },
+  teal: { body: '#277d90', trim: '#f1f3f2', stripe: '#77aab6' },
+};
+
 export const kitColors = new Map([
   ['isker', '#137451'],
-  ['supros', '#1cbad1'],
+  ['supros', suprosKits.teal.body],
   ['barsy', '#eda627'],
   ['egmg', '#8d69bf'],
   ['kursai', '#db602d'],
   ['dostyq', '#ede6d0'],
-  ['silleno', '#356ad7'],
+  ['pride', '#303438'],
   ['wolves', '#a53d56'],
 ]);
 
 const kitTrim = {
-  isker: '#f2d18a', supros: '#12333e', barsy: '#165442', egmg: '#f5e7f0',
-  kursai: '#fff0d2', dostyq: '#175c57', silleno: '#f4eee4', wolves: '#ffdde3',
+  isker: '#f2d18a', barsy: '#165442', egmg: '#f5e7f0',
+  kursai: '#fff0d2', dostyq: '#175c57', pride: '#f2e5cf', wolves: '#ffdde3',
 };
 const demoKits = [
   { body: '#076d67', trim: '#fff0bb', numbers: [4, 11, 23, 8, 34] },
@@ -32,16 +37,23 @@ export function courtUniforms(teams, lineups = [[], []]) {
     const demo = demoKits[side];
     const body = [team?.kitColor, kitColors.get(team?.id), team?.color]
       .find((value) => /^#[0-9a-f]{6}$/i.test(value)) || demo.body;
-    const trim = team ? kitTrim[team.id] || alternate(body) : demo.trim;
-    return { body, trim, numbers: demo.numbers.map((n, i) => lineups[side][i]?.number ?? n) };
+    const print = team?.id === 'supros' && Object.values(suprosKits).find(kit => kit.body === body.toLowerCase());
+    const colours = print || { body, trim: team ? kitTrim[team.id] || alternate(body) : demo.trim };
+    return { ...colours, numbers: demo.numbers.map((n, i) => lineups[side]?.[i]?.number ?? n) };
   });
-  // Keep a resolved kit intact when only the other participant is pending.
-  if (colourDistance(uniforms[0].body, uniforms[1].body) < 86) {
-    const change = !teams[0] && teams[1] ? 0 : 1;
-    const kit = uniforms[change];
-    kit.trim = kit.body;
-    kit.body = alternate(uniforms[1 - change].body);
+  if (colourDistance(uniforms[0].body, uniforms[1].body) >= 86) return uniforms;
+  // Use the club's other real strip against a similar colour on either side of the fixture.
+  const supros = uniforms.findIndex(kit => kit.stripe);
+  if (supros >= 0 && teams.every(Boolean)) {
+    const kit = uniforms[supros];
+    Object.assign(kit, kit.body === suprosKits.teal.body ? suprosKits.white : suprosKits.teal);
+    return uniforms;
   }
+  // Keep a resolved kit intact when only the other participant is pending.
+  const change = !teams[0] && teams[1] ? 0 : 1;
+  const kit = uniforms[change];
+  kit.trim = kit.body;
+  kit.body = alternate(uniforms[1 - change].body);
   return uniforms;
 }
 
@@ -51,24 +63,32 @@ export const lockerCopy = {
     jersey: 'Баскетбольная майка', front: 'Спереди', back: 'Сзади',
     zoom: 'Приблизить майку', full: 'Показать целиком',
     concept: 'Концепт игровой формы', pending: 'Форма ожидается',
+    uniform: 'Игровая форма', colour: 'Цвет майки', white: 'Белая', teal: 'Бирюзовая',
   },
   kk: {
     room: 'Командалардың киім бөлмесі', open: 'Шкафты ашу', close: 'Шкафты жабу',
     jersey: 'Баскетбол жейдесі', front: 'Алдынан', back: 'Артынан',
     zoom: 'Жейдені жақындату', full: 'Толық көрсету',
     concept: 'Ойын жейдесінің үлгісі', pending: 'Жейде үлгісі күтілуде',
+    uniform: 'Ойын формасы', colour: 'Жейденің түсі', white: 'Ақ', teal: 'Көкшіл жасыл',
   },
 };
 
-export const lockerPhoto = (id, back = false) =>
-  '/assets/locker-room/' + (back ? 'back/' : '') + encodeURIComponent(id) + '.webp';
+export function lockerPhoto(id, back = false, colour = 'white') {
+  if (id === 'supros' && colour === 'teal') return '/assets/locker-room/supros/teal-' + (back ? 'back' : 'front') + '.webp';
+  return '/assets/locker-room/' + (back ? 'back/' : '') + encodeURIComponent(id) + '.webp';
+}
+
+export function jerseyDescription(id, name, copy, back = false, colour = 'white') {
+  return [copy.jersey, name, id === 'supros' && copy[colour], back ? copy.back : copy.front].filter(Boolean).join(' · ');
+}
 
 function nameplate(team) {
   return `<span class="locker-nameplate"><span>${E(team.name)}</span></span>`;
 }
 
 function inside(team, copy, eager, profile) {
-  const description = profile ? copy.jersey + ' · ' + team.name + ' · ' + copy.front : '';
+  const description = profile ? jerseyDescription(team.id, team.name, copy) : '';
   const image = kitColors.has(team.id)
     ? `<img class="locker-photo" src="${lockerPhoto(team.id)}" width="768" height="1024" alt="${E(description)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" draggable="false">`
     : `<span class="locker-pending">${E(copy.pending)}</span>`;
@@ -92,14 +112,19 @@ export function kitDirectory(teams, lang, selectedId) {
 
 export function lockerProfile(team, lang) {
   const copy = lockerCopy[lang];
+  const hasColours = team.id === 'supros';
+  const colours = hasColours ? `<span class="locker-colours" role="group" aria-label="${E(copy.colour)}">
+    ${Object.entries(suprosKits).map(([id, kit]) => `<button type="button" data-kit-colour="${id}" aria-pressed="${id === 'white'}"><i aria-hidden="true" style="--swatch:${kit.body}"></i>${E(copy[id])}</button>`).join('')}
+  </span>` : '';
   return `<figure class="club-locker" id="locker-profile" data-team="${E(team.id)}" data-name="${E(team.name)}" style="--club-color:${kitColors.get(team.id) || '#8e9186'}">
     <div class="locker-bay" data-open="true">${nameplate(team)}
       <div class="locker-well">${inside(team, copy, true, true)}
         <button type="button" class="locker-switch" data-switch-door aria-expanded="true" aria-controls="team-locker-interior" hidden><span>${icon('locker', 15)}<span data-door-label>${E(copy.close)}</span></span></button>
       </div>
     </div>
-    <figcaption class="locker-caption"><span>${E(copy.concept)}</span>
+    <figcaption class="locker-caption${hasColours ? ' locker-caption-variants' : ''}"><span>${E(hasColours ? copy.uniform : copy.concept)}</span>
       <span class="locker-views" hidden>
+        ${colours}
         <button type="button" data-side>${E(copy.back)}</button>
         <button type="button" data-zoom aria-pressed="false" aria-label="${E(copy.zoom)}" title="${E(copy.zoom)}"><span aria-hidden="true">+</span></button>
       </span>

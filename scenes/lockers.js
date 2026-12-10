@@ -1,4 +1,4 @@
-import { lockerCopy, lockerPhoto } from '../src/kits.js';
+import { jerseyDescription, lockerCopy, lockerPhoto } from '../src/kits.js';
 
 export function mountLockerDirectory(room, { lang, renderProfile }) {
   const bank = room.querySelector('.locker-bank');
@@ -105,7 +105,9 @@ export function mountLockerProfile(figure, { lang }) {
   const views = figure.querySelector('.locker-views');
   const side = views.querySelector('[data-side]');
   const zoom = views.querySelector('[data-zoom]');
+  const colours = [...views.querySelectorAll('[data-kit-colour]')];
   let open = true, back = false, detail = false;
+  let colour = 'white';
 
   function refresh() {
     bay.dataset.open = String(open);
@@ -115,9 +117,10 @@ export function mountLockerProfile(figure, { lang }) {
     inside.setAttribute('aria-hidden', String(!open));
     views.hidden = !open || !photo;
     if (!photo) return;
-    const path = lockerPhoto(id, back);
+    const path = lockerPhoto(id, back, colour);
     if (photo.getAttribute('src') !== path) photo.src = path;
-    photo.alt = copy.jersey + ' · ' + figure.dataset.name + ' · ' + (back ? copy.back : copy.front);
+    photo.alt = jerseyDescription(id, figure.dataset.name, copy, back, colour);
+    for (const button of colours) button.setAttribute('aria-pressed', String(button.dataset.kitColour === colour));
     side.textContent = back ? copy.front : copy.back;
     zoom.setAttribute('aria-pressed', String(detail));
     zoom.setAttribute('aria-label', detail ? copy.full : copy.zoom);
@@ -127,10 +130,12 @@ export function mountLockerProfile(figure, { lang }) {
 
   function act(event) {
     const button = event.target.closest('button');
+    if (!button) return;
     if (button === door) {
       open = !open;
       detail = false;
-    } else if (open && button === side) back = !back;
+    } else if (open && button.hasAttribute('data-kit-colour')) colour = button.dataset.kitColour;
+    else if (open && button === side) back = !back;
     else if (open && button === zoom) detail = !detail;
     else return;
     refresh();
