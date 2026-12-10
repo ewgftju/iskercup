@@ -51,7 +51,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  border-inline-start: 5px solid var(--kit);
+  border-inline-start: 5px solid var(--kit-edge, var(--kit));
   background-color: #17282a;
   background-color: color-mix(in srgb, var(--kit), #16282a 54%);
   background-image: repeating-linear-gradient(132deg, transparent 0 6px, #f3f2e412 6px 7px), var(--fibre);

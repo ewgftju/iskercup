@@ -4,7 +4,7 @@ import { icsFile } from './league.js';
 import { icon } from './graphics.js';
 import { pageMotion } from './motion.js';
 import { playersPage, mountDirectory, positionLabel } from './players.js';
-import { kitColors } from './kits.js';
+import { kitColors, primarySample } from './kits.js';
 
 const main = document.getElementById('content'),
   mast = document.getElementById('mast'),
@@ -242,6 +242,7 @@ async function mount(page, id, token, p, savedArena) {
       player: player ? { ...player, position: positionLabel(player.position) } : null,
       teamName: team ? U.name(team) : '',
       teamColor: team && (kitColors.get(team.id) || team.color),
+      kit: team && primarySample(team.id),
     };
   }
   if (token !== renderId || !fn) return;

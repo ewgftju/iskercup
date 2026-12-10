@@ -1,6 +1,6 @@
 import { E, t, l, lang, league, season, roster, head, empty, name, url } from './ui.js';
 import { localText, teamName } from './league.js';
-import { kitColors } from './kits.js';
+import { kitColors, primarySample } from './kits.js';
 import { icon } from './graphics.js';
 
 const positions = {
@@ -46,12 +46,13 @@ function playerCard(player, filters, mixed) {
   const city = l(player.hometown);
   const href = url('player/' + encodeURIComponent(player.id), { from: 'players', ...filters });
   const number = player.number != null && player.number !== '' ? E(player.number) : '—';
-  return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}">
+  const kit = primarySample(player.team);
+  return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}${kit ? ';--kit-edge:' + kit.trim : ''}">
     <span class="directory-number"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
     <span class="directory-player-copy">
       <span class="directory-club">${E(club)}${mixed && player.demo ? ` · ${t('Үлгі', 'Пример')}` : ''}</span>
       <strong>${E(l(player.name))}</strong>
-      <span class="directory-position">${E(positionLabel(player.position))}</span>
+      ${player.position ? `<span class="directory-position">${E(positionLabel(player.position))}</span>` : ''}
       ${city ? `<span class="directory-origin">${icon('pin', 14)}<span class="sr">${t('Туған жері', 'Родной город')} </span>${E(city)}</span>` : ''}
     </span></a>`;
 }

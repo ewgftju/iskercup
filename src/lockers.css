@@ -57,7 +57,7 @@
   color: #fff7e9;
   background: #252623;
   background: linear-gradient(110deg, color-mix(in srgb, var(--club-color) 24%, #272623), #20211f 80%);
-  box-shadow: inset 0 1px 0 #9a968d65, inset 0 -3px 0 var(--club-color), 0 1px 2px #050505;
+  box-shadow: inset 0 1px 0 #9a968d65, inset 0 -3px 0 var(--club-edge), 0 1px 2px #050505;
   font: 700 clamp(1.15rem, 2vw, 1.85rem)/1.04 Court, Impact, sans-serif;
   text-align: center;
   text-transform: uppercase;

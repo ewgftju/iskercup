@@ -3,7 +3,8 @@
 const TAU = Math.PI * 2;
 const INK = 0, CLOTH = 1, PIPING = 2, PANEL = 3, SKIN = 4, HAIR = 5;
 const SOLE = 6, UPPER = 7, SOCK = 8, LEATHER = 9, CHANNEL = 10, MARK = 11;
-const PINSTRIPE = 12, SEAM = 13;
+const PINSTRIPE = 12, SEAM = 13, BROCADE = 14, HEM = 15;
+const hemShades = 12;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const mixPoint = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -223,6 +224,48 @@ function clothPrint(mesh, low) {
   return print.finish();
 }
 
+// The gold fades into the black knit at the waist and shorts hems. Cache the
+// colour indices in garment space so the hem stays attached throughout a stride.
+function goldHem(mesh, start, end) {
+  const paint = Uint8Array.from(mesh.indices, (vertex, i) => {
+    const material = mesh.materials[Math.floor(i / 3)];
+    if (material !== CLOTH && material !== PANEL) return material;
+    const t = clamp((mesh.shape[vertex * 6 + 2] - start) / (end - start), 0, 1);
+    return t === 0 ? material : HEM + Math.round(t * t * (3 - 2 * t) * (hemShades - 1));
+  });
+  return { ...mesh, vertexPaint: paint };
+}
+
+// Paired horn curls fitted inside the existing chest and back panels, below the binding.
+function shoulderOrnament(mesh) {
+  const part = new Part(), { shape, indices, materials } = mesh;
+  const curl = [[.5,.46],[.42,.55],[.36,.72],[.27,.84],[.16,.84],[.10,.75],[.12,.63],[.20,.59],[.26,.65]];
+  for (let i = 0; i < materials.length; i += 2) {
+    if (materials[i] !== CLOTH && materials[i] !== PANEL) continue;
+    const a = indices[i * 3] * 6, b = indices[i * 3 + 1] * 6;
+    const c = indices[i * 3 + 2] * 6, d = indices[i * 3 + 5] * 6;
+    if (shape[a + 2] > .36 || shape[d + 2] < .43 || shape[c + 2] < .43) continue;
+    function vertex(u, v) {
+      const at = k => mix(mix(shape[a+k], shape[b+k], u), mix(shape[d+k], shape[c+k], u), v);
+      const normal = unit([at(3), at(4), at(5)]);
+      return part.vertex(normal.map((n, k) => at(k) + .0028 * n), normal);
+    }
+    for (const mirrored of [false, true]) {
+      let prev;
+      curl.forEach(([u, v], j) => {
+        const before = curl[Math.max(0, j - 1)], after = curl[Math.min(curl.length - 1, j + 1)];
+        const du = after[0] - before[0], dv = after[1] - before[1];
+        const width = (j === curl.length - 1 ? .018 : .045) / Math.hypot(du, dv);
+        const x = mirrored ? 1 - u : u, dx = (mirrored ? dv : -dv) * width;
+        const pair = [vertex(x + dx, v + du * width), vertex(x - dx, v - du * width)];
+        if (prev) part.quad(prev[0], prev[1], pair[1], pair[0], BROCADE);
+        prev = pair;
+      });
+    }
+  }
+  return part.finish();
+}
+
 function makeParts(low) {
   const sides = low ? 5 : 10, bodySides = low ? 8 : 16;
   const vest = torso(bodySides, low), shorts = shortsLeg(sides, low);
@@ -240,6 +283,7 @@ function makeParts(low) {
   ];
   return {
     torso: vest, jerseyPrint: clothPrint(vest, low),
+    goldVest: goldHem(vest, .205, .025), shoulders: shoulderOrnament(vest),
     heads: [0,1,2].map((style)=>head(low ? 7 : 12,style,low)),
     hips: segment(low ? [[-.07,0,.122,.17],[.012,0,.142,.179],[.035,0,.137,.177]] :
       [[-.08,0,.117,.17],[-.046,-.003,.131,.178],[.004,0,.142,.179],[.035,0,.137,.177]], bodySides,
@@ -248,7 +292,7 @@ function makeParts(low) {
     forearm: segment(low ? [forearm[0],forearm[1],forearm[3]] : forearm,sides,SKIN),
     hand: segment(low ? [hand[0],hand[1],hand[3]] : hand, low ? 4 : 8, SKIN,low ? 'top' : true),
     thigh: segment([[.241,.005,.094,.084],[.417,0,.063,.059],[.472,0,.060,.057]],low ? 4 : sides,SKIN),
-    shorts, shortsPrint: clothPrint(shorts, low),
+    shorts, shortsPrint: clothPrint(shorts, low), goldShorts: goldHem(shorts, .13, .25),
     shin: segment(low ? [shin[0],shin[2],shin[4],shin[7]] : shin,low ? 4 : sides,
       (i) => low ? i===2 ? SOCK : SKIN : i<4 ? SKIN : i===5 ? PIPING : SOCK),
     shoe: shoe(low ? 6 : 11, low)
@@ -325,13 +369,18 @@ const rgb = (hex) => [1,3,5].map((i)=>parseInt(hex.slice(i,i+2),16)/255);
 const hexColor = (value, other) => /^#[a-f\d]{6}$/i.test(value || '') ? value : other;
 const tone = (a,b,t) => a.map((c,i)=>mix(c,b[i],t));
 const brightness = (c) => .2126*c[0]+.7152*c[1]+.0722*c[2];
-function outfit(index, body, trim, stripe) {
+function outfit(index, body, trim, stripe, ink, scrollwork) {
   const panel = rgb(body), binding = rgb(trim), dark = rgb('#17262b'), pale = rgb('#fff2d5');
   const emblem = Math.abs(brightness(panel)-brightness(binding))>.36 ? binding : brightness(panel)>.48 ? dark : pale;
-  return [dark, panel, binding, stripe ? tone(panel,binding,.12) : tone(panel,dark,.52),rgb(skins[index]),rgb(hair[index]),
+  const palette = [dark, panel, binding, stripe ? tone(panel,binding,.12) : tone(panel,dark,.52),rgb(skins[index]),rgb(hair[index]),
     rgb('#ebe9dd'), index%3===1 ? rgb('#dfded2') : tone(dark,panel,.17),
-    index%4===2 ? rgb('#424348') : rgb('#e7e6dc'), rgb('#e77e35'),rgb('#442d26'),emblem,
+    index%4===2 ? rgb('#424348') : rgb('#e7e6dc'), rgb('#e77e35'),rgb('#442d26'),ink ? rgb(ink) : emblem,
     stripe ? rgb(stripe) : panel, rgb('#20354a')];
+  if (scrollwork) {
+    palette[BROCADE] = tone(panel, binding, .72);
+    for (let i = 0; i < hemShades; i++) palette[HEM + i] = tone(panel, binding, i / (hemShades - 1));
+  }
+  return palette;
 }
 
 const identityAt = (f,r,h) => [f,r,h,1,0,0,0,1,0,0,0,1];
@@ -440,8 +489,9 @@ export function createAthleteMesh(lowDetail = false) {
       localVertices[j+3]=.78 + .26*Math.max(0,key)+.07*Math.min(0,key);
     }
     for(let i=0,t=0;i<indices.length;t++) {
-      const col=palette[paints[t]];
+      const flat=palette[paints[t]];
       for(let k=0;k<3;k++,i++) {
+        const col=part.vertexPaint ? palette[part.vertexPaint[i]] : flat;
         const vi=indices[i]*4, light=localVertices[vi+3];
         storage[offset++]=localVertices[vi]; storage[offset++]=localVertices[vi+1]; storage[offset++]=localVertices[vi+2];
         storage[offset++]=col[0]*light; storage[offset++]=col[1]*light; storage[offset++]=col[2]*light;
@@ -452,10 +502,11 @@ export function createAthleteMesh(lowDetail = false) {
   function athlete(p, uni, gameBall) {
     const index=p.index, team=uni || fallback;
     const body=hexColor(team.body,fallback.body),trim=hexColor(team.trim,fallback.trim);
-    const stripe=hexColor(team.stripe,null);
+    const stripe=hexColor(team.stripe,null), ink=hexColor(team.ink,null), scrollwork=Boolean(team.scrollwork);
     const previous=kits[index];
-    if (!previous || previous.body!==body || previous.trim!==trim || previous.stripe!==stripe)
-      kits[index]={body,trim,stripe,paint:outfit(index,body,trim,stripe)};
+    if (!previous || previous.body!==body || previous.trim!==trim || previous.stripe!==stripe ||
+        previous.ink!==ink || previous.scrollwork!==scrollwork)
+      kits[index]={body,trim,stripe,ink,scrollwork,paint:outfit(index,body,trim,stripe,ink,scrollwork)};
     palette=kits[index].paint;
     const number=String(team.numbers?.[index%5] ?? fallback.numbers[index%5]);
     if (!digits.has(number)) digits.set(number,numerals(number));
@@ -474,8 +525,9 @@ export function createAthleteMesh(lowDetail = false) {
       (gameBall.h-originH)/scale,
     ] : null;
     draw(models.hips,identityAt(...pelvis));
-    draw(models.torso,torsoBasis);
+    draw(scrollwork ? models.goldVest : models.torso,torsoBasis);
     if (stripe) draw(models.jerseyPrint,torsoBasis);
+    if (scrollwork) draw(models.shoulders,torsoBasis);
     draw(digits.get(number),torsoBasis);
     // The neck counters the trunk's lean: the head continues looking across the floor.
     const headBasis=tiltedAt(pelvis,lean*.42,.075*Math.sin(phase)*speed);
@@ -504,7 +556,7 @@ export function createAthleteMesh(lowDetail = false) {
       const ankle = [footF, footR, .102 + speed * (guard ? .095 : .212) * lift * lift];
       const knee=middleJoint(hip,ankle,.472,.451,[1,side*.115,-.12]);
       const femur=bone(hip,knee,.472), tibia=bone(knee,ankle,.445);
-      draw(models.thigh,femur); draw(models.shorts,femur);
+      draw(models.thigh,femur); draw(scrollwork ? models.goldShorts : models.shorts,femur);
       if (stripe) draw(models.shortsPrint,femur);
       draw(models.shin,tibia);
       const toeRoll = speed * lift * (.30 - .55 * flight);

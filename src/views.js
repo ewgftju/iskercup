@@ -257,9 +257,15 @@ export function teamInfo(team, inLockerRoom = false) {
     (roster.length
       ? '<div class="roster club-player-list">' +
         roster
-          .map((player) => `<a class="team-card" href="${E(url('player/' + encodeURIComponent(player.id), { from: inLockerRoom ? 'locker' : '' }))}">
-            <b class="club-player-number">№ ${E(player.number ?? '—')}</b>
-            <span><strong>${E(l(player.name))}</strong><small>${E(positionLabel(player.position))}</small></span></a>`)
+          .map((player) => {
+            const role = [
+              positionLabel(player.position),
+              player.id === team.representativePlayerId && t('Команда өкілі', 'Представитель команды'),
+            ].filter(Boolean).join(' · ');
+            return `<a class="team-card" href="${E(url('player/' + encodeURIComponent(player.id), { from: inLockerRoom ? 'locker' : '' }))}">
+              <b class="club-player-number">№ ${E(player.number ?? '—')}</b>
+              <span><strong>${E(l(player.name))}</strong>${role ? `<small>${E(role)}</small>` : ''}</span></a>`;
+          })
           .join('') +
         '</div>'
       : empty(

@@ -113,7 +113,7 @@ test('the arena follows actual kits when slots resolve and reserves demo colours
   assert.ok(s.matches.every((m) => m.score == null));
 });
 test('SUPROS uses its two pinstriped kits on either side of a fixture and keeps individual numbers', () => {
-  const team = season.teams.find(t => t.id === 'supros'), green = {id:'isker'}, white = {id:'dostyq'};
+  const team = season.teams.find(t => t.id === 'supros'), green = {id:'guest', kitColor:'#287c81'}, white = {id:'dostyq'};
   for (const index of [0, 1]) {
     const picked = opponent => {
       const teams = [opponent, opponent], lineups = [[], []];
@@ -135,6 +135,35 @@ test('SUPROS uses its two pinstriped kits on either side of a fixture and keeps 
       const blank = actor.update(frame, uniforms.map(kit => kit && {...kit, stripe: null})).count;
       const print = actor.update(frame, uniforms);
       assert.ok(print.count > blank && print.vertices.every(Number.isFinite));
+    }
+  }
+});
+test('ISKER and Pride keep their submitted prints and roster numbers across both renderers', () => {
+  const clubs = ['isker', 'pride'].map(id => season.teams.find(team => team.id === id));
+  const kits = courtUniforms(clubs, [[{number: 0}], [{number: 77}]]);
+  assert.equal(kits[0].body, '#49317f');
+  assert.equal(kits[0].stripe, '#332345');
+  assert.equal(kits[0].numbers[0], 0);
+  assert.equal(kits[1].trim, '#f6bd0d');
+  assert.equal(kits[1].numbers[0], 77);
+  for (const [side, club] of clubs.entries()) {
+    const kit = kits[side];
+    const clash = {id:'guest', kitColor:kit.body};
+    for (const pair of [[club, clash], [clash, club]]) {
+      const uniforms = courtUniforms(pair);
+      const own = uniforms[pair.indexOf(club)], opponent = uniforms[pair.indexOf(clash)];
+      assert.equal(own.body, kit.body);
+      assert.notEqual(opponent.body, kit.body);
+      assert.equal(opponent.scrollwork, undefined);
+      assert.equal(opponent.stripe, undefined);
+    }
+    for (const low of [false, true]) {
+      const actor = createAthleteMesh(low);
+      const frame = {players:[samplePlay(1).players[0]]};
+      const plain = actor.update(frame, [{...kit, stripe:undefined, scrollwork:false}]).count;
+      const printed = actor.update(frame, [kit]);
+      assert.ok(printed.count > plain && printed.vertices.every(Number.isFinite));
+      assert.equal(actor.update(frame, [{...kit, stripe:undefined, scrollwork:false}]).count, plain);
     }
   }
 });
@@ -369,8 +398,31 @@ test('Pride occupies the seventh place and only SUPROS has a kit colour selector
     const jersey = lockerProfile({id:'supros', name:'SUPROS'}, lang);
     assert.match(jersey, /data-kit-colour="white" aria-pressed="true"/);
     assert.match(jersey, /data-kit-colour="teal" aria-pressed="false"/);
-    assert.doesNotMatch(lockerProfile({id:'pride', name:'Pride'}, lang), /data-kit-colour/);
+    for (const club of season.teams.filter(team => ['isker','pride'].includes(team.id))) {
+      const profile = lockerProfile(club, lang);
+      assert.doesNotMatch(profile, /data-kit-colour/);
+      assert.ok(profile.includes(lang === 'kk' ? 'Команда ұсынған үлгі' : 'Образец команды'));
+    }
   }
+});
+
+test('a submitted roster shows names without invented positions and identifies the team representative', () => {
+  const team = season.teams.find(club => club.id === 'pride');
+  const players = season.players.filter(player => player.team === team.id);
+  const representative = players.find(player => player.id === team.representativePlayerId);
+  assert.ok(representative);
+  assert.equal(new Set(players.map(p => p.number)).size, players.length);
+  setData(season);
+  const profile = teamPage(team.id);
+  assert.ok(profile.includes('Команда өкілі'));
+  assert.doesNotMatch(profile, /demo-pride|<small><\/small>/);
+  for (const player of players) {
+    assert.ok(profile.includes('href="#player/' + player.id + '"'));
+    assert.ok(playerPage(player.id).includes(player.name));
+  }
+  const listing = playersPage(new URLSearchParams({team:team.id, q:representative.name}));
+  assert.ok(listing.includes('data-roster-player="' + representative.id + '"'));
+  assert.doesNotMatch(listing, /class="directory-position"><\/span>/);
 });
 
 test('test rosters cover eight clubs and an official registration replaces only its own examples', () => {

@@ -76,6 +76,7 @@ const css = `
   font: inherit; cursor: pointer; touch-action: manipulation; perspective: 970px;
 }
 .ic-player__flip:focus-visible { outline: 3px solid #a3411a; outline-offset: 7px; }
+div.ic-player__flip { cursor:default; }
 .ic-player__object {
   width: 100%; display: block; position: relative; aspect-ratio: 228 / 300;
   transform-style: preserve-3d; transform: rotateY(0deg); transition: transform .64s cubic-bezier(.48,.02,.48,.98);
@@ -108,13 +109,19 @@ const css = `
   background:linear-gradient(150deg,#0c141f08,#0c141f44),url('/assets/players/jersey-knit.webp') center/cover,var(--pc-kit,#486c68);
   background-blend-mode:normal,multiply,normal;
 }
+.ic-player[data-kit-print="stripe"] .ic-player__fabric {
+  background-image:repeating-linear-gradient(90deg,transparent 0 7.8%,var(--pc-stripe) 7.8% 8.35%),url('/assets/players/jersey-knit.webp');
+}
+.ic-player[data-kit-print="scrollwork"] .ic-player__fabric {
+  background-image:linear-gradient(to top,var(--pc-trim) 2%,transparent 34%),url('/assets/players/jersey-knit.webp');
+}
 .ic-player__insignia, .ic-player__digits {
   width:100%; text-align:center; font-family:Court,Impact,sans-serif; font-weight:700; line-height:.96;
   text-shadow:0 1px 2px #07171d,1px 2px 0 #1c2b2e;
 }
 .ic-player__insignia { font-size:clamp(1.15rem,3cqw,1.85rem); text-transform:uppercase; letter-spacing:.06em; }
-.ic-player__digits { font-size:clamp(5rem,16cqw,9rem); -webkit-text-stroke:1px #243134; }
-.ic-player__fabric + .ic-player__credit { background:#17282a; color:#fff2dd; border-top:3px solid var(--pc-kit); }
+.ic-player__digits { font-size:clamp(5rem,16cqw,9rem); color:var(--pc-number,inherit); -webkit-text-stroke:1px #243134; }
+.ic-player__fabric + .ic-player__credit { background:#17282a; color:#fff2dd; border-top:3px solid var(--pc-trim,var(--pc-kit)); }
 .ic-player__credit span:last-child { white-space:nowrap; }
 .ic-player__turn {
   display: inline-flex; align-items:center; gap: 8px; min-height:27px;
@@ -270,23 +277,31 @@ function entry(list, title, value) {
 const flipIcon =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 6.2c-2 .4-4.3 1.5-5.2 3.3m-.5 3.6c.8 2.8 6.4 4.3 12.3 3.4 4.4-.7 6.6-2.5 6.3-4.1-.2-1.3-1.9-2.4-4.2-2.8M4.3 7.4 3.2 9.9l2.7-.1" stroke-width="1.5"/><path d="m9.3 4.5 5.1-1.3.7 10.7-5.1 1.3z" stroke-width="1.1"/></g></svg>';
 
-export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', teamColor = '' } = {}) {
+export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', teamColor = '', kit } = {}) {
   const language = lang === 'ru' ? 'ru' : 'kk';
   const copy = words[language];
   const id = 'isker-identity-' + ++nextCard;
   const firstName = translated(player?.name, language);
   const active = player && typeof player === 'object';
+  const canFlip = !active || [player.portrait, player.profession, player.hometown].some(value => translated(value, language));
   const number = translated(player?.number, language);
   const team = translated(teamName, language);
   const section = document.createElement('section');
   section.lang = language;
   section.className = 'ic-player';
   if (teamColor) section.style.setProperty('--pc-kit', teamColor);
+  if (kit) {
+    section.dataset.kitPrint = kit.scrollwork ? 'scrollwork' : 'stripe';
+    section.style.setProperty('--pc-trim', kit.trim);
+    section.style.setProperty('--pc-number', kit.ink || kit.trim);
+    if (kit.stripe) section.style.setProperty('--pc-stripe', kit.stripe);
+  }
   section.setAttribute('aria-label', copy.section);
   section.innerHTML =
     '<style>' +
     css +
-    '</style><div class="ic-player__grid"><div class="ic-player__stage"><button type="button" class="ic-player__flip" data-side="day">' +
+    '</style><div class="ic-player__grid"><div class="ic-player__stage">' +
+    (canFlip ? '<button type="button" class="ic-player__flip" data-side="day">' : '<div class="ic-player__flip" data-side="sport">') +
     '<span class="ic-player__object" aria-hidden="true"><span class="ic-player__face ic-player__day">' +
     workplaceDrawing(id) +
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span>' +
@@ -295,9 +310,8 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
       ? '<span class="ic-player__fabric"><span class="ic-player__insignia"></span><b class="ic-player__digits"></b></span>'
       : kitDrawing(id)) +
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span></span>' +
-    '<span class="ic-player__turn">' +
-    flipIcon +
-    '<span></span></span></button></div>' +
+    (canFlip ? '<span class="ic-player__turn">' + flipIcon + '<span></span></span></button>' : '</div>') +
+    '</div>' +
     '<div class="ic-player__detail"><span class="ic-player__kicker"></span><strong class="ic-player__heading"></strong><dl class="ic-player__facts"></dl>' +
     '<div class="ic-player__stat"><strong class="ic-player__stat-title"></strong><dl class="ic-player__numbers"></dl></div></div></div>' +
     '<span class="ic-player__announce" role="status"></span>';
@@ -323,7 +337,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   }
   work.querySelector('.ic-player__credit span').textContent = faceLabel(0);
   court.querySelector('.ic-player__credit span').textContent = faceLabel(1);
-  query('.ic-player__turn span').textContent = copy.action;
+  if (canFlip) query('.ic-player__turn span').textContent = copy.action;
   query('.ic-player__stat-title').textContent = copy.individual;
   optionalPhoto(work, player?.portrait, language);
   optionalPhoto(court, player?.photo, language);
@@ -344,7 +358,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   let onCourt = Boolean(active);
   function render(announce = false) {
     flip.dataset.side = onCourt ? 'sport' : 'day';
-    flip.setAttribute('aria-label', onCourt ? copy.flipToDay : copy.flipToSport);
+    if (canFlip) flip.setAttribute('aria-label', onCourt ? copy.flipToDay : copy.flipToSport);
     heading.textContent = onCourt ? copy.sport : copy.day;
     spoken.textContent = active ? team : copy.sample;
     facts.replaceChildren();
@@ -364,16 +378,18 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
     statArea.hidden = !onCourt || numbers.childElementCount === 0;
     if (announce) note.textContent = onCourt ? copy.sport : copy.day;
   }
-  flip.addEventListener('click', () => {
-    onCourt = !onCourt;
-    render(true);
-  });
-  flip.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    onCourt = event.key === 'ArrowRight';
-    render(true);
-  });
+  if (canFlip) {
+    flip.addEventListener('click', () => {
+      onCourt = !onCourt;
+      render(true);
+    });
+    flip.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      onCourt = event.key === 'ArrowRight';
+      render(true);
+    });
+  }
   render();
   root.replaceChildren(section);
   return () => section.remove();

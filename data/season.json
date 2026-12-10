@@ -8,7 +8,7 @@
       "id": "isker",
       "name": "ISKER",
       "code": "ISK",
-      "color": "#427965",
+      "color": "#49317f",
       "type": "corporate",
       "url": "https://isker-group.com/ru",
       "brand": "isker"
@@ -62,10 +62,11 @@
       "id": "pride",
       "name": "Pride",
       "code": "PRD",
-      "color": "#303438",
+      "color": "#151516",
       "type": "club",
       "url": null,
-      "brand": null
+      "brand": "pride",
+      "representativePlayerId": "pride-kenzhalin-nurzhan"
     },
     {
       "id": "wolves",
@@ -439,6 +440,97 @@
       "score": null
     }
   ],
-  "players": [],
+  "players": [
+    {
+      "id": "pride-kenzhalin-nurzhan",
+      "team": "pride",
+      "name": "Кенжалин Нуржан",
+      "number": 23
+    },
+    {
+      "id": "pride-absenov-nurba",
+      "team": "pride",
+      "name": "Абсенов Нурба",
+      "number": 77
+    },
+    {
+      "id": "pride-akhmetov-abdurrokhman",
+      "team": "pride",
+      "name": "Ахметов Абдуррохман",
+      "number": 5
+    },
+    {
+      "id": "pride-shamenov-aza",
+      "team": "pride",
+      "name": "Шаменов Аза",
+      "number": 99
+    },
+    {
+      "id": "pride-ersainov-nurlan",
+      "team": "pride",
+      "name": "Ерсаинов Нурлан",
+      "number": 3
+    },
+    {
+      "id": "pride-marks-asylkhan",
+      "team": "pride",
+      "name": "Маркс Асылхан",
+      "number": 33
+    },
+    {
+      "id": "pride-eskaliev-ibragim",
+      "team": "pride",
+      "name": "Ескалиев Ибрагим",
+      "number": 8
+    },
+    {
+      "id": "pride-alilkhan-gennadiev",
+      "team": "pride",
+      "name": "Алилхан Геннадиев",
+      "number": 7
+    },
+    {
+      "id": "pride-konysov-nurlybek",
+      "team": "pride",
+      "name": "Конысов Нурлыбек",
+      "number": 24
+    },
+    {
+      "id": "pride-nygmanov-kenes",
+      "team": "pride",
+      "name": "Ныгманов Кенес",
+      "number": 12
+    },
+    {
+      "id": "pride-dastan-kanagat",
+      "team": "pride",
+      "name": "Дастан Қанағат",
+      "number": 4
+    },
+    {
+      "id": "pride-ertas-zarilkhanov",
+      "team": "pride",
+      "name": "Ертас Зарилханов",
+      "number": 22
+    },
+    {
+      "id": "pride-berikov-mukhammed",
+      "team": "pride",
+      "name": "Бериков Мухаммед",
+      "number": 55
+    },
+    {
+      "id": "pride-altynbek-toregali",
+      "team": "pride",
+      "name": "Алтынбек Төреғали",
+      "number": 11
+    },
+    {
+      "id": "pride-rakhmet-ilyas",
+      "team": "pride",
+      "name": "Рахмет Ильяс",
+      "number": 10
+    }
+  ],
   "media": []
 }
