@@ -12,6 +12,7 @@ const words = {
     number: 'Игровой номер',
     position: 'Позиция',
     height: 'Рост',
+    role: 'Роль в команде',
     hometown: 'Родной город',
     individual: 'Личная статистика',
     flipToSport: 'Перевернуть на спортивную сторону',
@@ -38,6 +39,7 @@ const words = {
     number: 'Ойын нөмірі',
     position: 'Позициясы',
     height: 'Бойы',
+    role: 'Командадағы рөлі',
     hometown: 'Туған жері',
     individual: 'Жеке статистика',
     flipToSport: 'Ойыншының спорттық жағын ашу',
@@ -114,6 +116,10 @@ div.ic-player__flip { cursor:default; }
 }
 .ic-player[data-kit-print="scrollwork"] .ic-player__fabric {
   background-image:linear-gradient(to top,var(--pc-trim) 2%,transparent 34%),url('/assets/players/jersey-knit.webp');
+}
+.ic-player[data-kit-print="splash"] .ic-player__fabric {
+  color: var(--pc-number);
+  background: var(--pc-kit) url('/assets/players/dostyq-knit.webp') center/cover;
 }
 .ic-player__insignia, .ic-player__digits {
   width:100%; text-align:center; font-family:Court,Impact,sans-serif; font-weight:700; line-height:.96;
@@ -291,7 +297,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   section.className = 'ic-player';
   if (teamColor) section.style.setProperty('--pc-kit', teamColor);
   if (kit) {
-    section.dataset.kitPrint = kit.scrollwork ? 'scrollwork' : 'stripe';
+    section.dataset.kitPrint = kit.splash ? 'splash' : kit.scrollwork ? 'scrollwork' : 'stripe';
     section.style.setProperty('--pc-trim', kit.trim);
     section.style.setProperty('--pc-number', kit.ink || kit.trim);
     if (kit.stripe) section.style.setProperty('--pc-stripe', kit.stripe);
@@ -367,6 +373,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
     }
     if (onCourt) {
       fact(copy.number, number);
+      if (player?.role) fact(copy.role, player.role);
       fact(copy.position, translated(player?.position, language));
       if (Number.isFinite(player?.heightCm)) fact(copy.height, player.heightCm + ' см');
       if (team) fact(copy.team, team);

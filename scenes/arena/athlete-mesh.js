@@ -236,6 +236,42 @@ function goldHem(mesh, start, end) {
   return { ...mesh, vertexPaint: paint };
 }
 
+// Split only the printed cloth into small facets. The splash follows the shoulder
+// and the opposite hem in garment space, so its edges stay fixed as players move.
+function splashPrint(mesh, shorts) {
+  const part = new Part();
+  const { shape, indices, materials } = mesh;
+  part.shape = Array.from(shape);
+  function midpoint(a, b) {
+    const point = [0, 1, 2].map(k => (shape[a * 6 + k] + shape[b * 6 + k]) / 2);
+    const normal = unit([3, 4, 5].map(k => shape[a * 6 + k] + shape[b * 6 + k]));
+    return part.vertex(point, normal);
+  }
+  function patch(a, b, c) {
+    const centre = k => (part.shape[a * 6 + k] + part.shape[b * 6 + k] + part.shape[c * 6 + k]) / 3;
+    const across = centre(1) * Math.sign(centre(0)) / (shorts ? .115 : .215);
+    const height = shorts ? 1 - centre(2) / .26 : centre(2) / .57;
+    const edge = Math.abs(height - .5 + .27 * across);
+    const speckle = Math.sin(a * 12.9898 + b * 78.233 + c * 11.13);
+    const colour = edge + speckle * .15 > .50 || Math.abs(across) > .89 ? PIPING : CLOTH;
+    part.triangle(a, b, c, colour);
+  }
+  for (let i = 0; i < materials.length; i++) {
+    const a = indices[i * 3], b = indices[i * 3 + 1], c = indices[i * 3 + 2];
+    const material = materials[i];
+    if (material === SKIN || material === PIPING) {
+      part.triangle(a, b, c, material === SKIN ? SKIN : CLOTH);
+    } else {
+      const ab = midpoint(a, b), bc = midpoint(b, c), ca = midpoint(c, a);
+      patch(a, ab, ca);
+      patch(ab, b, bc);
+      patch(ca, bc, c);
+      patch(ab, bc, ca);
+    }
+  }
+  return part.finish();
+}
+
 // Paired horn curls fitted inside the existing chest and back panels, below the binding.
 function shoulderOrnament(mesh) {
   const part = new Part(), { shape, indices, materials } = mesh;
@@ -283,6 +319,7 @@ function makeParts(low) {
   ];
   return {
     torso: vest, jerseyPrint: clothPrint(vest, low),
+    splashVest: splashPrint(vest, false), splashShorts: splashPrint(shorts, true),
     goldVest: goldHem(vest, .205, .025), shoulders: shoulderOrnament(vest),
     heads: [0,1,2].map((style)=>head(low ? 7 : 12,style,low)),
     hips: segment(low ? [[-.07,0,.122,.17],[.012,0,.142,.179],[.035,0,.137,.177]] :
@@ -525,7 +562,9 @@ export function createAthleteMesh(lowDetail = false) {
       (gameBall.h-originH)/scale,
     ] : null;
     draw(models.hips,identityAt(...pelvis));
-    draw(scrollwork ? models.goldVest : models.torso,torsoBasis);
+    const vest = team.splash ? models.splashVest : scrollwork ? models.goldVest : models.torso;
+    const shorts = team.splash ? models.splashShorts : scrollwork ? models.goldShorts : models.shorts;
+    draw(vest,torsoBasis);
     if (stripe) draw(models.jerseyPrint,torsoBasis);
     if (scrollwork) draw(models.shoulders,torsoBasis);
     draw(digits.get(number),torsoBasis);
@@ -556,7 +595,7 @@ export function createAthleteMesh(lowDetail = false) {
       const ankle = [footF, footR, .102 + speed * (guard ? .095 : .212) * lift * lift];
       const knee=middleJoint(hip,ankle,.472,.451,[1,side*.115,-.12]);
       const femur=bone(hip,knee,.472), tibia=bone(knee,ankle,.445);
-      draw(models.thigh,femur); draw(scrollwork ? models.goldShorts : models.shorts,femur);
+      draw(models.thigh,femur); draw(shorts,femur);
       if (stripe) draw(models.shortsPrint,femur);
       draw(models.shin,tibia);
       const toeRoll = speed * lift * (.30 - .55 * flight);

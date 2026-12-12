@@ -29,7 +29,17 @@
       "color": "#765f22",
       "type": "farm",
       "url": "https://barsy-atyrau.vercel.app/",
-      "brand": "barsy"
+      "brand": "barsy",
+      "coaches": [
+        {
+          "name": "Калгимбаев Тимур",
+          "role": "head"
+        },
+        {
+          "name": "Куанышев Равиль",
+          "role": "coach"
+        }
+      ]
     },
     {
       "id": "egmg",
@@ -53,10 +63,17 @@
       "id": "dostyq",
       "name": "Dostyq",
       "code": "DST",
-      "color": "#39798b",
+      "color": "#090a0e",
       "type": "club",
       "url": null,
-      "brand": null
+      "brand": null,
+      "captainPlayerId": "dostyq-zhangozha-nuraly",
+      "coaches": [
+        {
+          "playerId": "dostyq-ismailov-islam",
+          "role": "coach"
+        }
+      ]
     },
     {
       "id": "pride",
@@ -530,6 +547,156 @@
       "team": "pride",
       "name": "Рахмет Ильяс",
       "number": 10
+    },
+    {
+      "id": "barsy-korotchenko-mikhail",
+      "team": "barsy",
+      "name": "Коротченко Михаил",
+      "number": 50
+    },
+    {
+      "id": "barsy-baiish-bakytzhan",
+      "team": "barsy",
+      "name": "Байиш Бакытжан",
+      "number": 41
+    },
+    {
+      "id": "barsy-kelimberdin-askar",
+      "team": "barsy",
+      "name": "Келимбердин Аскар",
+      "number": 26
+    },
+    {
+      "id": "barsy-uzakpaev-zhanarys",
+      "team": "barsy",
+      "name": "Узакпаев Жанарыс",
+      "number": 27
+    },
+    {
+      "id": "barsy-khasan-amirkhan",
+      "team": "barsy",
+      "name": "Хасан Амирхан",
+      "number": 2
+    },
+    {
+      "id": "barsy-zineden-danial",
+      "team": "barsy",
+      "name": "Зинеден Даниал",
+      "number": 22
+    },
+    {
+      "id": "barsy-sabyrzhan-abulkhair",
+      "team": "barsy",
+      "name": "Сабыржан Абулхаир",
+      "number": 96
+    },
+    {
+      "id": "barsy-baimolda-nurasyl",
+      "team": "barsy",
+      "name": "Баймолда Нурасыл",
+      "number": 23
+    },
+    {
+      "id": "barsy-kuzenyatkin-amir",
+      "team": "barsy",
+      "name": "Кузеняткин Амир",
+      "number": 99
+    },
+    {
+      "id": "barsy-beloglazov-nikolai",
+      "team": "barsy",
+      "name": "Белоглазов Николай",
+      "number": 51
+    },
+    {
+      "id": "barsy-tazhibaev-elnur",
+      "team": "barsy",
+      "name": "Тажибаев Елнур",
+      "number": 32
+    },
+    {
+      "id": "barsy-shishkalov-danil",
+      "team": "barsy",
+      "name": "Шишкалов Данил",
+      "number": 19
+    },
+    {
+      "id": "dostyq-zhangozha-nuraly",
+      "team": "dostyq",
+      "name": "Жангожа Нуралы",
+      "number": 24
+    },
+    {
+      "id": "dostyq-kanabaev-asan",
+      "team": "dostyq",
+      "name": "Канабаев Асан",
+      "number": 3
+    },
+    {
+      "id": "dostyq-khabasov-chingiz",
+      "team": "dostyq",
+      "name": "Хабасов Чингиз",
+      "number": 7
+    },
+    {
+      "id": "dostyq-kabiev-rinat",
+      "team": "dostyq",
+      "name": "Кабиев Ринат",
+      "number": 30
+    },
+    {
+      "id": "dostyq-dzhuraev-rinat",
+      "team": "dostyq",
+      "name": "Джураев Ринат",
+      "number": 21
+    },
+    {
+      "id": "dostyq-krymkulov-amantai",
+      "team": "dostyq",
+      "name": "Крымкулов Амантай",
+      "number": 66
+    },
+    {
+      "id": "dostyq-dobrikov-ivan",
+      "team": "dostyq",
+      "name": "Добриков Иван",
+      "number": 99
+    },
+    {
+      "id": "dostyq-khandokhin-aleksandr",
+      "team": "dostyq",
+      "name": "Хандохин Александр",
+      "number": 52
+    },
+    {
+      "id": "dostyq-nyrkov-anton",
+      "team": "dostyq",
+      "name": "Нырков Антон",
+      "number": 15
+    },
+    {
+      "id": "dostyq-sakipov-amanzhol",
+      "team": "dostyq",
+      "name": "Сакипов Аманжол",
+      "number": 10
+    },
+    {
+      "id": "dostyq-stepanov-dmitrii",
+      "team": "dostyq",
+      "name": "Степанов Дмитрий",
+      "number": 77
+    },
+    {
+      "id": "dostyq-ismailov-islam",
+      "team": "dostyq",
+      "name": "Исмаилов Ислам",
+      "number": 0
+    },
+    {
+      "id": "dostyq-maksotov-amanbek",
+      "team": "dostyq",
+      "name": "Максотов Аманбек",
+      "number": 1
     }
   ],
   "media": []

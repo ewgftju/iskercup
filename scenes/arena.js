@@ -277,7 +277,8 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     const lineups = sides.map((side) => match && match.status !== 'final'
       ? courtPlayers(match, U.season, U.league, side) : []);
     kits = courtUniforms(teams, lineups);
-    hallState = { score: scoreText(match), home: kits[0].body, away: kits[1].body };
+    const [home, away] = kits.map(kit => kit.splash ? kit.trim : kit.body);
+    hallState = { score: scoreText(match), home, away };
     sides.forEach((side, i) => {
       host.style.setProperty('--arena-' + side, kits[i].body);
       host.style.setProperty('--arena-' + side + '-trim', kits[i].trim);

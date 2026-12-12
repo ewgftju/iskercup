@@ -23,6 +23,54 @@ export function positionLabel(value) {
   const pair = positions[positionKey(value)];
   return pair ? t(...pair) : l(value);
 }
+export function coachLabel(role) {
+  return role === 'head' ? t('Бас жаттықтырушы', 'Главный тренер') : t('Жаттықтырушы', 'Тренер');
+}
+export function teamRole(player, team) {
+  if (!team || !player.id || player.demo) return '';
+  const coach = team.coaches?.find(member => member.playerId === player.id);
+  return [
+    player.id === team.captainPlayerId && t('Капитан', 'Капитан'),
+    player.id === team.representativePlayerId && t('Команда өкілі', 'Представитель команды'),
+    coach && coachLabel(coach.role),
+  ].filter(Boolean).join(' · ');
+}
+
+export function playerRole(player, team) {
+  return [positionLabel(player.position), teamRole(player, team)].filter(Boolean).join(' · ');
+}
+
+export function coachingStaff(team, level = 2) {
+  if (!team?.coaches?.length) return '';
+  const members = team.coaches.map(coach => {
+    const player = coach.playerId && roster.find(p =>
+      p.team === team.id && !p.demo && p.id === coach.playerId);
+    const fullName = l(player?.name || coach.name);
+    if (!fullName) return '';
+    return `<div><dt>${E(coachLabel(coach.role))}</dt><dd>${E(fullName)}</dd></div>`;
+  }).join('');
+  return members ? `<div class="club-staff">
+    <h${level}>${t('Жаттықтырушылар', 'Тренерский состав')}</h${level}><dl>${members}</dl>
+  </div>` : '';
+}
+
+// The standalone club and the selected locker share the same roster panel.
+export function mountTeamRoster(panel, teamId) {
+  const team = league.teams.get(teamId);
+  if (!panel || !team) return;
+  const members = new Map(roster.filter(p => p.team === teamId).map(p =>
+    ['#player/' + encodeURIComponent(p.id), p]));
+  for (const card of panel.querySelectorAll('.team-card')) {
+    const player = members.get(card.hash.split('?')[0]);
+    if (!player || !teamRole(player, team)) continue;
+    const label = card.querySelector('small') || document.createElement('small');
+    label.textContent = playerRole(player, team);
+    card.querySelector('strong').after(label);
+  }
+  panel.querySelector('.club-staff')?.remove();
+  panel.insertAdjacentHTML('beforeend', coachingStaff(team, panel.closest('#locker-team-info') ? 3 : 2));
+}
+
 export function directoryFilters(p) {
   return { q: p.get('q') || '', team: p.get('team') || '', position: p.get('position') || '', page: p.get('page') || '' };
 }
@@ -47,12 +95,13 @@ function playerCard(player, filters, mixed) {
   const href = url('player/' + encodeURIComponent(player.id), { from: 'players', ...filters });
   const number = player.number != null && player.number !== '' ? E(player.number) : '—';
   const kit = primarySample(player.team);
+  const role = playerRole(player, team);
   return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}${kit ? ';--kit-edge:' + kit.trim : ''}">
     <span class="directory-number"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
     <span class="directory-player-copy">
       <span class="directory-club">${E(club)}${mixed && player.demo ? ` · ${t('Үлгі', 'Пример')}` : ''}</span>
       <strong>${E(l(player.name))}</strong>
-      ${player.position ? `<span class="directory-position">${E(positionLabel(player.position))}</span>` : ''}
+      ${role ? `<span class="directory-position">${E(role)}</span>` : ''}
       ${city ? `<span class="directory-origin">${icon('pin', 14)}<span class="sr">${t('Туған жері', 'Родной город')} </span>${E(city)}</span>` : ''}
     </span></a>`;
 }

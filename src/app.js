@@ -3,7 +3,7 @@ import * as V from './views.js';
 import { icsFile } from './league.js';
 import { icon } from './graphics.js';
 import { pageMotion } from './motion.js';
-import { playersPage, mountDirectory, positionLabel } from './players.js';
+import { playersPage, mountDirectory, positionLabel, teamRole } from './players.js';
 import { kitColors, primarySample } from './kits.js';
 
 const main = document.getElementById('content'),
@@ -239,7 +239,7 @@ async function mount(page, id, token, p, savedArena) {
     const team = player && U.league.teams.get(player.team);
     args = {
       ...options,
-      player: player ? { ...player, position: positionLabel(player.position) } : null,
+      player: player ? { ...player, position: positionLabel(player.position), role: teamRole(player, team) } : null,
       teamName: team ? U.name(team) : '',
       teamColor: team && (kitColors.get(team.id) || team.color),
       kit: team && primarySample(team.id),

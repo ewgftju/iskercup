@@ -1,4 +1,5 @@
 import { jerseyDescription, lockerCopy, lockerPhoto } from '../src/kits.js';
+import { mountTeamRoster } from '../src/players.js';
 
 export function mountLockerDirectory(room, { lang, renderProfile }) {
   const bank = room.querySelector('.locker-bank');
@@ -97,6 +98,7 @@ export function mountLockerDirectory(room, { lang, renderProfile }) {
 
 export function mountLockerProfile(figure, { lang }) {
   const copy = lockerCopy[lang], id = figure.dataset.team;
+  mountTeamRoster(figure.closest('.club-overview')?.querySelector('.club-roster'), id);
   const bay = figure.querySelector('.locker-bay');
   const inside = bay.querySelector('.locker-interior');
   const photo = inside.querySelector('img');

@@ -125,6 +125,17 @@
 .club-player-number { min-width: 39px; font: 700 1.35rem/1 Court, Impact, sans-serif; }
 .club-player-list strong { display: block; color: var(--ink); }
 .club-player-list small { display: block; margin-top: 2px; font-size: .8rem; }
+.club-staff { margin-top: 26px; }
+.club-staff :is(h2, h3) { font: 700 1.65rem/1.15 Court, Impact, sans-serif; }
+.club-staff dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.club-staff dl > div { padding-top: 9px; border-top: 1px solid var(--rule); }
+.club-staff dt { font-size: .85rem; color: var(--soft); }
+.club-staff dd { margin: 3px 0 0; font-weight: 700; }
 @media (max-width: 600px) {
   .directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; }
   .directory-filters .directory-search { grid-column: 1 / -1; }
