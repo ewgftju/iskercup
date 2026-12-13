@@ -45,7 +45,7 @@
       "id": "egmg",
       "name": "EGMG",
       "code": "EGM",
-      "color": "#5c6184",
+      "color": "#143f34",
       "type": "corporate",
       "url": "https://egmg.kz/",
       "brand": "egmg"
@@ -766,6 +766,84 @@
       "team": "supros",
       "name": "Ғайнеденов Ернар Ерсінұлы",
       "number": 2
+    },
+    {
+      "id": "egmg-zhumagaliev-azat",
+      "team": "egmg",
+      "name": "Жумагалиев Азат",
+      "number": null
+    },
+    {
+      "id": "egmg-qibatollaev-amandyq",
+      "team": "egmg",
+      "name": "Қибатоллаев Амандық",
+      "number": null
+    },
+    {
+      "id": "egmg-rakhymzhan-erasyl",
+      "team": "egmg",
+      "name": "Рахымжан Ерасыл",
+      "number": null
+    },
+    {
+      "id": "egmg-otegen-ruslan",
+      "team": "egmg",
+      "name": "Өтеген Руслан",
+      "number": null
+    },
+    {
+      "id": "egmg-qoibagarov-ernar",
+      "team": "egmg",
+      "name": "Қойбағаров Ернар",
+      "number": null
+    },
+    {
+      "id": "egmg-kitenbaev-erbol",
+      "team": "egmg",
+      "name": "Китенбаев Ербол",
+      "number": null
+    },
+    {
+      "id": "egmg-kitenbaev-rasul",
+      "team": "egmg",
+      "name": "Китенбаев Расул",
+      "number": null
+    },
+    {
+      "id": "egmg-nurzhanov-damir",
+      "team": "egmg",
+      "name": "Нұржанов Дамир",
+      "number": null
+    },
+    {
+      "id": "egmg-otegenov-nurasyl",
+      "team": "egmg",
+      "name": "Өтегенов Нұрасыл",
+      "number": null
+    },
+    {
+      "id": "egmg-chigrin-aleksandr",
+      "team": "egmg",
+      "name": "Чигрин Александр",
+      "number": null
+    },
+    {
+      "id": "egmg-mynturganov-islam",
+      "team": "egmg",
+      "name": "Мынтурганов Ислам",
+      "number": null
+    },
+    {
+      "id": "egmg-shilyaev-roman",
+      "team": "egmg",
+      "name": "Шиляев Роман",
+      "number": null
+    },
+    {
+      "id": "egmg-dzhailaubaev-salamat",
+      "team": "egmg",
+      "name": "Джайлаубаев Саламат",
+      "number": null
     }
   ],
   "media": []

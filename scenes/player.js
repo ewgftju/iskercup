@@ -116,6 +116,15 @@ div.ic-player__flip { cursor:default; }
 .ic-player[data-kit-print="stripe"] .ic-player__fabric {
   background-image:repeating-linear-gradient(90deg,transparent 0 7.8%,var(--pc-stripe) 7.8% 8.35%),url('/assets/players/jersey-knit.webp');
 }
+.ic-player[data-kit-print="wide"] .ic-player__fabric {
+  color: var(--pc-number);
+  background-image:linear-gradient(90deg,transparent 0 18%,var(--pc-stripe) 18% 22%,transparent 22% 38%,
+    var(--pc-stripe) 38% 42%,transparent 42% 58%,var(--pc-stripe) 58% 62%,transparent 62% 78%,
+    var(--pc-stripe) 78% 82%,transparent 82%),url('/assets/players/jersey-knit.webp');
+}
+.ic-player[data-kit-print="wide"] .ic-player__insignia::after {
+  content:'ATYRAU'; display:block; font-size:.77em; margin-top:3px;
+}
 .ic-player[data-kit-print="scrollwork"] .ic-player__fabric {
   background-image:linear-gradient(to top,var(--pc-trim) 2%,transparent 34%),url('/assets/players/jersey-knit.webp');
 }
@@ -299,7 +308,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   section.className = 'ic-player';
   if (teamColor) section.style.setProperty('--pc-kit', teamColor);
   if (kit) {
-    section.dataset.kitPrint = kit.splash ? 'splash' : kit.scrollwork ? 'scrollwork' : 'stripe';
+    section.dataset.kitPrint = kit.splash ? 'splash' : kit.scrollwork ? 'scrollwork' : kit.wideStripes ? 'wide' : 'stripe';
     section.style.setProperty('--pc-trim', kit.trim);
     section.style.setProperty('--pc-number', kit.ink || kit.trim);
     if (kit.stripe) section.style.setProperty('--pc-stripe', kit.stripe);

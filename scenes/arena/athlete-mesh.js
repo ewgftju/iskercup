@@ -195,7 +195,7 @@ function shortsLeg(n,low) {
 }
 
 // Follow the existing fabric panels so the print bends with the torso and each shorts leg.
-function clothPrint(mesh, low) {
+function clothPrint(mesh, low, wide = false) {
   const print = new Part();
   const { shape, indices, materials } = mesh;
   function stitch(a, b, t) {
@@ -212,6 +212,24 @@ function clothPrint(mesh, low) {
     const height = (shape[c + 2] + shape[d + 2] - shape[a + 2] - shape[b + 2]) * .5;
     if (height < .009) continue;
     if (material === CLOTH || material === PANEL) {
+      if (wide) {
+        // Place four green bands on each face, independent of tessellation.
+        const across = Math.abs(shape[a+4] + shape[b+4]) * .5;
+        if (across > .77) {
+          print.quad(stitch(a,b,0), stitch(a,b,1), stitch(d,c,1), stitch(d,c,0), PINSTRIPE);
+          if (height > .06) {
+            const left = Math.abs(shape[a+1]) > Math.abs(shape[b+1]) ? .16 : .55;
+            print.quad(stitch(a,d,left), stitch(b,c,.71-left),
+              stitch(b,c,.91-left), stitch(a,d,left+.2), PIPING);
+          }
+        } else {
+          const half = low ? .055 : .112;
+          for (const centre of low ? [.24,.76] : [.5])
+            print.quad(stitch(a,b,centre-half), stitch(a,b,centre+half),
+              stitch(d,c,centre+half), stitch(d,c,centre-half), PINSTRIPE);
+        }
+        continue;
+      }
       for (const centre of low ? [.5] : [.26, .74]) {
         const half = .037;
         print.quad(stitch(a, b, centre - half), stitch(a, b, centre + half),
@@ -319,6 +337,7 @@ function makeParts(low) {
   ];
   return {
     torso: vest, jerseyPrint: clothPrint(vest, low),
+    stripedVest: clothPrint(vest, low, true), stripedShorts: clothPrint(shorts, low, true),
     splashVest: splashPrint(vest, false), splashShorts: splashPrint(shorts, true),
     goldVest: goldHem(vest, .205, .025), shoulders: shoulderOrnament(vest),
     heads: [0,1,2].map((style)=>head(low ? 7 : 12,style,low)),
@@ -569,7 +588,7 @@ export function createAthleteMesh(lowDetail = false) {
     const vest = team.splash ? models.splashVest : scrollwork ? models.goldVest : models.torso;
     const shorts = team.splash ? models.splashShorts : scrollwork ? models.goldShorts : models.shorts;
     draw(vest,torsoBasis);
-    if (stripe) draw(models.jerseyPrint,torsoBasis);
+    if (stripe) draw(team.wideStripes ? models.stripedVest : models.jerseyPrint,torsoBasis);
     if (scrollwork) draw(models.shoulders,torsoBasis);
     draw(digits.get(number),torsoBasis);
     // The neck counters the trunk's lean: the head continues looking across the floor.
@@ -600,7 +619,7 @@ export function createAthleteMesh(lowDetail = false) {
       const knee=middleJoint(hip,ankle,.472,.451,[1,side*.115,-.12]);
       const femur=bone(hip,knee,.472), tibia=bone(knee,ankle,.445);
       draw(models.thigh,femur); draw(shorts,femur);
-      if (stripe) draw(models.shortsPrint,femur);
+      if (stripe) draw(team.wideStripes ? models.stripedShorts : models.shortsPrint,femur);
       draw(models.shin,tibia);
       const toeRoll = speed * lift * (.30 - .55 * flight);
       draw(models.shoe,tiltedAt(ankle,toeRoll,side*(.085+.105*guard)));

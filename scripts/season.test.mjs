@@ -450,7 +450,7 @@ test('Pride occupies the seventh place and only SUPROS has a kit colour selector
     const jersey = lockerProfile({id:'supros', name:'SUPROS'}, lang);
     assert.match(jersey, /data-kit-colour="white" aria-pressed="true"/);
     assert.match(jersey, /data-kit-colour="teal" aria-pressed="false"/);
-    for (const club of season.teams.filter(team => ['isker','pride','dostyq'].includes(team.id))) {
+    for (const club of season.teams.filter(team => ['isker','pride','dostyq','egmg'].includes(team.id))) {
       const profile = lockerProfile(club, lang);
       assert.doesNotMatch(profile, /data-kit-colour/);
       assert.ok(profile.includes(lang === 'kk' ? 'Команда ұсынған үлгі' : 'Образец команды'));
@@ -579,4 +579,36 @@ test('the slate drawing preserves the 3D court, shader surfaces and team colours
   assert.ok(slate.lines.some((line, i) => line.color !== paper.lines[i].color));
   assert.ok(slate.faces.some((face, i) => face.color !== paper.faces[i].color));
   assert.deepEqual(createHallModel().lines[0], paper.lines[0]);
+});
+
+test('EGMG uses the submitted green uniform and an unnumbered official roster', () => {
+  setData(season);
+  const team = season.teams.find(club => club.id === 'egmg');
+  const players = displayRoster(season).filter(p => p.team === team.id);
+  assert.equal(players.length, 13);
+  assert.equal(new Set(players.map(p => p.id)).size, players.length);
+  assert.ok(players.every(p => !p.demo && p.number === null && !p.position));
+  const profile = teamPage(team.id);
+  assert.equal((profile.match(/class="club-player-number">#</g) || []).length, 13);
+  assert.ok(players.every(p => profile.includes(p.name) && profile.includes('#player/' + p.id)));
+  assert.match(profile, /Қибатоллаев Амандық/);
+  assert.match(profile, /Өтегенов Нұрасыл/);
+  assert.doesNotMatch(playersPage(new URLSearchParams('team=egmg')), /demo-egmg-/);
+  for (const id of ['dostyq', 'pride', 'supros', 'isker']) {
+    const rival = season.teams.find(club => club.id === id);
+    const kit = courtUniforms([rival, team], [[], players.slice(0, 5)])[1];
+    assert.equal(kit.body, '#143f34');
+    assert.equal(kit.stripe, '#299b79');
+    assert.equal(kit.trim, '#ffffff');
+    assert.equal(kit.wideStripes, true);
+    assert.deepEqual(kit.numbers, Array(5).fill('#'));
+  }
+  const kit = courtUniforms([team, null], [players])[0];
+  const frame = {players:[samplePlay(3).players[0]]};
+  for (const low of [false, true]) {
+    const actor = createAthleteMesh(low);
+    const blank = actor.update(frame, [{...kit, stripe:null}]).count;
+    const mesh = actor.update(frame, [kit]);
+    assert.ok(mesh.count > blank && mesh.vertices.every(Number.isFinite));
+  }
 });

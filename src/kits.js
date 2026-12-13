@@ -8,10 +8,14 @@ const suprosKits = {
 };
 
 const iskerKit = { body: '#49317f', trim: '#edca38', stripe: '#332345', ink: '#fff8e8' };
+const egmgKit = {
+  body: '#143f34', stripe: '#299b79', trim: '#ffffff', ink: '#ffffff', wideStripes: true,
+};
 const prideKit = { body: '#151516', trim: '#f6bd0d', scrollwork: true };
 const dostyqKit = { body: '#090a0e', trim: '#00edf0', ink: '#ffffff', splash: true };
 const clubSamples = new Map([
   ['isker', [iskerKit]], ['supros', [suprosKits.teal, suprosKits.white]],
+  ['egmg', [egmgKit]],
   ['dostyq', [dostyqKit]], ['pride', [prideKit]],
 ]);
 export const primarySample = id => clubSamples.get(id)?.[0];
@@ -20,14 +24,14 @@ export const kitColors = new Map([
   ['isker', iskerKit.body],
   ['supros', suprosKits.teal.body],
   ['barsy', '#eda627'],
-  ['egmg', '#8d69bf'],
+  ['egmg', egmgKit.body],
   ['kursai', '#db602d'],
   ['dostyq', dostyqKit.body],
   ['pride', prideKit.body],
 ]);
 
 const kitTrim = {
-  barsy: '#165442', egmg: '#f5e7f0', kursai: '#fff0d2',
+  barsy: '#165442', kursai: '#fff0d2',
 };
 const demoKits = [
   { body: '#076d67', trim: '#fff0bb', numbers: [4, 11, 23, 8, 34] },
@@ -56,7 +60,7 @@ export function courtUniforms(teams, lineups = [[], []]) {
   });
   if (colourDistance(uniforms[0].body, uniforms[1].body) >= 86) return uniforms;
   // Large contrasting prints distinguish two dark strips even when their base cloth matches.
-  if (uniforms.every(kit => kit.splash || kit.scrollwork) &&
+  if (uniforms.every(kit => kit.splash || kit.scrollwork || kit.wideStripes) &&
       colourDistance(uniforms[0].trim, uniforms[1].trim) >= 160) return uniforms;
   // Prefer a submitted alternate; an explicit custom kit still takes precedence.
   if (teams.every(Boolean)) {
@@ -85,7 +89,7 @@ export const lockerCopy = {
     concept: 'Концепт игровой формы', pending: 'Форма ожидается',
     uniform: 'Игровая форма', colour: 'Цвет майки', white: 'Белая', teal: 'Бирюзовая',
     sample: 'Образец команды',
-    designs: { isker: 'Фиолетовая в полоску', pride: 'Чёрно-жёлтая с орнаментом', dostyq: 'Чёрная с бирюзовыми брызгами' },
+    designs: { isker: 'Фиолетовая в полоску', egmg: 'Тёмно-зелёная в полоску с белой окантовкой', pride: 'Чёрно-жёлтая с орнаментом', dostyq: 'Чёрная с бирюзовыми брызгами' },
   },
   kk: {
     room: 'Командалардың киім бөлмесі', open: 'Шкафты ашу', close: 'Шкафты жабу',
@@ -94,7 +98,7 @@ export const lockerCopy = {
     concept: 'Ойын жейдесінің үлгісі', pending: 'Жейде үлгісі күтілуде',
     uniform: 'Ойын формасы', colour: 'Жейденің түсі', white: 'Ақ', teal: 'Көкшіл жасыл',
     sample: 'Команда ұсынған үлгі',
-    designs: { isker: 'Күлгін, тік жолақты', pride: 'Қара-сары, оюлы', dostyq: 'Көгілдір шашыраңқы өрнегі бар қара жейде' },
+    designs: { isker: 'Күлгін, тік жолақты', egmg: 'Ақ жиекті, тік жолақты қою жасыл жейде', pride: 'Қара-сары, оюлы', dostyq: 'Көгілдір шашыраңқы өрнегі бар қара жейде' },
   },
 };
 
