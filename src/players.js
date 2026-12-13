@@ -1,5 +1,5 @@
 import { E, t, l, lang, league, season, roster, head, empty, name, url } from './ui.js';
-import { localText, teamName } from './league.js';
+import { localText, teamName, jerseyNumber } from './league.js';
 import { kitColors, primarySample } from './kits.js';
 import { icon } from './graphics.js';
 
@@ -83,7 +83,7 @@ function matchingPlayers(filters) {
     const terms = ['ru', 'kk'].flatMap((locale) => [
       localText(player.name, locale), localText(player.hometown, locale), team && teamName(team, locale),
     ]);
-    const text = normalized([...terms, player.number, team?.code].join(' '));
+    const text = normalized([...terms, jerseyNumber(player), team?.code].join(' '));
     return words.every((word) => text.includes(word));
   }).sort((a, b) => l(a.name).localeCompare(l(b.name), lang) || String(a.id).localeCompare(String(b.id)));
 }
@@ -93,7 +93,7 @@ function playerCard(player, filters, mixed) {
   const club = team ? name(team) : '';
   const city = l(player.hometown);
   const href = url('player/' + encodeURIComponent(player.id), { from: 'players', ...filters });
-  const number = player.number != null && player.number !== '' ? E(player.number) : '—';
+  const number = E(jerseyNumber(player));
   const kit = primarySample(player.team);
   const role = playerRole(player, team);
   return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}${kit ? ';--kit-edge:' + kit.trim : ''}">

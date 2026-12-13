@@ -1,4 +1,5 @@
 import { E, url } from './ui.js';
+import { jerseyNumber } from './league.js';
 import { icon } from './graphics.js';
 
 const suprosKits = {
@@ -23,11 +24,10 @@ export const kitColors = new Map([
   ['kursai', '#db602d'],
   ['dostyq', dostyqKit.body],
   ['pride', prideKit.body],
-  ['wolves', '#a53d56'],
 ]);
 
 const kitTrim = {
-  barsy: '#165442', egmg: '#f5e7f0', kursai: '#fff0d2', wolves: '#ffdde3',
+  barsy: '#165442', egmg: '#f5e7f0', kursai: '#fff0d2',
 };
 const demoKits = [
   { body: '#076d67', trim: '#fff0bb', numbers: [4, 11, 23, 8, 34] },
@@ -47,7 +47,12 @@ export function courtUniforms(teams, lineups = [[], []]) {
       .find((value) => /^#[0-9a-f]{6}$/i.test(value)) || demo.body;
     const sample = clubSamples.get(team?.id)?.find(kit => kit.body === body.toLowerCase());
     const colours = sample || { body, trim: team ? kitTrim[team.id] || alternate(body) : demo.trim };
-    return { ...colours, numbers: demo.numbers.map((n, i) => lineups[side]?.[i]?.number ?? n) };
+    // Use demo numbers only for anonymous players, never for a missing registration number.
+    const numbers = demo.numbers.map((n, i) => {
+      const player = lineups[side]?.[i];
+      return player ? jerseyNumber(player) : n;
+    });
+    return { ...colours, numbers };
   });
   if (colourDistance(uniforms[0].body, uniforms[1].body) >= 86) return uniforms;
   // Large contrasting prints distinguish two dark strips even when their base cloth matches.

@@ -1,3 +1,5 @@
+import { jerseyNumber } from '../src/league.js';
+
 let nextCard = 0;
 
 const words = {
@@ -290,7 +292,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   const firstName = translated(player?.name, language);
   const active = player && typeof player === 'object';
   const canFlip = !active || [player.portrait, player.profession, player.hometown].some(value => translated(value, language));
-  const number = translated(player?.number, language);
+  const number = active ? String(jerseyNumber(player)) : '';
   const team = translated(teamName, language);
   const section = document.createElement('section');
   section.lang = language;

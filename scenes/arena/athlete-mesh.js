@@ -343,7 +343,7 @@ const strokes = [
 const digitLines = ['012345','12','01643','01623','5612','05623','056432','012','0123456','012356'];
 function numerals(number) {
   const p = new Part();
-  const caption = String(number).replace(/[^0-9]/g,'').slice(0,2) || '5';
+  const caption = number === '#' ? '#' : String(number).replace(/[^0-9]/g,'').slice(0,2);
   const width = caption.length === 1 ? .116 : .087, height = .162;
   for (const face of [-1,1]) {
     const front = face === 1, baseH = front ? .243 : .250;
@@ -354,7 +354,11 @@ function numerals(number) {
       return p.vertex([.004 + face * (depth + .008),r,h],[face,0,0]);
     };
     for (let i = 0; i < caption.length; i++) {
-      const d = Number(caption[i]), lines = d === 1 ? [[[.32,.20],[.66,.04]],[[.66,.04],[.66,.95]],[[.31,.95],[.89,.95]]]
+      const d = caption[i];
+      const lines = d === '#' ? [
+        [[.41,.04],[.23,.96]], [[.77,.04],[.59,.96]],
+        [[.12,.34],[.96,.34]], [[.04,.66],[.88,.66]],
+      ] : d === '1' ? [[[.32,.20],[.66,.04]],[[.66,.04],[.66,.95]],[[.31,.95],[.89,.95]]]
         : [...digitLines[d]].map((s)=>strokes[+s]);
       for (const [[ax,ay],[bx,by]] of lines) {
         // Joined strokes have flat, athletic block terminals rather than a segmented clock face.

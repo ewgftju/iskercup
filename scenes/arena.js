@@ -1,5 +1,5 @@
 import * as U from '../src/ui.js';
-import { arenaMatch, courtPlayers } from '../src/league.js';
+import { arenaMatch, courtPlayers, jerseyNumber } from '../src/league.js';
 import { icon } from '../src/graphics.js';
 import { eveningPanel, benchLabel } from '../src/arena-panel.js';
 import {
@@ -313,7 +313,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
         lineup.forEach((player, i) => {
           const title = `${U.l(player.name)} · ${U.league.side(match[side], U.lang)}`;
           pinLayer.insertAdjacentHTML('beforeend',
-            `<a href="#player/${E(encodeURIComponent(player.id))}" class="ar-athlete ${side}" data-athlete="${sideIndex * 5 + i}" aria-label="${E(title)}" title="${E(title)}"><span>${E(player.number ?? '·')}</span></a>`);
+            `<a href="#player/${E(encodeURIComponent(player.id))}" class="ar-athlete ${side}" data-athlete="${sideIndex * 5 + i}" aria-label="${E(title)}" title="${E(title)}"><span>${E(jerseyNumber(player))}</span></a>`);
         });
       }
     } else {

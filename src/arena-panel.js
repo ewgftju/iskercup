@@ -1,5 +1,5 @@
 import * as U from './ui.js';
-import { courtPlayers } from './league.js';
+import { courtPlayers, jerseyNumber } from './league.js';
 import { icon } from './graphics.js';
 
 const { t, E, date, stage, teamMark } = U;
@@ -47,7 +47,7 @@ export function eveningTabs(match) {
 function teamRow(match, side) {
   const key = match[side],
     team = U.league.resolve(key);
-  const mark = team ? teamMark(team) : jersey(key[0] === 'd' ? key.slice(1).padStart(2, '0') : '·');
+  const mark = team ? teamMark(team) : jersey(key[0] === 'd' && !U.league.isVacant(key) ? key.slice(1).padStart(2, '0') : '·');
   const score =
     match.status !== 'scheduled' && Array.isArray(match.score)
       ? match.score[side === 'home' ? 0 : 1]
@@ -66,6 +66,8 @@ function matchDetail(m) {
   let note = '';
   if (m.status === 'live') {
     note = [m.period ? periodLabel(m.period) : '', m.clock].filter(Boolean).join(' · ');
+  } else if (m.status === 'scheduled' && unresolved.some(U.league.isVacant)) {
+    note = t('Матчтың құрамы нақтылануда.', 'Состав участников матча уточняется.');
   } else if (m.status === 'scheduled' && unresolved.length) {
     note = unresolved.some((s) => s[0] === 'd')
       ? t('Командалардың атауы жеребеден кейін шығады.', 'До жеребьёвки показаны номера команд.')
@@ -90,6 +92,10 @@ function matchDetail(m) {
 }
 
 function seedInfo(key) {
+  if (U.league.isVacant(key)) {
+    return `<p class="ar-note">${t('Бұл орынға команда әлі бекітілген жоқ.', 'Участник на это место пока не определён.')}</p>
+      ${btnLink('#teams', t('Лига командалары', 'Команды лиги'), 'locker')}`;
+  }
   if (key[0] === 'd') {
     return `<p class="ar-note">${E(t('Жеребеден кейін ' + key.slice(1) + '-нөмірмен ойнайтын команда осында шығады.', 'После жеребьёвки здесь появится команда под номером ' + key.slice(1) + '.'))}</p>
       ${btnLink('#teams', t('Лига командалары', 'Команды лиги'), 'locker')}`;
@@ -123,7 +129,7 @@ function benchDetail(m, side) {
     ${
       team
         ? `<p class="ar-note">${players.length ? t('Маусымдық өтінім', 'Заявка на сезон') : t('Команданың өтінімі жарияланған кезде осы жерде шығады.', 'Заявка команды появится после публикации.')}</p>
-      ${players.length ? `<ul class="ar-rosterlist">${players.map((p) => `<li><a href="#player/${E(encodeURIComponent(p.id))}">${jersey(p.number ?? '·')}<span>${E(U.l(p.name))}</span>${active.has(p.id) ? `<small>${activeLabel}</small>` : ''}</a></li>`).join('')}</ul>` : ''}
+      ${players.length ? `<ul class="ar-rosterlist">${players.map((p) => `<li><a href="#player/${E(encodeURIComponent(p.id))}">${jersey(jerseyNumber(p))}<span>${E(U.l(p.name))}</span>${active.has(p.id) ? `<small>${activeLabel}</small>` : ''}</a></li>`).join('')}</ul>` : ''}
       ${btnLink('#team/' + encodeURIComponent(team.id), t('Команда парақшасы', 'Профиль команды'), 'locker')}`
         : seedInfo(key)
     }`;

@@ -2,16 +2,6 @@
 const PI = Math.PI;
 const TURN = 2 * PI;
 const STAGE_HEIGHT = [0.4, 0.62, 0.82, 1];
-const TEAM_NAMES = [
-  'ISKER',
-  'SUPROS',
-  'Барсы Атырау Фарм',
-  'EGMG',
-  'Kursai',
-  'Dostyq',
-  'Pride',
-  'Western Wolves',
-];
 const COPY = {
   kk: {
     figure: 'Кубоктың үш өлшемді үлгісі',
@@ -562,7 +552,8 @@ function backdrop(ctx, w, h, project, scale) {
 }
 function displayName(team, index, lang) {
   if (typeof team === 'string') return team;
-  if (!team) return TEAM_NAMES[index];
+  const fallback = lang === 'ru' ? 'Команда ' + (index + 1) : (index + 1) + '-команда';
+  if (!team) return fallback;
   const choices = [
     team.name?.[lang],
     team.title?.[lang],
@@ -573,7 +564,7 @@ function displayName(team, index, lang) {
     team.short,
     team.title,
   ];
-  return choices.find((name) => typeof name === 'string' && name.trim()) || TEAM_NAMES[index];
+  return choices.find((name) => typeof name === 'string' && name.trim()) || fallback;
 }
 function make(element, className, text) {
   const node = document.createElement(element);
@@ -631,7 +622,7 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
   stageField.append(stageTitle, stageButtons);
   const teamField = make('label', 'ict-field'),
     teamMenu = make('select', 'ict-team');
-  [words.all, ...TEAM_NAMES.map((_, i) => displayName(teams[i], i, lang))].forEach((name, i) => {
+  [words.all, ...teams.map((team, i) => displayName(team, i, lang))].forEach((name, i) => {
     const option = make('option', '', name);
     option.value = String(i - 1);
     teamMenu.append(option);

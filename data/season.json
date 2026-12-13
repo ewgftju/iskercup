@@ -84,15 +84,6 @@
       "url": null,
       "brand": "pride",
       "representativePlayerId": "pride-kenzhalin-nurzhan"
-    },
-    {
-      "id": "wolves",
-      "name": "Western Wolves",
-      "code": "WW",
-      "color": "#865949",
-      "type": "club",
-      "url": "https://www.instagram.com/western_wolves_kz/",
-      "brand": "wolves"
     }
   ],
   "matches": [
@@ -697,6 +688,84 @@
       "team": "dostyq",
       "name": "Максотов Аманбек",
       "number": 1
+    },
+    {
+      "id": "supros-mukhambetkaliev-bolat",
+      "team": "supros",
+      "name": "Мухамбеткалиев Болат",
+      "number": 1
+    },
+    {
+      "id": "supros-eset-aibat",
+      "team": "supros",
+      "name": "Есет Айбат",
+      "number": 4
+    },
+    {
+      "id": "supros-alamanov-erden",
+      "team": "supros",
+      "name": "Аламанов Ерден",
+      "number": 66
+    },
+    {
+      "id": "supros-ryskulov-adilet",
+      "team": "supros",
+      "name": "Рыскулов Адилет",
+      "number": 11
+    },
+    {
+      "id": "supros-lysyak-aleksandr",
+      "team": "supros",
+      "name": "Лысяк Александр",
+      "number": 88
+    },
+    {
+      "id": "supros-petrovich-evgenii",
+      "team": "supros",
+      "name": "Петрович Евгений",
+      "number": 27
+    },
+    {
+      "id": "supros-kalgimbaev-timur",
+      "team": "supros",
+      "name": "Калгимбаев Тимур",
+      "number": 7
+    },
+    {
+      "id": "supros-kuanyshev-ravil",
+      "team": "supros",
+      "name": "Куанышев Равиль",
+      "number": 5
+    },
+    {
+      "id": "supros-bauyrzhan-makhambet",
+      "team": "supros",
+      "name": "Бауыржан Махамбет",
+      "number": 22
+    },
+    {
+      "id": "supros-ibragimov-sabyrzhan",
+      "team": "supros",
+      "name": "Ибрагимов Сабыржан",
+      "number": 3
+    },
+    {
+      "id": "supros-bakytzhanuly-dias",
+      "team": "supros",
+      "name": "Бакытжанулы Диас",
+      "number": 12
+    },
+    {
+      "id": "supros-nagimov-ilyas",
+      "team": "supros",
+      "name": "Нагимов Ильяс",
+      "number": null
+    },
+    {
+      "id": "supros-gainedenov-ernar-ersinuly",
+      "team": "supros",
+      "name": "Ғайнеденов Ернар Ерсінұлы",
+      "number": 2
     }
   ],
   "media": []

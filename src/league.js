@@ -1,4 +1,7 @@
 export const ZONE = 'Asia/Atyrau';
+// A blank entry on a submitted roster is not a zero or a demo number.
+export const jerseyNumber = (player, prefix = '') =>
+  player.number == null || player.number === '' ? '#' : prefix ? prefix + player.number : player.number;
 export const STAGES = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'qf', 'sf', 'bronze', 'final'];
 export const translate = (lang, kk, ru) => (lang === 'ru' ? ru : kk);
 export const localText = (value, lang) =>
@@ -110,6 +113,12 @@ export function teamType(type, lang) {
 export function makeLeague(data) {
   const teams = new Map(data.teams.map((x) => [x.id, x])),
     matches = new Map(data.matches.map((x) => [x.id, x]));
+  // Keep the published fixtures separate from the list of confirmed clubs.
+  const slots = [...new Set(data.matches.filter(isRegular).flatMap(m => [m.home, m.away]))];
+  const vacancies = new Set(slots.filter(key => key[0] === 'd' && !teams.has(data.draw[key.slice(1)]))
+    .sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))
+    .slice(0, Math.max(0, slots.length - teams.size)));
+  const isVacant = key => vacancies.has(key) || (key[0] === 'r' && Number(key.slice(1)) > teams.size);
   function resolve(key) {
     const n = Number(key.slice(1));
     if (key[0] === 'd') return teams.get(data.draw[n]);
@@ -122,6 +131,7 @@ export function makeLeague(data) {
   function side(key, lang) {
     const team = resolve(key);
     if (team) return teamName(team, lang);
+    if (isVacant(key)) return translate(lang, 'Бос орын', 'Свободное место');
     const n = Number(key.slice(1));
     if (key[0] === 'd') return translate(lang, n + '-команда', 'Команда ' + n);
     if (key[0] === 'r') return translate(lang, n + '-орын', n + '-е место');
@@ -159,7 +169,7 @@ export function makeLeague(data) {
       return b.pts - a.pts || b.pf - b.pa - (a.pf - a.pa) || b.pf - a.pf;
     });
   }
-  return { teams, matches, resolve, side, standings };
+  return { teams, matches, resolve, side, standings, isVacant };
 }
 export function upcomingDay(matches, now = new Date()) {
   const days = [...new Set(matches.map((m) => m.date))];

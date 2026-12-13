@@ -23,7 +23,7 @@ import {
   scoreLabel,
   url,
 } from './ui.js';
-import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore } from './league.js';
+import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore, jerseyNumber } from './league.js';
 import { icon, wordmark } from './graphics.js';
 import { kitColors, kitDirectory, lockerProfile } from './kits.js';
 import { directoryFilters, positionLabel } from './players.js';
@@ -116,7 +116,7 @@ export function home() {
         </a>
         <a class="league-tile tile-cup" href="#playoffs">
           <div class="league-tile-copy">
-            <span class="league-tile-meta">${t('Плей-офф', 'Плей-офф')}${seeds.size ? ' · ' + seeds.size + ' ' + t('команда', 'команд') : ''}</span>
+            <span class="league-tile-meta">${t('Плей-офф', 'Плей-офф')}${seeds.size ? ' · ' + seeds.size + ' ' + t('орын', 'мест') : ''}</span>
             <div><h3>${t('Кубокқа жол', 'Путь к кубку')}</h3>${cupDate}</div>
           </div>
           <img class="league-tile-art" src="/assets/arena/finals-print.svg" width="320" height="320" loading="lazy" alt="">
@@ -263,7 +263,7 @@ export function teamInfo(team, inLockerRoom = false) {
               player.id === team.representativePlayerId && t('Команда өкілі', 'Представитель команды'),
             ].filter(Boolean).join(' · ');
             return `<a class="team-card" href="${E(url('player/' + encodeURIComponent(player.id), { from: inLockerRoom ? 'locker' : '' }))}">
-              <b class="club-player-number">№ ${E(player.number ?? '—')}</b>
+              <b class="club-player-number">${E(jerseyNumber(player, '№ '))}</b>
               <span><strong>${E(l(player.name))}</strong>${role ? `<small>${E(role)}</small>` : ''}</span></a>`;
           })
           .join('') +
@@ -373,8 +373,8 @@ export function playoffs() {
       '19.02 — 07.03.2027',
       t('Кубокқа жол', 'Путь к кубку'),
       t(
-        'Плей-оффқа барлық сегіз команда шығады. Әр кезеңнің тағдырын бір ойын шешеді.',
-        'В плей-офф выходят все восемь команд. На каждой стадии всё решает один матч.'
+        'Жұптар тұрақты маусымның қорытындысы бойынша анықталады. Әр кезеңде бір ойын өтеді.',
+        'Пары определятся по итогам регулярного сезона. На каждой стадии всё решает один матч.'
       )
     ) +
       '<div class="bracket-tools"><button class="btn secondary" type="button" id="bracket-angle" aria-pressed="false">' +
@@ -616,11 +616,6 @@ export function media(p) {
       block(t('Клубтардың жарияланымдары', 'Публикации клубов')) +
       '<div class="contact-actions">' +
       external('https://www.instagram.com/bcbarsy/', 'Instagram · BC Barsy', 'mini-link') +
-      external(
-        'https://www.instagram.com/western_wolves_kz/',
-        'Instagram · Western Wolves',
-        'mini-link'
-      ) +
       '</div></section>'
   );
 }

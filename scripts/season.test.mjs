@@ -9,7 +9,9 @@ import {
   dateLabel,
   arenaMatch,
   courtPlayers,
+  jerseyNumber,
 } from '../src/league.js';
+import { eveningPanel } from '../src/arena-panel.js';
 import {
   createHallCamera,
   HALL_FRAME,
@@ -261,7 +263,9 @@ test('the compact sheet frames the whole hall, and desktop keeps both dimensions
   }
 });
 test('published schedule contains one complete round robin and the supplied medal order', () => {
-  assert.equal(season.teams.length, 8);
+  const slots = new Set(season.matches.filter(isRegular).flatMap(m => [m.home, m.away]));
+  assert.equal(slots.size, 8);
+  assert.ok(season.teams.length <= slots.size);
   assert.equal(season.matches.length, 36);
   assert.equal(new Set(season.matches.map((x) => x.date)).size, 18);
   const reg = season.matches.filter(isRegular);
@@ -282,8 +286,30 @@ test('published schedule contains one complete round robin and the supplied meda
     ]
   );
 });
+test('vacant draw positions stay in the calendar but never enter the standings or team lists', () => {
+  const fixture = structuredClone(season);
+  fixture.teams = fixture.teams.slice(0, 7);
+  fixture.draw = {};
+  const league = makeLeague(fixture);
+  assert.equal(league.standings().length, 7);
+  assert.equal(league.resolve('d8'), undefined);
+  assert.equal(league.side('d8', 'ru'), 'Свободное место');
+  assert.equal(league.side('d8', 'kk'), 'Бос орын');
+  assert.equal(league.side('r8', 'ru'), 'Свободное место');
+  assert.equal(league.side('d7', 'ru'), 'Команда 7');
+  assert.match(icsFile([fixture.matches[0]], league, 'ru'), /Свободное место/);
+  setData(fixture);
+  assert.match(eveningPanel(fixture.matches[0], 'away'), /Бос орын/);
+  fixture.teams.push({ id: 'replacement', name: 'New club' });
+  assert.equal(makeLeague(fixture).side('d8', 'ru'), 'Команда 8');
+  assert.equal(makeLeague(fixture).side('r8', 'ru'), '8-е место');
+  fixture.draw[8] = 'replacement';
+  assert.equal(makeLeague(fixture).side('d8', 'ru'), 'New club');
+  setData(season);
+});
 test('draw, standings, forfeit points, confirmed seeds and progression are independent', () => {
   const s = structuredClone(season);
+  if (s.teams.length === 7) s.teams.push({ id: 'replacement', name: 'New club' });
   s.draw = {};
   s.officialOrder = [];
   s.matches = s.matches.map((x) => ({
@@ -475,10 +501,30 @@ test('Dostyq and Barsy profiles show staff, captain and player-coach without dup
   assert.match(playersPage(new URLSearchParams({team:'dostyq', q:'Исмаилов'})), /<\/span>0<\/span>/);
 });
 
-test('test rosters cover eight clubs and an official registration replaces only its own examples', () => {
+test('SUPROS registration replaces the demo roster and preserves an unassigned number', () => {
+  setData(season);
+  const club = season.teams.find(t => t.id === 'supros');
+  const players = displayRoster(season).filter(p => p.team === club.id);
+  assert.equal(players.length, 13);
+  assert.ok(players.every(p => !p.demo));
+  assert.equal(new Set(players.map(p => p.id)).size, players.length);
+  const html = teamPage(club.id);
+  for (const p of players) assert.ok(html.includes('href="#player/' + p.id + '"'));
+  assert.ok(html.includes('Ғайнеденов Ернар Ерсінұлы'));
+  const pending = players.find(p => p.name === 'Нагимов Ильяс');
+  assert.equal(jerseyNumber(pending), '#');
+  assert.equal(jerseyNumber({number:0}, '№ '), '№ 0');
+  assert.match(html, /club-player-number">#<\/b>\s*<span><strong>Нагимов Ильяс/);
+  assert.match(playersPage(new URLSearchParams({team:'supros', q:'Нагимов'})), /<\/span>#<\/span>/);
+  const kits = courtUniforms([club, null], [[pending], []]);
+  assert.equal(kits[0].numbers[0], '#');
+  for (const low of [true, false])
+    assert.ok(createAthleteMesh(low).update(samplePlay(3), kits).vertices.every(Number.isFinite));
+});
+test('test rosters cover current clubs and an official registration replaces only its own examples', () => {
   const s = { ...season, players: [] };
   const examples = displayRoster(s);
-  assert.equal(new Set(examples.map((p) => p.id)).size, 64);
+  assert.equal(new Set(examples.map((p) => p.id)).size, s.teams.length * 8);
   for (const team of s.teams) {
     const lineup = examples.filter((p) => p.team === team.id);
     assert.equal(new Set(lineup.map((p) => p.number)).size, 8);
@@ -488,7 +534,7 @@ test('test rosters cover eight clubs and an official registration replaces only 
   assert.equal(s.players.length, 0);
   s.players = [{id: 'confirmed/0', team: 'isker', name: 'Example', number: 0, position: 'PG'}];
   setData(s);
-  assert.equal(displayRoster(s).length, 57);
+  assert.equal(displayRoster(s).length, (s.teams.length - 1) * 8 + 1);
   assert.deepEqual(displayRoster(s).filter((p) => p.team === 'isker'), s.players);
   assert.doesNotMatch(teamPage('isker'), /demo-isker/);
   assert.match(teamPage('isker'), /confirmed%2F0/);
@@ -505,7 +551,8 @@ test('the directory filters bilingual names, cities and positions, paginates and
   setData({ ...season, players: [] });
   const page = (params) => playersPage(new URLSearchParams(params));
   assert.equal((page('').match(/data-roster-player=/g) || []).length, 12);
-  assert.equal((page('page=6').match(/data-roster-player=/g) || []).length, 4);
+  const total = season.teams.length * 8;
+  assert.equal((page('page=' + Math.ceil(total / 12)).match(/data-roster-player=/g) || []).length, total % 12 || 12);
   assert.equal((page('team=egmg&position=PG').match(/data-roster-player=/g) || []).length, 2);
   for (const q of ['жуматаев арман', 'Жұматаев', 'АРМАН АТЫРАУ', 'ISKER арман']) {
     assert.match(page('q=' + encodeURIComponent(q)), /data-roster-player="demo-isker-7"/);
