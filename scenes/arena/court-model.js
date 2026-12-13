@@ -20,7 +20,31 @@ const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]
 const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const unit = v => {const k=1/(Math.hypot(...v)||1);return v.map(n=>n*k);};
 
-export function createHallModel() {
+// Tone the architectural materials once, before either painter builds its buffers.
+// Team seating, players and the ball retain their own pigments in both themes.
+function nightDrawing(faces, lines) {
+  const paint = new Map();
+  function tone(hex, pen) {
+    const key = hex + pen;
+    if (paint.has(key)) return paint.get(key);
+    const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i, i + 2),16));
+    const light = (.24*r + .66*g + .1*b) / 255;
+    const t = pen ? 1-light : light ** 3;
+    const rgb = r-b > 48 ? [246,140,78] : pen
+      ? [46+186*t,66+176*t,82+171*t]
+      : [8+100*t,15+112*t,23+122*t];
+    const result = '#' + rgb.map(n => Math.round(n).toString(16).padStart(2,'0')).join('');
+    paint.set(key,result);
+    return result;
+  }
+  for (const f of faces) {
+    if (f.material === 'home' || f.material === 'away') continue;
+    f.color = f.material === 'shadow' || f.color === '#666357' ? '#03070e' : tone(f.color,false);
+  }
+  for (const l of lines) l.color = tone(l.color,true);
+}
+
+export function createHallModel(night = false) {
   const faces = [], lines = [];
   function face(points,color,options) {
     faces.push(options ? {points,color,...options} : {points,color});
@@ -351,5 +375,6 @@ export function createHallModel() {
   // End apron offers an uninterrupted sightline from the low seats opposite the scorer.
   for(const x of [-16.60,-16.48,-16.36]) line([[x,-7.1,.005],[x,7.15,.005]],'#a7a395',.67);
 
+  if (night) nightDrawing(faces,lines);
   return {faces,lines};
 }

@@ -563,3 +563,20 @@ test('the directory filters bilingual names, cities and positions, paginates and
   assert.match(playerPage('demo-egmg-0', filters), /href="#team\/egmg"/);
   setData(season);
 });
+
+test('the slate drawing preserves the 3D court, shader surfaces and team colours', () => {
+  const paper = createHallModel();
+  const slate = createHallModel(true);
+  assert.equal(slate.faces.length, paper.faces.length);
+  assert.equal(slate.lines.length, paper.lines.length);
+  for (const [index, face] of slate.faces.entries()) {
+    const original = paper.faces[index];
+    assert.deepEqual(face.points, original.points);
+    assert.equal(face.material, original.material);
+    assert.match(face.color, /^#[a-f0-9]{6}$/i);
+    if (['home', 'away'].includes(face.material)) assert.equal(face.color, original.color);
+  }
+  assert.ok(slate.lines.some((line, i) => line.color !== paper.lines[i].color));
+  assert.ok(slate.faces.some((face, i) => face.color !== paper.faces[i].color));
+  assert.deepEqual(createHallModel().lines[0], paper.lines[0]);
+});

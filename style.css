@@ -39,15 +39,15 @@
   scroll-padding-top: 16px;
 }
 :root[data-theme='dark'] {
-  --paper: #222522;
-  --ink: #f2efe3;
-  --soft: #c6c7bb;
-  --rule: #53584e;
-  --accent: #dc8d6e;
-  --action: #f0aa8d;
-  --nav: #181b18;
-  --card: #2b2e29;
-  --stamp: #373b34;
+  --paper: #10151c;
+  --ink: #f5f3ed;
+  --soft: #b4c0ce;
+  --rule: #34424f;
+  --accent: #f58c52;
+  --action: #ffac79;
+  --nav: #0c1219;
+  --card: #19222d;
+  --stamp: #283541;
   color-scheme: dark;
 }
 *,
@@ -1686,4 +1686,128 @@ main:focus {
   #mast .brand > span {
     font-size: 19px;
   }
+}
+
+/* Full-size trophy study and match details share one frame. */
+#trophy { container-type: inline-size; }
+.ict {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--card);
+}
+.ict-screen {
+  min-width: 0;
+  min-height: clamp(456px, 42cqw, 510px);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--fibre), radial-gradient(ellipse at 50% 42%, var(--card), #e8e4d6);
+}
+.ict-screen::before, .ict-screen::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  width: min(76%, 42cqw, 490px);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--soft);
+  opacity: .17;
+}
+.ict-screen::after {
+  width: min(70%, 39cqw, 456px);
+  border-style: dashed;
+  color: var(--action);
+  opacity: .32;
+}
+.ict-screen canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+  outline-offset: -4px;
+  z-index: 1;
+}
+.ict-screen canvas:active { cursor: grabbing; }
+.ict-kicker, .ict-hint, .ict-turn { position: absolute; z-index: 2; }
+.ict-kicker, .ict-hint { left: 20px; pointer-events: none; color: var(--soft); }
+.ict-kicker { top: 20px; }
+.ict-hint { bottom: 23px; font-size: .83rem; font-weight: 650; }
+.ict-turn { display: flex; gap: 6px; bottom: 12px; right: 14px; }
+.ict-turn button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  border-radius: 50%;
+  font: 1.33rem/1 system-ui, sans-serif;
+}
+.ict-turn button:hover { border-color: var(--action); color: var(--action); }
+.ict-tools {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 3.3cqw, 52px);
+  border-left: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  min-width: 0;
+}
+.ict-final { padding-bottom: 24px; margin-bottom: 23px; border-bottom: 1px solid var(--rule); }
+.ict-label, .ict-kicker {
+  text-transform: uppercase;
+  letter-spacing: .095em;
+  font: 700 .79rem/1.25 var(--annotation);
+}
+.ict-label { display: block; color: var(--action); }
+.ict-final h3 {
+  margin: 9px 0 4px;
+  font: 700 clamp(2.2rem, 3.9cqw, 3.6rem)/1 Court, sans-serif;
+  letter-spacing: -.03em;
+}
+.ict-tools p { color: var(--soft); font-size: .92rem; }
+.ict-final p::first-letter { text-transform: uppercase; }
+.ict-final a { margin-top: 18px; }
+.ict-final a::after { content: '→'; font-size: 1.2em; }
+.ict-field { display: grid; gap: 10px; }
+.ict-team {
+  width: 100%;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 10px 12px;
+  min-height: 45px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.ict-team:hover { border-color: var(--action); }
+.ict-help { margin-top: 12px; }
+.ict .cup-path { padding: 6px 0 0; border: 0; align-items: start; }
+.ict .cup-path h3 { margin-bottom: 3px; }
+@container (max-width: 760px) {
+  .ict { grid-template-columns: minmax(0, 1fr); }
+  .ict-screen { min-height: clamp(355px, 83cqw, 435px); }
+  .ict-tools { padding: 22px; border-left: none; }
+  .ict-screen::before { width: min(82%, 390px); }
+  .ict-screen::after { width: min(75%, 360px); }
+  .ict-kicker, .ict-hint { left: 13px; font-size: .72rem; }
+  .ict-kicker { top: 14px; }
+  .ict-turn { right: 9px; bottom: 8px; }
+  .ict-hint { bottom: 21px; }
+}
+@container (max-width: 350px) {
+  .ict-hint { max-width: 40%; bottom: 13px; }
 }

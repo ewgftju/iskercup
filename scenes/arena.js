@@ -121,13 +121,14 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     sheet = find('#ar-sheet'),
     legend = find('[data-legend]');
 
-  const renderer = mountHallRenderer(find('[data-model]'), () => {
+  const createRenderer = () => mountHallRenderer(find('[data-model]'), () => {
     if (!sceneFrame)
       sceneFrame = requestAnimationFrame(() => {
         sceneFrame = 0;
         drawCamera();
       });
   });
+  let renderer = createRenderer();
   const removeOrbit = mountOrbit(drawing, find('.ar-orbit'), { yaw, pitch }, (a, b) => {
     yaw = a;
     pitch = b;
@@ -402,6 +403,11 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     host.removeEventListener('change', onChange);
   }
   dispose.snapshot = () => ({ locked, matchId: match?.id, spot, yaw, pitch, closeView, demo: demo.snapshot() });
+  dispose.setTheme = () => {
+    renderer.dispose();
+    renderer = createRenderer();
+    drawCamera();
+  };
   dispose.update = () => {
     match = (locked && U.league.matches.get(match?.id)) || arenaMatch(U.season.matches);
     render();

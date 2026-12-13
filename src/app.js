@@ -29,7 +29,6 @@ function savePref(key, value) {
 }
 const queryLang = new URL(location.href).searchParams.get('lang');
 U.setLang(queryLang === 'ru' || queryLang === 'kk' ? queryLang : readPref('lang', 'kk'));
-document.documentElement.dataset.theme = readPref('theme', 'light') === 'dark' ? 'dark' : 'light';
 function route() {
   const value = location.hash.slice(1) || 'home';
   const idx = value.indexOf('?');
@@ -184,8 +183,13 @@ async function mount(page, id, token, p, savedArena) {
     element = 'trophy';
     module = await import('../scenes/trophy.js');
     fn = module.mountTrophy;
+    const final = U.season.matches.find((m) => m.stage === 'final');
     args = {
       ...options,
+      final: final && {
+        id: final.id, time: final.time,
+        date: U.date(final.date), weekday: U.date(final.date, 'weekday'),
+      },
       teams: U.season.teams.map(U.assetTeam),
       onTeam: (id) => {
         const details = document.getElementById('cup-path');
@@ -353,7 +357,10 @@ mast.addEventListener('click', (e) => {
   if (e.target.closest('button[data-theme]')) {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
+      .getPropertyValue('--paper').trim();
     savePref('theme', next);
+    disposed?.setTheme?.();
     frame(route().page);
     mast.querySelector('[data-theme]')?.focus({ preventScroll: true });
     return;

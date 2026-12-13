@@ -392,8 +392,8 @@ export function playoffs() {
       '</h3>' +
       bc(by(35)) +
       '</div></div></div></div><section class="section">' +
-      block(t('Сегіз доғадан құралған кубок', 'Кубок из восьми дуг')) +
-      '<div id="trophy"></div><div id="cup-path" aria-live="polite"></div></section>'
+      block(t('Маусым кубогы', 'Кубок сезона')) +
+      '<div id="trophy"></div></section>'
   );
 }
 export function cupPath(id) {

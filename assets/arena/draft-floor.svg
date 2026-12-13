@@ -1,6 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="2240" height="1183" viewBox="0 0 1600 845">
+     id="night" width="2240" height="1183" viewBox="0 0 1600 845">
   <title>ISKER Cup basketball floor in graphite</title>
+  <style>
+    /* The #night fragment uses the exact same FIBA paths and grain as the paper print. */
+    svg:target #apron stop { stop-color: #263646 }
+    svg:target #apron stop:first-child, svg:target #apron stop:last-child { stop-color: #192735 }
+    svg:target #maple stop:first-child { stop-color: #617485 }
+    svg:target #maple stop:nth-child(2) { stop-color: #465c71 }
+    svg:target #maple stop:last-child { stop-color: #314355 }
+    svg:target #lane stop { stop-color: #db804b; stop-opacity: .45 }
+    svg:target #lane stop:last-child { stop-opacity: .28 }
+    svg:target #margin stop { stop-color: #09131d }
+    svg:target [stroke^="#"] { stroke: #acbdc8 }
+    svg:target { --arc: #fff4df }
+    svg:target [stroke="#393b35"],
+    svg:target [stroke="#42453b"], svg:target [stroke="#515348"] { stroke: #fff4df }
+    svg:target [fill="#43463d"], svg:target [fill="#46473d"] { fill: #fff3df }
+    svg:target [fill="#a26043"] { fill: #ff9b5d }
+  </style>
   <defs>
     <linearGradient id="apron" x2=".92" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#d1d0c5"/><stop offset=".32" stop-color="#ebe8dc"/><stop offset=".7" stop-color="#eeebe0"/><stop offset="1" stop-color="#d7d5c8"/>
@@ -18,17 +35,17 @@
     <g id="court-end" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <!-- The 6.75 m arc meets the straight corners 0.9 m from the sideline. -->
       <path d="M100 92.5H249.5A337.5 337.5 0 0 1 249.5 752.5H100"
-            stroke="#363932" stroke-width="4.35"/>
+            stroke="var(--arc, #363932)" stroke-width="4.35"/>
       <path d="M100 300L254 299.84 390 300 390.12 435.8 390 545 257 544.88 100 545"
-            stroke="#44463d" stroke-width="3.1"/>
-      <path d="M390 332.5a90 90 0 0 1 0 180" stroke="#41443a" stroke-width="3.55"/>
-      <path d="M390 512.5a90 90 0 0 1 0-180" stroke="#626257" stroke-width="2.15"
+            stroke="var(--arc, #44463d)" stroke-width="3.1"/>
+      <path d="M390 332.5a90 90 0 0 1 0 180" stroke="var(--arc, #41443a)" stroke-width="3.55"/>
+      <path d="M390 512.5a90 90 0 0 1 0-180" stroke="var(--arc, #626257)" stroke-width="2.15"
             stroke-dasharray="11 7.5" stroke-dashoffset="3"/>
-      <path d="M160 358.5h18.75a64 64 0 0 1 0 128H160" stroke="#57594e" stroke-width="2.65"/>
+      <path d="M160 358.5h18.75a64 64 0 0 1 0 128H160" stroke="var(--arc, #57594e)" stroke-width="2.65"/>
       <path d="M187.5 300v-8 M227.5 300v-8 M247.5 300v-8 M290 300v-8 M332.5 300v-8
                M187.5 545v8 M227.5 545v8 M247.5 545v8 M290 545v8 M332.5 545v8"
-            stroke="#53564b" stroke-width="2.05"/>
-      <path d="M227.5 298h20 M227.5 547h20" stroke="#52554a" stroke-width="2.3"/>
+            stroke="var(--arc, #53564b)" stroke-width="2.05"/>
+      <path d="M227.5 298h20 M227.5 547h20" stroke="var(--arc, #52554a)" stroke-width="2.3"/>
     </g>
     <!-- Ghost edges from a much lighter first pencil pass. Only short portions survive. -->
     <g id="underlay" fill="none" stroke="#65675a" opacity=".49" stroke-linecap="round">

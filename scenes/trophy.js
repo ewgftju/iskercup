@@ -1,7 +1,6 @@
 /* Eight individually selectable ribbons form the season's concept trophy. */
 const PI = Math.PI;
 const TURN = 2 * PI;
-const STAGE_HEIGHT = [0.4, 0.62, 0.82, 1];
 const COPY = {
   kk: {
     figure: 'Кубоктың үш өлшемді үлгісі',
@@ -10,9 +9,11 @@ const COPY = {
     keys: 'Көріністі көрсеткі пернелерімен бұрыңыз. Home пернесі бастапқы көрініске қайтарады.',
     rotateLeft: 'Солға бұру',
     rotateRight: 'Оңға бұру',
-    stages: 'Құрастыру кезеңі',
-    parts: ['Тұрақты маусым', '1/4 финал', '1/2 финал', 'Финал'],
-    select: 'Команда доғасы',
+    select: 'Команданың жолы',
+    final: 'Финал',
+    open: 'Финал матчы',
+    time: 'Атырау уақыты',
+    help: 'Команданы таңдаңыз. Кубоктағы доғасы мен плей-оффтағы жолы белгіленеді.',
     all: 'Барлық команда',
   },
   ru: {
@@ -22,46 +23,22 @@ const COPY = {
     keys: 'Используй стрелки, чтобы повернуть кубок. Клавиша Home возвращает исходный ракурс.',
     rotateLeft: 'Повернуть влево',
     rotateRight: 'Повернуть вправо',
-    stages: 'Стадия сборки',
-    parts: ['Регулярный сезон', '1/4 финала', '1/2 финала', 'Финал'],
-    select: 'Дуга команды',
+    select: 'Путь команды',
+    final: 'Финал',
+    open: 'Финальный матч',
+    time: 'Время Атырау',
+    help: 'Выберите команду, чтобы увидеть её дугу на кубке и матчи в сетке плей-офф.',
     all: 'Все команды',
   },
 };
-const STYLE = `
-.ict{font:inherit;line-height:1.35;color:#303730;background:#f1eee3;border:1px solid #777b6f;border-radius:3px;overflow:hidden;isolation:isolate;container-type:inline-size;color-scheme:light;}
-.ict *{box-sizing:border-box;}
-.ict-screen{position:relative;width:100%;height:clamp(300px,54cqw,480px);overflow:hidden;background:#f4f1e7 url('/assets/arena/paper-fibre.svg') repeat;}
-.ict-screen canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px;}
-.ict-screen canvas:active{cursor:grabbing;}
-.ict-kicker,.ict-hint,.ict-turn{position:absolute;z-index:1;}
-.ict-kicker{top:18px;left:22px;color:#454b41;font:650 13px/1.15 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none;}
-.ict-hint{bottom:18px;left:22px;color:#4f564b;font:500 14px/1.2 system-ui,sans-serif;pointer-events:none;}
-.ict-turn{bottom:12px;right:16px;display:flex;gap:5px;}
-.ict .ict-turn button{display:grid;place-items:center;padding:0;width:40px;height:40px;border:1px solid #85877c;background:#f6f3e9;color:#343b32;border-radius:50%;font:500 20px/1 system-ui,sans-serif;cursor:pointer;}
-.ict .ict-turn button:hover{background:#e2e3d6;}
-.ict-tools{padding:16px 22px 19px;display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;align-items:flex-end;border-top:1px solid #9b9d90;background:#ebe9de;}
-.ict .ict-field{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:0;border:0;min-width:0;color:#394137;font:550 14px/1.3 system-ui,sans-serif;}
-.ict .ict-stages{display:flex;flex-wrap:wrap;gap:4px;}
-.ict .ict-stages button,.ict .ict-team{font:550 14px/1.25 system-ui,sans-serif;color:#343b33;background-color:#f8f5eb;border:1px solid #8b8d80;border-radius:2px;min-height:39px;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:normal;}
-.ict .ict-stages button{padding:7px 12px;}
-.ict .ict-stages button:hover,.ict .ict-team:hover{background-color:#e2e4d7;}
-.ict .ict-stages button[aria-pressed=true]{color:#f8f5eb;background:#343d35;border-color:#343d35;}
-.ict .ict-team{padding:7px 31px 7px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%23464d42' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px;appearance:none;max-width:100%;}
-.ict :is(canvas,button,select):focus-visible{outline:3px solid #954c29;outline-offset:2px;}
-.ict canvas:focus-visible{outline-offset:-4px;}
-.ict-access{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;}
-@container(max-width:480px){.ict-tools{padding:12px 13px 15px;gap:10px}.ict-kicker{top:13px;left:14px}.ict-hint{bottom:17px;left:14px;font-size:13px}.ict-turn{right:10px;bottom:8px}.ict .ict-stages button{padding:7px 8px}.ict .ict-field{width:100%}.ict .ict-team{width:100%}.ict-screen{height:320px}}
-@media (pointer:coarse){.ict .ict-turn button,.ict .ict-stages button,.ict .ict-team{min-height:44px}.ict .ict-turn button{width:44px}}
-`;
 /* The fourth channel is the amount of graphite wash the surface takes in shadow. */
 const palette = {
   titanium: [239, 238, 229, .85],
-  champagne: [226, 226, 216, .84],
+  champagne: [234, 211, 172, .84],
   interior: [191, 192, 181, .93],
   edge: [247, 244, 229, .53],
   steel: [188, 190, 178, .77],
-  gold: [215, 152, 104, .61],
+  gold: [226, 143, 77, .61],
   copper: [188, 108, 68, .69],
   copperReturn: [164, 109, 82, .82],
   seam: [64, 56, 47, .21],
@@ -88,7 +65,7 @@ const unit = (a) => {
 const radial = (r, y, a) => [r * Math.sin(a), y, r * Math.cos(a)];
 const smooth = (t) => t * t * (3 - 2 * t);
 
-function sculpture(growth) {
+function sculpture() {
   const faces = [];
   let ribbon = -1;
   function face(points, outward, material) {
@@ -152,10 +129,10 @@ function sculpture(growth) {
       const r =
         0.223 -
         0.074 * Math.sin(PI * clamp(t / 0.34)) +
-        0.88 * smooth(t) * (0.79 + 0.21 * growth) +
+        0.88 * smooth(t) +
         (0.019 + 0.052 * t) * crown +
         (inner ? -.038 - lift : lift);
-      const y = 0.747 + 2.15 * growth * t + (0.116 * u - 0.074 * u * u) * t * t * t;
+      const y = 0.747 + 2.15 * t + (0.116 * u - 0.074 * u * u) * t * t * t;
       return radial(r, y, a);
     }
     // Engraving belongs to the bent sheet, so its pitch follows the metal during rotation.
@@ -217,8 +194,8 @@ function sculpture(growth) {
     }
   }
   ribbon = -1;
-  const cy = .78 + 2.31 * growth,
-    radius = .18 + .22 * growth;
+  const cy = 3.09,
+    radius = .4;
   // The bronze basketball is carried by an internal stem above the open crown.
   lathe(
     [
@@ -296,8 +273,7 @@ const rim = unit([.70, .48, -.69]);
 const graphite = [53, 56, 51];
 const accentFor = (material) => selectedPigment[material] || material;
 // Smooth normals and a true depth buffer preserve the thin seams and the
-// engraved marks across the curved strips. Each vertex has two poses; the
-// real sheet profile is linear between them, so stage changes stay fluid.
+// engraved marks across the curved strips.
 function roundedCorners(faces) {
   const neighbors = new Map();
   function keyFor(p, face) {
@@ -335,17 +311,17 @@ function trophyRenderer() {
     });
   if (!gl) return null;
   const vs = `
-    attribute vec3 smallPos,fullPos,smallNormal,fullNormal;
+    attribute vec3 fullPos,fullNormal;
     attribute vec4 material,accent;
     attribute float ribbon;
     uniform vec4 orbit;
     uniform vec3 lens;
-    uniform float assembly,team;
+    uniform float team;
     varying vec3 position,normal;
     varying vec4 finish;
     void main(){
-      position=mix(smallPos,fullPos,assembly);
-      normal=normalize(mix(smallNormal,fullNormal,assembly));
+      position=fullPos;
+      normal=fullNormal;
       finish=team>=0. && abs(team-ribbon)<.1 ? accent : material;
       vec3 rel=position-vec3(0.,lens.z,0.);
       float side=rel.x*orbit.y-rel.z*orbit.x,forward=rel.x*orbit.x+rel.z*orbit.y;
@@ -366,7 +342,9 @@ function trophyRenderer() {
       float wash=.57*finish.a*(1.-smoothstep(.045,.93,light));
       float contour=.74*(1.-smoothstep(.025,.23,facing));
       float pencil=wash+(1.-wash)*contour;
-      gl_FragColor=vec4(mix(finish.rgb,vec3(${graphite.map(x=>(x/255).toFixed(6)).join(',')}),pencil),1.);
+      vec3 body=mix(finish.rgb,vec3(${graphite.map(x=>(x/255).toFixed(6)).join(',')}),pencil);
+      float spec=pow(max(0.,dot(n,normalize(v+vec3(${key.join(',')})))),32.);
+      gl_FragColor=vec4(body+vec3(1.,.92,.78)*spec*.39*finish.a,1.);
     }`;
   const shaders = [],
     program = gl.createProgram();
@@ -389,10 +367,8 @@ function trophyRenderer() {
     return null;
   }
   shaders.forEach((s) => gl.deleteShader(s));
-  const small = sculpture(STAGE_HEIGHT[0]),
-    full = sculpture(1),
-    aNormals = roundedCorners(small),
-    bNormals = roundedCorners(full),
+  const full = sculpture(),
+    normals = roundedCorners(full),
     data = [];
   for (let i = 0; i < full.length; i++) {
     const f = full[i],
@@ -400,10 +376,8 @@ function trophyRenderer() {
     const inds = f.points.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2];
     for (const j of inds)
       data.push(
-        ...small[i].points[j],
         ...f.points[j],
-        ...aNormals[i][j],
-        ...bNormals[i][j],
+        ...normals[i][j],
         m[0] / 255,
         m[1] / 255,
         m[2] / 255,
@@ -419,11 +393,10 @@ function trophyRenderer() {
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  const stride = 3 + 3 + 4 + 4 + 1;
   let offset = 0;
   for (const [name, size] of [
-    ['smallPos', 3],
     ['fullPos', 3],
-    ['smallNormal', 3],
     ['fullNormal', 3],
     ['material', 4],
     ['accent', 4],
@@ -431,21 +404,20 @@ function trophyRenderer() {
   ]) {
     const at = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, size, gl.FLOAT, false, 84, 4 * offset);
+    gl.vertexAttribPointer(at, size, gl.FLOAT, false, stride * 4, 4 * offset);
     offset += size;
   }
   const uni = (name) => gl.getUniformLocation(program, name);
   const angle = uni('orbit'),
     lens = uni('lens'),
-    percent = uni('assembly'),
     team = uni('team'),
     uEye = uni('eye'),
-    count = data.length / 21;
+    count = data.length / stride;
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.clearColor(0, 0, 0, 0);
   return {
-    draw(ctx, width, height, canvasWidth, canvasHeight, yaw, pitch, growth, selected, projection) {
+    draw(ctx, width, height, canvasWidth, canvasHeight, yaw, pitch, selected, projection) {
       if (gl.isContextLost()) return false;
       if (target.width !== canvasWidth || target.height !== canvasHeight) {
         target.width = canvasWidth;
@@ -461,7 +433,6 @@ function trophyRenderer() {
         projection.centerHeight
       );
       gl.uniform3fv(uEye, projection.eye);
-      gl.uniform1f(percent, (growth - STAGE_HEIGHT[0]) / (1 - STAGE_HEIGHT[0]));
       gl.uniform1f(team, selected);
       gl.drawArrays(gl.TRIANGLES, 0, count);
       ctx.drawImage(target, 0, 0, width, height);
@@ -480,13 +451,17 @@ function finish(n, view, material) {
   const wash = .57 * base[3] * (1 - smooth(clamp((lighting - .045) / .885)));
   const contour = .74 * (1 - smooth(clamp((dot(n, view) - .025) / .205)));
   const pencil = wash + (1 - wash) * contour;
-  const color = graphite.map((ink, i) => Math.round(base[i] + (ink - base[i]) * pencil));
+  const half = unit(view.map((v,i) => v + key[i]));
+  const spec = Math.max(0, dot(n, half)) ** 32 * .39 * base[3];
+  const color = graphite.map((ink, i) =>
+    Math.round(base[i] + (ink - base[i]) * pencil + [255,235,199][i] * spec)
+  );
   return `rgb(${color.join(',')})`;
 }
-function makeProjection(width, height, yaw, pitch, growth) {
+function makeProjection(width, height, yaw, pitch) {
   const dist = 7,
-    cy = 1.42 + .29 * growth,
-    scale = Math.min(width * 0.33, height * .248),
+    cy = 1.71,
+    scale = Math.min(width * .33, height * (width < 490 ? .209 : .236)),
     ax = Math.sin(yaw),
     az = Math.cos(yaw),
     s = Math.sin(pitch),
@@ -503,6 +478,7 @@ function makeProjection(width, height, yaw, pitch, growth) {
   return { project, eye, scale, centerHeight: cy };
 }
 function backdrop(ctx, w, h, project, scale) {
+  const dark = document.documentElement.dataset.theme === 'dark';
   ctx.clearRect(0, 0, w, h);
   const [bx, by] = project([0, 0, 0]);
   ctx.save();
@@ -526,7 +502,7 @@ function backdrop(ctx, w, h, project, scale) {
     ctx.stroke();
   }
   // These ground-plane pencil marks rotate with the cast shadow and the foot.
-  ctx.strokeStyle = 'rgba(67,73,59,.36)';
+  ctx.strokeStyle = dark ? '#96afc454' : 'rgba(67,73,59,.36)';
   ctx.lineWidth = .8;
   for (let i = -13; i <= 13; i++) {
     const v = i / 14, u = .74 * Math.sqrt(1 - v * v);
@@ -534,7 +510,7 @@ function backdrop(ctx, w, h, project, scale) {
     const x = .35 + .88 * v, z = -.12 + .18 * v;
     stroke([x - .41 * u, 0, z - u], [x + .41 * u + j, 0, z + u + j]);
   }
-  ctx.strokeStyle = 'rgba(100,103,87,.34)';
+  ctx.strokeStyle = dark ? '#a4bed363' : 'rgba(100,103,87,.34)';
   ctx.lineWidth = .65;
   stroke([-1.42, 0, 0], [-.91, 0, 0]);
   stroke([.92, 0, 0], [1.49, 0, 0]);
@@ -573,15 +549,13 @@ function make(element, className, text) {
   return node;
 }
 
-export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
+export function mountTrophy(root, { lang = 'kk', teams = [], final, onTeam } = {}) {
   const words = COPY[lang] || COPY.kk;
   const scene = make('section', 'ict'),
-    style = make('style'),
     screen = make('div', 'ict-screen'),
     canvas = make('canvas'),
     turn = make('div', 'ict-turn'),
     controls = make('div', 'ict-tools');
-  style.textContent = STYLE;
   scene.setAttribute('aria-label', words.figure);
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
@@ -606,20 +580,18 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
     make('span', 'ict-hint', words.hint),
     turn
   );
-  const stageField = make('div', 'ict-field'),
-    stageTitle = make('span', '', words.stages),
-    stageButtons = make('div', 'ict-stages');
-  stageButtons.setAttribute('role', 'group');
-  stageButtons.setAttribute('aria-label', words.stages);
-  const stages = words.parts.map((name, i) => {
-    const b = make('button', '', name);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(i === 3));
-    b.addEventListener('click', () => setStage(i));
-    stageButtons.append(b);
-    return b;
-  });
-  stageField.append(stageTitle, stageButtons);
+  if (final) {
+    const match = make('div', 'ict-final');
+    const game = make('a', 'btn primary', words.open);
+    game.href = '#match/' + final.id;
+    match.append(
+      make('span', 'ict-label', words.final),
+      make('h3', '', final.date + ' · ' + final.time),
+      make('p', '', final.weekday + ' · ' + words.time),
+      game
+    );
+    controls.append(match);
+  }
   const teamField = make('label', 'ict-field'),
     teamMenu = make('select', 'ict-team');
   [words.all, ...teams.map((team, i) => displayName(team, i, lang))].forEach((name, i) => {
@@ -627,13 +599,17 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
     option.value = String(i - 1);
     teamMenu.append(option);
   });
-  teamField.append(make('span', '', words.select), teamMenu);
-  controls.append(stageField, teamField);
-  scene.append(style, screen, controls);
+  teamField.append(make('span', 'ict-label', words.select), teamMenu);
+  const path = make('div', 'ict-route');
+  path.id = 'cup-path';
+  path.setAttribute('aria-live', 'polite');
+  const help = make('p', 'ict-help', words.help);
+  controls.append(teamField, help, path);
+  scene.append(screen, controls);
   root.replaceChildren(scene);
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    for (const el of [...stages, ...rotateButtons, teamMenu]) el.disabled = true;
+    for (const el of [...rotateButtons, teamMenu]) el.disabled = true;
     return () => scene.remove();
   }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -644,28 +620,13 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
     renderer = null;
   }
   let selected = -1,
-    growth = 1,
     faces = null,
-    stage = 3,
     frame = 0,
     dead = false,
-    drag = null,
-    transition = null;
+    drag = null;
   let yaw = -0.24,
     pitch = 0.21,
     yawMotion = null;
-  function setStage(next) {
-    if (stage === next) return;
-    stage = next;
-    stages.forEach((b, i) => b.setAttribute('aria-pressed', String(i === stage)));
-    transition = {
-      from: growth,
-      to: STAGE_HEIGHT[stage],
-      start: performance.now(),
-      duration: reduce.matches ? 0 : 460,
-    };
-    schedule();
-  }
   function setYaw(target) {
     yawMotion = {
       from: yaw,
@@ -677,6 +638,7 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
   }
   teamMenu.addEventListener('change', () => {
     selected = Number(teamMenu.value);
+    help.hidden = selected >= 0;
     onTeam?.(teams[selected]?.id || null);
     if (selected >= 0) {
       const to = (selected * TURN) / 8 + 0.16;
@@ -731,12 +693,6 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
   function draw(now) {
     frame = 0;
     if (dead) return;
-    if (transition) {
-      const t = transition.duration ? clamp((now - transition.start) / transition.duration) : 1;
-      growth = transition.from + (transition.to - transition.from) * smooth(t);
-      faces = null;
-      if (t === 1) transition = null;
-    }
     if (yawMotion) {
       const t = yawMotion.duration ? clamp((now - yawMotion.start) / yawMotion.duration) : 1;
       yaw = yawMotion.from + (yawMotion.to - yawMotion.from) * smooth(t);
@@ -753,11 +709,11 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
       canvas.height = bh;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const projection = makeProjection(w, h, yaw, pitch, growth),
+    const projection = makeProjection(w, h, yaw, pitch),
       { project, eye, scale } = projection;
     backdrop(ctx, w, h, project, scale);
-    if (!renderer?.draw(ctx, w, h, bw, bh, yaw, pitch, growth, selected, projection)) {
-      faces ||= sculpture(growth);
+    if (!renderer?.draw(ctx, w, h, bw, bh, yaw, pitch, selected, projection)) {
+      faces ||= sculpture();
       const projected = new Map(),
         drawn = [];
       for (const f of faces) {
@@ -815,16 +771,18 @@ export function mountTrophy(root, { lang = 'kk', teams = [], onTeam } = {}) {
       ctx.fillText('I S K E R   C U P', 62, -3);
       ctx.restore();
     }
-    if (transition || yawMotion) schedule();
+    if (yawMotion) schedule();
   }
   const observer = new ResizeObserver(schedule);
   observer.observe(screen);
   schedule();
-  return () => {
+  function dispose() {
     dead = true;
     observer.disconnect();
     if (frame) cancelAnimationFrame(frame);
     renderer?.release();
     scene.remove();
-  };
+  }
+  dispose.setTheme = schedule;
+  return dispose;
 }

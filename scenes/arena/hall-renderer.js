@@ -238,13 +238,13 @@ function sheet(w, h) {
   c.height = h;
   return c;
 }
-function display(text, kind) {
+function display(text, kind, night) {
   const c = sheet(kind === 'branding' ? 640 : 400, 112),
     d = c.getContext('2d');
   if (!d) return c;
-  d.fillStyle = kind === 'branding' ? '#ddd9c9' : '#343631';
+  d.fillStyle = night ? '#101925' : kind === 'branding' ? '#ddd9c9' : '#343631';
   d.fillRect(0, 0, c.width, c.height);
-  d.fillStyle = kind === 'branding' ? '#414139' : '#f6ecd4';
+  d.fillStyle = night ? '#ffae6b' : kind === 'branding' ? '#414139' : '#f6ecd4';
   d.textAlign = 'center';
   d.textBaseline = 'middle';
   d.font = kind === 'branding' ? 'bold 49px system-ui,sans-serif' : 'bold 81px monospace';
@@ -255,15 +255,15 @@ function display(text, kind) {
   }
   return c;
 }
-function initialFloor() {
+function initialFloor(night) {
   const c = sheet(640, 338),
     d = c.getContext('2d');
   if (!d) return c;
-  d.fillStyle = '#d1cfc0';
+  d.fillStyle = night ? '#243342' : '#d1cfc0';
   d.fillRect(0, 0, 640, 338);
-  d.fillStyle = '#f4f2e9';
+  d.fillStyle = night ? '#4a6074' : '#f4f2e9';
   d.fillRect(40, 19, 560, 300);
-  d.strokeStyle = '#42433b';
+  d.strokeStyle = night ? '#f4e9d6' : '#42433b';
   d.lineWidth = 2;
   d.strokeRect(40, 19, 560, 300);
   d.beginPath();
@@ -274,7 +274,7 @@ function initialFloor() {
   d.arc(320, 169, 36, 0, Math.PI * 2);
   d.stroke();
   for (const side of [40, 484]) {
-    d.fillStyle = '#e3e0d4';
+    d.fillStyle = night ? '#795d50' : '#e3e0d4';
     d.fillRect(side, 120, 116, 98);
     d.strokeRect(side, 120, 116, 98);
   }
@@ -282,13 +282,14 @@ function initialFloor() {
 }
 
 export function mountHallRenderer(host, invalidate) {
-  const model = createHallModel(),
+  const night = document.documentElement.dataset.theme === 'dark',
+    model = createHallModel(night),
     shadows = createContactShadows(),
     surfaces = {
-      floor: initialFloor(),
-      board: display('ISKER', 'board'),
-      branding: display('ISKER CUP  /  ATYRAU', 'branding'),
-      clock: display('– –', 'clock'),
+      floor: initialFloor(night),
+      board: display('ISKER', 'board', night),
+      branding: display('ISKER CUP  /  ATYRAU', 'branding', night),
+      clock: display('– –', 'clock', night),
     };
   let canvas, athletes, geometry, lastPlay, lastKits,
     paint,
@@ -340,14 +341,14 @@ export function mountHallRenderer(host, invalidate) {
     paint?.setTexture?.('floor', image);
     invalidate();
   };
-  image.src = '/assets/arena/draft-floor.svg';
+  image.src = '/assets/arena/draft-floor.svg' + (night ? '#night' : '');
   const sizeObserver = new ResizeObserver(invalidate);
   sizeObserver.observe(host);
   function render(camera, frame, state, play, kits) {
     if (dead || !paint) return;
     if (state.score !== score) {
       score = state.score;
-      surfaces.board = display(score, 'board');
+      surfaces.board = display(score, 'board', night);
       paint.setTexture?.('board', surfaces.board);
     }
     const ratio = Math.min(Math.max(1.5, devicePixelRatio || 1), 2, 1700 / Math.max(host.clientWidth, 1));
