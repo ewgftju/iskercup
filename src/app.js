@@ -90,7 +90,10 @@ function frame(page) {
   const brand =
     '<a class="brand" href="#home" aria-label="ISKER Cup · ' +
     n.home +
-    '"><img width="40" height="40" src="/assets/mark.svg" alt=""><span>ISKER CUP<small>ATYRAU BASKETBALL</small></span></a>';
+    '"><svg viewBox="0 0 812 200" fill="currentColor" fill-rule="evenodd" aria-hidden="true">' +
+    '<use class="brand-ball" href="/assets/isker-cup.svg#emblem"/>' +
+    '<use class="brand-name" href="/assets/isker-cup.svg#name"/>' +
+    '<use class="brand-city" href="/assets/isker-cup.svg#city"/></svg></a>';
   const nav = ['calendar', 'teams', 'players', 'standings', 'playoffs', 'media', 'about']
     .map((k) => navLink(k, n[k], active))
     .join('');

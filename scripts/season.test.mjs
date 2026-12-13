@@ -351,6 +351,19 @@ test('draw, standings, forfeit points, confirmed seeds and progression are indep
   assert.equal(L.resolve('w33').id, ids[0]);
   assert.equal(L.resolve('l33').id, ids[3]);
 });
+test('the court and favicon carry the same emblem and the ticket can draw its paths directly', async () => {
+  const asset = name => readFile(new URL('../assets/' + name + '.svg', import.meta.url), 'utf8');
+  const [logo, icon, floor, stacked] = await Promise.all(
+    ['isker-cup', 'mark', 'arena/draft-floor', 'wordmark'].map(asset)
+  );
+  const emblem = logo.match(/<path id="emblem" d="([^"]+)"/)?.[1];
+  assert.ok(emblem && icon.includes(emblem) && floor.includes(emblem));
+  for (const id of ['name', 'city']) assert.ok(logo.includes('id="' + id + '"'));
+  // Path2D in the ticket export reads only the outlines, without SVG transforms or fonts.
+  assert.match(stacked, /<g id="wordmark"/);
+  assert.match(stacked, /<path d="M/);
+  assert.doesNotMatch(stacked, /transform=|<text|<image|<use/);
+});
 test('ticket is local to Atyrau and contains both events for the evening', () => {
   const s = structuredClone(season);
   s.draw = {};

@@ -126,12 +126,9 @@ function loadMark(doc) {
     const response = await win.fetch(new URL('/assets/wordmark.svg', doc.baseURI));
     if (!response.ok) return null;
     const svg = new win.DOMParser().parseFromString(await response.text(), 'image/svg+xml');
-    const group = svg.querySelector('symbol#wordmark g');
+    const group = svg.querySelector('#wordmark');
     if (!group) return null;
-    return {
-      transform: group.getAttribute('transform') || '',
-      shapes: [...group.querySelectorAll('path')].map((p) => p.getAttribute('d')),
-    };
+    return [...group.querySelectorAll('path')].map((p) => p.getAttribute('d'));
   })().catch(() => null);
   marks.set(doc, request);
   return request;
@@ -154,7 +151,7 @@ async function posterResources(doc) {
       loadMark(doc),
     ]);
     return wordmark.status === 'fulfilled' && wordmark.value && win.Path2D
-      ? wordmark.value.shapes.map((shape) => new win.Path2D(shape))
+      ? wordmark.value.map((shape) => new win.Path2D(shape))
       : [];
   })();
   resources.set(doc, result);
@@ -282,7 +279,6 @@ function paintPoster(canvas, info, mark) {
     ctx.save();
     ctx.translate(62, 43);
     ctx.scale(1.01, 1.01);
-    ctx.transform(1, 0, -Math.tan((5 * Math.PI) / 180), 1, 6, 2);
     ctx.fillStyle = cream;
     for (const p of mark) ctx.fill(p, 'evenodd');
     ctx.restore();
@@ -419,11 +415,10 @@ export function mountTicket(
   loadMark(doc).then((mark) => {
     if (!mark || !root.contains(host)) return;
     const group = vector('g', {
-      transform: mark.transform,
       fill: 'currentColor',
       'fill-rule': 'evenodd',
     });
-    for (const path of mark.shapes) group.append(vector('path', { d: path }));
+    for (const path of mark) group.append(vector('path', { d: path }));
     logo.replaceChildren(group);
   });
   const art = vector('svg', { class: 'art', viewBox: '0 0 110 110', 'aria-hidden': 'true' });
