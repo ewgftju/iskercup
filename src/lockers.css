@@ -1,12 +1,45 @@
+/* The directory and the standalone team portrait use the same materials. */
+.locker-room, .club-locker {
+  --case: linear-gradient(#fff8eb, #d8c6ad 10px, #b7a48c 26px, #d0bfa8 97%, #ae997f);
+  --frame: linear-gradient(110deg, #ebddc6, #c4ae91 42%, #ad9474);
+  --rim: #917e68;
+  --glint: #fffaeb;
+  --plate: #fcfaf3;
+  --veneer: #bca688;
+  --finish: color-dodge;
+  --light: linear-gradient(117deg, #fffbec36, transparent 47%, #68371118);
+  --vent: #644b37;
+  --grip: #80634b;
+  --spill: #ffe3b23d;
+  --ceiling: #6e3b153b;
+  --lamp: #fff1bf24;
+  --bench: #5e35152b;
+}
+:root[data-theme='dark'] :is(.locker-room, .club-locker) {
+  --case: linear-gradient(#354351, #17212c 10px, #0b1119 26px, #0e161f 97%, #263440);
+  --frame: linear-gradient(110deg, #41505c, #14202a 42%, #303c49);
+  --rim: #060b11;
+  --glint: #647684;
+  --plate: #1d2a37;
+  --veneer: #2a3744;
+  --finish: luminosity;
+  --light: linear-gradient(117deg, #a6d0ff1f, transparent 47%, #02091455);
+  --vent: #080e14;
+  --grip: #536778;
+  --spill: #080e1ad9;
+  --ceiling: #070d19b0;
+  --lamp: #ffc67766;
+  --bench: #07102085;
+}
 .locker-room {
   position: relative;
   isolation: isolate;
   margin: 0 0 clamp(38px, 6vw, 84px);
   padding: clamp(15px, 2vw, 30px) clamp(7px, 1.2vw, 19px) clamp(18px, 2.2vw, 34px);
-  border: 1px solid #2a2724;
+  border: 1px solid var(--rim);
   border-radius: 5px;
-  background: linear-gradient(180deg, #534c42 0, #292724 9px, #181817 26px, #22201d 96%, #35322c);
-  box-shadow: inset 0 1px 1px #b8aa92, 0 13px 32px #191b1d28;
+  background: var(--case);
+  box-shadow: inset 0 1px 1px var(--glint), 0 13px 32px #10141c26;
 }
 .locker-room::before,
 .locker-room::after {
@@ -14,7 +47,8 @@
   position: absolute;
   inset: 7px 1.2% auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #94887794 22%, #b1a59292 60%, transparent);
+  background: linear-gradient(90deg, transparent, var(--glint) 40% 60%, transparent);
+  opacity: .6;
 }
 .locker-room::after {
   inset: auto 1.2% 8px;
@@ -37,8 +71,8 @@
   min-width: 0;
   padding: clamp(3px, .4vw, 6px);
   color: #fff6e9;
-  background: linear-gradient(100deg, #453e35 0%, #28251f 1.8%, #131412 49%, #3a352c 99%);
-  box-shadow: inset 1px 1px 1px #8b8171, inset -1px -2px 1px #0a0b0a, 0 4px 6px #07080678;
+  background: var(--frame);
+  box-shadow: inset 1px 1px 1px var(--glint), inset -1px -2px 1px var(--rim), 0 3px 5px #0708064d;
 }
 .locker-choice {
   display: flex;
@@ -51,27 +85,28 @@
 .locker-choice .locker-well { flex: none; width: 100%; }
 .locker-choice:focus-visible {
   z-index: 1;
-  outline: 3px solid #ffcc84;
+  outline: 3px solid var(--action);
   outline-offset: 2px;
 }
 .locker-nameplate {
+  --plate-line: var(--club-color);
   position: relative;
   display: grid;
   place-items: center;
   min-height: clamp(44px, 4.5vw, 64px);
   margin: 0 0 4px;
   padding: 6px 17px 8px;
-  color: #fff7e9;
-  background: #252623;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--club-color) 24%, #272623), #20211f 80%);
-  box-shadow: inset 0 1px 0 #9a968d65, inset 0 -3px 0 var(--club-edge), 0 1px 2px #050505;
+  color: var(--ink);
+  background: var(--plate);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--club-color) 12%, var(--plate)), var(--plate) 80%);
+  box-shadow: inset 0 1px var(--glint), inset 0 -3px var(--plate-line), 0 1px 2px var(--rim);
   font: 700 clamp(1.15rem, 2vw, 1.85rem)/1.04 Court, Impact, sans-serif;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: .035em;
-  text-shadow: 0 1px 2px #0009;
   overflow-wrap: anywhere;
 }
+:root[data-theme='dark'] .locker-nameplate { --plate-line: var(--club-edge); }
 .locker-nameplate::before,
 .locker-nameplate::after {
   content: '';
@@ -82,7 +117,7 @@
   height: 4px;
   border-radius: 50%;
   background: linear-gradient(130deg,#aaa69c 0 45%,#555148 50% 63%,#8d887a 76%);
-  box-shadow: 0 1px 1px #090907;
+  box-shadow: 0 1px 1px var(--rim);
 }
 .locker-nameplate::after {
   right: 6px;
@@ -111,14 +146,51 @@
   object-fit: cover;
   transform-origin: 50% 43%;
 }
+/* Light the sides, spotlight and seat without tinting the team's shirt. */
+.locker-interior::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 23% 13% at 50% 3.5%, #fff9e4, var(--lamp) 32%, transparent),
+    linear-gradient(90deg, var(--spill), transparent 21% 79%, var(--spill)),
+    linear-gradient(var(--ceiling), transparent 16% 82%, var(--bench));
+  box-shadow: inset 0 2px 8px #110d093b;
+}
+.locker-bay[data-detail='true'] .locker-interior::after { opacity: 0; }
 .locker-door {
   transform-origin: left center;
   transform: rotateY(0);
   backface-visibility: hidden;
-  background: #39332b url('/assets/locker-room/door.webp') center / 100% 100% no-repeat;
-  box-shadow: inset 1px 0 0 #c0ad8f66, inset -2px 0 1px #151411, 3px 0 5px #21150994;
+  /* Sample only the uninterrupted wood, so metal parts retain their contrast. */
+  background: var(--light), url('/assets/locker-room/door.webp') var(--grain, 10% 50%) / 136% 138% no-repeat var(--veneer);
+  background-blend-mode: normal, var(--finish);
+  box-shadow: inset 0 0 0 1px var(--rim), inset 2px 2px 1px var(--glint),
+    inset -2px -2px 2px #16100855, 3px 0 5px #21150994;
   transition: transform 620ms cubic-bezier(.27,.76,.21,1);
   pointer-events: none;
+}
+.locker-choice:nth-child(even) { --grain: 22% 59%; }
+.locker-choice:nth-child(3n) { --grain: 5% 41%; }
+.locker-door::before {
+  content: '';
+  position: absolute;
+  inset: 5.5% 34%;
+  --slots: repeating-linear-gradient(#130f0a 0%, var(--vent) 8%, transparent 9% 20%);
+  background:
+    var(--slots) top / 100% 6.6% no-repeat,
+    var(--slots) bottom / 100% 6.6% no-repeat;
+  filter: drop-shadow(0 1px var(--glint));
+}
+.locker-door::after {
+  content: '';
+  position: absolute;
+  inset: 30% 14% 30% auto;
+  width: 4%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #17171a, var(--grip));
+  box-shadow: inset 1px 3px 3px #040508c9, 0 1px 1px var(--glint), 0 0 0 1px var(--grip);
 }
 .locker-shade {
   background: linear-gradient(95deg,#161008a8,#160c016e 63%,#1d110e70);
@@ -178,7 +250,7 @@
 .club-locker .locker-bay {
   padding: 7px;
   border-radius: 4px;
-  box-shadow: inset 1px 1px 1px #8b8171, 0 8px 25px #17171130;
+  box-shadow: inset 1px 1px 1px var(--glint), 0 8px 25px #17171130;
 }
 .club-locker .locker-photo { transition: transform 260ms ease; }
 .club-locker [data-detail='true'] .locker-photo { transform: scale(1.55); }
@@ -188,7 +260,7 @@
   justify-content: flex-end;
   padding: 10px;
   background: transparent;
-  color: #fff4dd;
+  color: var(--ink);
   border: 0;
   cursor: pointer;
   font: 650 .84rem/1.2 Open, sans-serif;
@@ -198,9 +270,10 @@
   align-items: center;
   gap: 7px;
   padding: 8px 10px;
-  border: 1px solid #d9cebc70;
+  border: 1px solid var(--rule);
   border-radius: 4px;
-  background: #171814e6;
+  background: var(--card);
+  box-shadow: 0 2px 5px #10141d4d;
 }
 .locker-switch:focus-visible { outline-offset: -4px; }
 .locker-caption {
