@@ -105,7 +105,10 @@ export function patchMatch(season, id, patch) {
         next.quarters.reduce((s, q) => s + q[1], 0) === next.score[1]),
     'Quarter totals must match the final score'
   );
-  Object.assign(m, next);
+  if (JSON.stringify(m) !== JSON.stringify(next)) {
+    Object.assign(m, next);
+    season.revision = (season.revision ?? 0) + 1;
+  }
   return season;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -1,6 +1,6 @@
 import * as U from './ui.js';
 import * as V from './views.js';
-import { icsFile } from './league.js';
+import { acceptsSeason, icsFile } from './league.js';
 import { icon } from './graphics.js';
 import { pageMotion } from './motion.js';
 import { playersPage, mountDirectory, positionLabel, teamRole } from './players.js';
@@ -408,10 +408,14 @@ async function refresh(initial = false) {
   if (loading || (document.hidden && !initial)) return;
   loading = true;
   try {
-    const endpoint = initial ? '/data/season.json' : '/api/season';
-    const res = await fetch(endpoint, { cache: 'no-cache' });
+    const endpoint = initial ? '/data/season.json' : '/api/season?window=' + Math.floor(Date.now() / 30000);
+    const res = await fetch(endpoint, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    if (!acceptsSeason(U.season, data)) {
+      if (route().page === 'home') disposed?.followClock?.();
+      return;
+    }
     const signature = JSON.stringify(data);
     if (signature === dataSignature) {
       if (route().page === 'home') disposed?.followClock?.();

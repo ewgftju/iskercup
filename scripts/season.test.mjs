@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   makeLeague,
+  acceptsSeason,
   icsFile,
   isRegular,
   upcomingDay,
@@ -28,6 +29,21 @@ import { playersPage, coachingStaff, teamRole } from '../src/players.js';
 import { playerPage, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
+test('a delayed poll cannot revert a submitted roster or newer match data', () => {
+  const old = structuredClone(season);
+  delete old.revision;
+  old.players = old.players.filter(p => p.team !== 'egmg');
+  assert.equal(acceptsSeason(season, old), false);
+  assert.equal(acceptsSeason(null, season), true);
+  const fresh = structuredClone(season);
+  const update = {status:'live', score:[2, 0]};
+  patchMatch(fresh, 1, update);
+  assert.equal(fresh.revision, season.revision + 1);
+  assert.equal(acceptsSeason(season, fresh), true);
+  assert.equal(acceptsSeason(fresh, season), false);
+  patchMatch(fresh, 1, update);
+  assert.equal(fresh.revision, season.revision + 1);
+});
 test('publishing a substitution updates one bench atomically and accepts a withdrawn lineup', () => {
   const s = structuredClone(season);
   const [a, b] = s.teams;

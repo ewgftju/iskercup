@@ -1,4 +1,9 @@
 export const ZONE = 'Asia/Atyrau';
+// A cached live response can lag behind the roster included in a new deployment.
+export function acceptsSeason(current, incoming) {
+  return !current || (current.season === incoming.season &&
+    (incoming.revision ?? 0) >= (current.revision ?? 0));
+}
 // A blank entry on a submitted roster is not a zero or a demo number.
 export const jerseyNumber = (player, prefix = '') =>
   player.number == null || player.number === '' ? '#' : prefix ? prefix + player.number : player.number;
