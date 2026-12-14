@@ -63,6 +63,12 @@ export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
     tx + scale * dot(right, x, z, h),
     ty + scale * dot(down, x, z, h),
   ];
+  function closeFrame(focus, compact) {
+    const [cx, cy] = project(...focus);
+    const width = compact ? 342 : 372;
+    const height = width * (compact ? .68 : HALL_FRAME[3] / HALL_FRAME[2]);
+    return [cx - width / 2, cy - height / 2, width, height];
+  }
   const depth = (x, z, h = 0) => dot(near, x, z, h);
   function matrix([x, y, w, h]) {
     const m = new Float32Array(16);
@@ -76,5 +82,5 @@ export function createHallCamera(yaw = 0, pitch = BASE_PITCH) {
     m[15] = 1;
     return m;
   }
-  return { project, depth, matrix, near, compactFrame, measures };
+  return { project, depth, matrix, near, compactFrame, closeFrame, measures };
 }

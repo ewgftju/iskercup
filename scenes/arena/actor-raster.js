@@ -42,15 +42,20 @@ export function createActorRaster(base, model) {
         buffer[at] = z;
         if (mask) continue;
         const i = at * 4;
+        // Overlapping shoe, player and ball shadows share a plane. Keep the
+        // darker contribution instead of punching transparent holes in the first.
+        const alpha = 255 * (a[3] + u * (b[3] - a[3]) + v * (c[3] - a[3]));
+        if (alpha < 255 && image[i + 3] > alpha) continue;
         image[i] = red; image[i + 1] = green; image[i + 2] = blue;
-        image[i + 3] = 255 * (a[3] + u * (b[3] - a[3]) + v * (c[3] - a[3]));
+        image[i + 3] = alpha;
       }
     }
   }
   function prepare(camera, frame) {
     if (!ctx) return;
     // Supersample the small silhouettes even on a standard-density display.
-    const scale = Math.min(1560 / base.width, Math.max(1, base.clientWidth * 2 / base.width));
+    const scale = Math.max(1, Math.min(1560 / Math.max(base.width, base.height),
+      base.clientWidth * 2 / base.width));
     const w = Math.max(1, Math.round(base.width * scale)), h = Math.max(1, Math.round(base.height * scale));
     if (w !== width || h !== height) {
       layer.width = width = w; layer.height = height = h;

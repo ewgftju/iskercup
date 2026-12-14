@@ -1,14 +1,17 @@
 export function mountDemoClock(stage, button, motion, initial, draw) {
   let seconds = initial?.seconds ?? 0;
   let paused = initial?.paused ?? motion.matches;
-  let visible = true, frame = 0, prior = 0;
+  let visible = true, frame = 0, prior = 0, next = 0;
+  const step = 1000 / 60;
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (!prior) { prior = now; return; }
-    const elapsed = now - prior;
-    if (elapsed < 1000 / 30 - 1) return;
+    if (!prior) { prior = now; next = now + step; return; }
+    if (now + 1 < next) return;
+    // Keep the display cadence on high refresh screens. Cap long stalls so the
+    // athlete and the ball cannot skip an entire gesture on a busy device.
+    next = Math.max(next + step, now + 1);
+    seconds += Math.min(.08, (now - prior) / 1000);
     prior = now;
-    seconds += Math.min(.2, elapsed / 1000);
     draw(seconds);
   }
   function sync() {

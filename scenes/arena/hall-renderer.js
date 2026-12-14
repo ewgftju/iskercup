@@ -344,16 +344,52 @@ export function mountHallRenderer(host, invalidate) {
   image.src = '/assets/arena/draft-floor.svg' + (night ? '#night' : '');
   const sizeObserver = new ResizeObserver(invalidate);
   sizeObserver.observe(host);
-  function render(camera, frame, state, play, kits) {
+  // On the software path the hall and its occlusion mask are expensive to paint.
+  // Render a strip covering the whole camera move once per angle and pan both
+  // canvases together. The DOM pins and hit targets use the actual viewport.
+  let strip;
+  function pan(camera, frame, bounds) {
+    if (strip?.camera !== camera || strip.width !== frame[2] || strip.height !== frame[3]) {
+      const corners = bounds.map(p => camera.project(...p));
+      const xs = corners.map(p => p[0]), ys = corners.map(p => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      const w = Math.max(...xs) - x + frame[2], h = Math.max(...ys) - y + frame[3];
+      strip = { camera, width: frame[2], height: frame[3],
+        area: [x - frame[2] / 2, y - frame[3] / 2, w, h] };
+      for (const layer of host.children) {
+        layer.style.width = 100 * w / frame[2] + '%';
+        layer.style.height = 100 * h / frame[3] + '%';
+      }
+    }
+    const [x, y, w, h] = strip.area;
+    const transform = `translate(${100 * (x - frame[0]) / w}%,${100 * (y - frame[1]) / h}%)`;
+    for (const layer of host.children) layer.style.transform = transform;
+    return strip.area;
+  }
+  function render(camera, frame, state, play, kits, bounds) {
     if (dead || !paint) return;
     if (state.score !== score) {
       score = state.score;
       surfaces.board = display(score, 'board', night);
       paint.setTexture?.('board', surfaces.board);
     }
-    const ratio = Math.min(Math.max(1.5, devicePixelRatio || 1), 2, 1700 / Math.max(host.clientWidth, 1));
-    const w = Math.max(1, Math.round(host.clientWidth * ratio)),
-      h = Math.max(1, Math.round(host.clientHeight * ratio));
+    const W = host.clientWidth, H = host.clientHeight;
+    let width = W, height = H;
+    if (!paint.setTexture && bounds) {
+      const area = pan(camera, frame, bounds);
+      width *= area[2] / frame[2];
+      height *= area[3] / frame[3];
+      frame = area;
+    } else if (strip) {
+      strip = null;
+      for (const layer of host.children) {
+        layer.style.width = layer.style.height = layer.style.transform = '';
+      }
+    }
+    const ratio = Math.min(Math.max(1.5, devicePixelRatio || 1), 2,
+      (strip ? 2250 : 1700) / Math.max(width,height,1));
+    const w = Math.max(1, Math.round(width * ratio)),
+      h = Math.max(1, Math.round(height * ratio));
     if (w !== lastWidth || h !== lastHeight) {
       canvas.width = w;
       canvas.height = h;

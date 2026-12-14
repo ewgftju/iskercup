@@ -12,7 +12,7 @@ import {
 import { mountHallRenderer } from './arena/hall-renderer.js';
 import { mountOrbit } from './arena/orbit.js';
 import { courtUniforms } from '../src/kits.js';
-import { samplePlay } from './arena/demo-play.js';
+import { samplePlay, focusBounds } from './arena/demo-play.js';
 import { mountDemoClock } from './arena/demo-clock.js';
 
 const { t, E } = U;
@@ -104,7 +104,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   let camera = HALL_FRAME;
   let closeView = saved?.closeView ?? false;
   let play = samplePlay(saved?.demo?.seconds ?? 0);
-  let closeEnd = Math.sign(play.ball.x) || 1;
+  let benches = [];
   let kits, hallState;
   let art,
     sceneFrame = 0;
@@ -138,7 +138,6 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   const zoomButton = find('[data-close-view]');
   function zoom() {
     closeView = !closeView;
-    closeEnd = Math.sign(play.ball.x) || 1;
     drawCamera();
   }
   zoomButton.addEventListener('click', zoom);
@@ -173,24 +172,22 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     return null;
   }
 
+  function frameCamera() {
+    camera = closeView ? art.closeFrame(play.focus, compact.matches)
+      : compact.matches ? art.compactFrame : HALL_FRAME;
+    surface.setAttribute('viewBox', camera.join(' '));
+  }
   function drawCamera() {
     art = createHallCamera(yaw, pitch);
-    camera = compact.matches ? art.compactFrame : HALL_FRAME;
-    if (closeView) {
-      const [cx, cy] = art.project(closeEnd * 6.1, 0, 1.15);
-      const width = compact.matches ? 510 : 555;
-      const height = width * (compact.matches ? .68 : HALL_FRAME[3] / HALL_FRAME[2]);
-      camera = [cx - width / 2, cy - height / 2, width, height];
-    }
+    frameCamera();
     zoomButton.setAttribute('aria-pressed', String(closeView));
     measures.innerHTML = closeView || compact.matches ? '' : dimensions(art);
     drawing.style.aspectRatio = `${camera[2]} / ${camera[3]}`;
-    surface.setAttribute('viewBox', camera.join(' '));
     paintGame();
     paintZones();
     const w = drawing.clientWidth,
       h = drawing.clientHeight;
-    const benches = [...pinLayer.querySelectorAll('.ar-pin')].map((btn) => {
+    benches = [...pinLayer.querySelectorAll('.ar-pin')].map((btn) => {
       const id = btn.dataset.spot;
       const [x, y] = art.project(...COURT_SPOTS[id]);
       return { btn, id, x, y, dx: 0, dy: 0 };
@@ -210,10 +207,13 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
         b.dx += spread * sign;
       }
     const leaders = [];
-    for (const { btn, x, y, dx, dy } of benches) {
+    for (const bench of benches) {
+      const { btn, x, y, dx, dy } = bench;
       const x2 = x + (dx * camera[2]) / Math.max(w, 1),
         y2 = y + (dy * camera[3]) / Math.max(h, 1);
       positionPin(btn, x2, y2);
+      bench.pinX = x2;
+      bench.pinY = y2;
       if (Math.abs(dx) > 1)
         leaders.push(
           `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#716656" stroke-width="1.35"/>`
@@ -229,7 +229,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     button.style.top = `${100 * top}%`;
   }
   function paintGame() {
-    renderer.render(art, camera, hallState, play, kits);
+    renderer.render(art, camera, hallState, play, kits, closeView ? focusBounds : null);
     for (const link of playerLinks) {
       const player = play.players[Number(link.dataset.athlete)];
       positionPin(link, ...art.project(player.x, player.z, 1.38 + player.jump));
@@ -238,10 +238,11 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
   }
   function advance(seconds) {
     play = samplePlay(seconds);
-    if (closeView && closeEnd * play.ball.x < -3.8) {
-      closeEnd *= -1;
-      drawCamera();
-    } else paintGame();
+    if (closeView) {
+      frameCamera();
+      for (const { btn, pinX, pinY } of benches) positionPin(btn, pinX, pinY);
+    }
+    paintGame();
   }
 
   function paintZones() {

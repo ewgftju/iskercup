@@ -20,7 +20,8 @@ import {
   shortestTurn,
 } from '../scenes/arena/hall-camera.js';
 import { createHallModel } from '../scenes/arena/court-model.js';
-import { samplePlay, PLAY_DURATION } from '../scenes/arena/demo-play.js';
+import { samplePlay, PLAY_DURATION, focusBounds } from '../scenes/arena/demo-play.js';
+import { createContactShadows } from '../scenes/arena/contact-shadows.js';
 import { createAthleteMesh } from '../scenes/arena/athlete-mesh.js';
 import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } from '../src/kits.js';
 import { assetTeam, setData } from '../src/ui.js';
@@ -113,6 +114,62 @@ test('the demo carries ten stable players and one continuous ball through both p
   for (const phase of ['dribble', 'pass', 'shot', 'net', 'carom']) assert.ok(phases.has(phase));
   assert.deepEqual(shotEnds, new Set([-1, 1]));
   assert.ok(Math.hypot(previous.ball.x - opening.ball.x, previous.ball.z - opening.ball.z) < .0001);
+});
+test('planted shoes stay put through cuts, screens, jumps and the loop seam', () => {
+  let previous = samplePlay(0);
+  const contacts = new Array(20).fill(0);
+  const events = new Set();
+  const steps = Math.round(PLAY_DURATION * 60);
+  for (let i = 1; i <= steps; i++) {
+    const frame = samplePlay(i * PLAY_DURATION / steps);
+    for (const p of frame.players) {
+      const old = previous.players[p.index];
+      const turn = p.heading - old.heading;
+      assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) < .11);
+      for (const q of frame.players) {
+        if (q.index > p.index) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > .78);
+      }
+      for (const [side, foot] of p.feet.entries()) {
+        const last = old.feet[side];
+        assert.ok(foot.lift >= 0);
+        if (foot.lift + last.lift + p.jump + old.jump < 1e-9) {
+          assert.ok(Math.hypot(foot.x - last.x, foot.z - last.z) < 1e-7);
+          contacts[p.index * 2 + side]++;
+        }
+      }
+      if (p.cross > .85 && frame.ball.h < .5) events.add('crossover');
+      if (p.screen > .9 && p.speed < .3) events.add('screen');
+      if (p.jump > .13 && p.contest > .8) events.add('contest');
+      if (p.jump > .13 && p.rebound > .8) events.add('rebound');
+      if (p.jump > .13 && p.follow > .8) events.add(p.finish ? 'layup' : 'jumper');
+    }
+    previous = frame;
+  }
+  assert.ok(contacts.every(count => count > steps * .2));
+  assert.deepEqual(events, new Set(['crossover', 'screen', 'contest', 'rebound', 'layup', 'jumper']));
+});
+test('close-up tracks both possessions continuously inside the cached court at every pitch', () => {
+  const cameras = [19, 40, 69].flatMap(pitch =>
+    [0, 58, 95, 148, 180, 238, 328].map(yaw => createHallCamera(yaw, pitch)));
+  const limits = [0, 1, 2].map(axis => {
+    const values = focusBounds.map(p => p[axis]);
+    return [Math.min(...values), Math.max(...values)];
+  });
+  let prior = samplePlay(0).focus;
+  const steps = Math.round(PLAY_DURATION * 30);
+  for (let i = 1; i <= steps; i++) {
+    const { ball, focus } = samplePlay(i * PLAY_DURATION / steps);
+    assert.ok(Math.hypot(...focus.map((v, k) => v - prior[k])) < .16);
+    assert.ok(focus.every((v, k) => v >= limits[k][0] && v <= limits[k][1]));
+    for (const camera of cameras) {
+      const [x, y] = camera.project(ball.x, ball.z, ball.h);
+      for (const compact of [true, false]) {
+        const [left, top, w, h] = camera.closeFrame(focus, compact);
+        assert.ok(x > left + 5 && x < left + w - 5 && y > top + 5 && y < top + h - 5);
+      }
+    }
+    prior = focus;
+  }
 });
 test('the arena follows actual kits when slots resolve and reserves demo colours for unknown sides', () => {
   const s = structuredClone(season);
@@ -222,6 +279,15 @@ test('both renderers receive finite coloured triangles for a full, articulated s
     assert.equal(next.vertices.length, next.count * 6);
     assert.ok(next.count > 3000 && next.vertices.every(Number.isFinite));
     assert.notDeepEqual(next.vertices.slice(0, initial.length), initial);
+    const shadows = createContactShadows();
+    for (const seconds of [3.65, 7.25, 7.7, 19.55, 22.65, 24.2, 24.7]) {
+      const frame = samplePlay(seconds);
+      const posed = model.update(frame, kits);
+      assert.ok(posed.vertices.every(Number.isFinite));
+      shadows.update(frame);
+      assert.ok(shadows.vertices.every(Number.isFinite));
+      assert.equal(shadows.vertices.length, shadows.count * 7);
+    }
   }
 });
 test('a full orbit closes the circle and the GPU and clickable map agree from every side', () => {

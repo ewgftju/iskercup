@@ -1,3 +1,5 @@
+import { heightScale, smooth, sat, turn } from './footwork.js';
+
 // Sculpted game pieces in metres. Model space is [forward, player's right, height].
 // Each joint transforms one reusable indexed mesh; the renderer receives one triangle batch.
 const TAU = Math.PI * 2;
@@ -329,7 +331,7 @@ function makeParts(low) {
     [-.05,0,.043,.047],[.010,-.002,.08,.079],[.074,-.007,.088,.077],
     [.161,.008,.077,.069],[.232,.006,.064,.057],[.318,0,.05,.047],
   ];
-  const forearm = [[-.022,0,.051,.046],[.054,.009,.063,.054],[.154,.005,.052,.041],[.274,0,.033,.030]];
+  const forearm = [[-.032,0,.054,.048],[.054,.009,.063,.054],[.154,.005,.052,.041],[.274,0,.033,.030]];
   const hand = [[-.014,0,.033,.028],[.034,.003,.047,.032],[.089,.009,.045,.029],[.128,.008,.018,.014]];
   const shin = [
     [-.025,0,.066,.056],[.064,-.002,.068,.060],[.135,-.014,.074,.061],[.247,-.006,.049,.044],
@@ -340,14 +342,26 @@ function makeParts(low) {
     stripedVest: clothPrint(vest, low, true), stripedShorts: clothPrint(shorts, low, true),
     splashVest: splashPrint(vest, false), splashShorts: splashPrint(shorts, true),
     goldVest: goldHem(vest, .205, .025), shoulders: shoulderOrnament(vest),
+    band: segment([[.797,.018,.116,.104],[.835,.015,.121,.108],[.844,.015,.121,.108]],bodySides,
+      i=>i===0 ? SOCK : PIPING),
+    topknot: segment([[.86,-.058,.049,.055],[.927,-.068,.081,.076],[.976,-.071,.059,.061]],sides,HAIR,'top'),
+    tape: segment([[.204,0,.05,.042],[.254,0,.042,.038]],sides,SOCK),
+    bicepSleeve: segment([[.139,0,.084,.077],[.166,.007,.081,.073],[.26,.005,.067,.061],
+      [.34,0,.062,.056]],sides,i=>i===0 ? PIPING : UPPER,true),
+    armSleeve: segment([[-.033,0,.057,.052],[.06,.008,.07,.063],[.236,0,.046,.041],
+      [.261,0,.042,.038]],sides,i=>i===2 ? PIPING : UPPER,true),
+    kneeSleeve: segment([[.323,0,.091,.081],[.342,0,.089,.078],[.475,0,.074,.068],
+      [.51,0,.06,.058]],sides,i=>i===0 ? PIPING : INK,true),
+    calfSleeve: segment([[-.04,0,.07,.065],[.053,0,.077,.07],[.13,-.012,.084,.071],
+      [.163,-.011,.08,.067]],sides,INK,true),
     heads: [0,1,2].map((style)=>head(low ? 7 : 12,style,low)),
     hips: segment(low ? [[-.07,0,.122,.17],[.012,0,.142,.179],[.035,0,.137,.177]] :
       [[-.08,0,.117,.17],[-.046,-.003,.131,.178],[.004,0,.142,.179],[.035,0,.137,.177]], bodySides,
       (i)=>i===(low?1:2) ? PANEL : CLOTH),
-    upperArm: segment(arm,sides,SKIN),
-    forearm: segment(low ? [forearm[0],forearm[1],forearm[3]] : forearm,sides,SKIN),
+    upperArm: segment(arm,sides,SKIN,true),
+    forearm: segment(low ? [forearm[0],forearm[1],forearm[3]] : forearm,sides,SKIN,true),
     hand: segment(low ? [hand[0],hand[1],hand[3]] : hand, low ? 4 : 8, SKIN,low ? 'top' : true),
-    thigh: segment([[.241,.005,.094,.084],[.417,0,.063,.059],[.472,0,.060,.057]],low ? 4 : sides,SKIN),
+    thigh: segment([[.241,.005,.094,.084],[.417,0,.063,.059],[.472,0,.060,.057]],low ? 4 : sides,SKIN,true),
     shorts, shortsPrint: clothPrint(shorts, low), goldShorts: goldHem(shorts, .13, .25),
     shin: segment(low ? [shin[0],shin[2],shin[4],shin[7]] : shin,low ? 4 : sides,
       (i) => low ? i===2 ? SOCK : SKIN : i<4 ? SKIN : i===5 ? PIPING : SOCK),
@@ -363,11 +377,11 @@ const digitLines = ['012345','12','01643','01623','5612','05623','056432','012',
 function numerals(number) {
   const p = new Part();
   const caption = number === '#' ? '#' : String(number).replace(/[^0-9]/g,'').slice(0,2);
-  const width = caption.length === 1 ? .116 : .087, height = .162;
+  const width = caption.length === 1 ? .128 : .096, height = .185;
   for (const face of [-1,1]) {
-    const front = face === 1, baseH = front ? .243 : .250;
+    const front = face === 1, baseH = front ? .201 : .211;
     const vertex = (u,v,i) => {
-      const r = (.5 - u + (caption.length - 1) * .56 - i * 1.12) * width * face;
+      const r = (u - .5 - (caption.length - 1) * .56 + i * 1.12) * width * face;
       const h = baseH + (1-v)*height;
       const depth = (h < .35 ? .156 : .148) * Math.sqrt(Math.max(.1,1-(r/.222)**2));
       return p.vertex([.004 + face * (depth + .008),r,h],[face,0,0]);
@@ -382,7 +396,7 @@ function numerals(number) {
       for (const [[ax,ay],[bx,by]] of lines) {
         // Joined strokes have flat, athletic block terminals rather than a segmented clock face.
         const dx=(bx-ax)*width, dy=(by-ay)*height, len=Math.hypot(dx,dy);
-        const nx=-dy/len*.011/width, ny=dx/len*.011/height;
+        const nx=-dy/len*.014/width, ny=dx/len*.014/height;
         const ex=dx/len*.006/width, ey=dy/len*.006/height;
         p.quad(vertex(ax-ex+nx,ay-ey+ny,i),vertex(bx+ex+nx,by+ey+ny,i),
           vertex(bx+ex-nx,by+ey-ny,i),vertex(ax-ex-nx,ay-ey-ny,i),MARK);
@@ -410,7 +424,7 @@ function basketball(low) {
     for (let i=0; i<segments; i++) {
       const a=i/segments*TAU, n=curve(a);
       const tangent = unit(difference(curve(a+.002),curve(a-.002))), width = unit(cross(n,tangent));
-      ribbon.push([-1,1].map(side=>part.vertex(n.map((v,k)=>v*(ballRadius+.0008)+side*.0038*width[k]),n)));
+      ribbon.push([-1,1].map(side=>part.vertex(n.map((v,k)=>v*(ballRadius+.0008)+side*.0065*width[k]),n)));
     }
     for (let i=0;i<segments;i++) {
       const j=(i+1)%segments;
@@ -422,7 +436,6 @@ function basketball(low) {
 
 const skins = ['#ac775a','#d3a27f','#8e604a','#be8869','#a76d54','#be9479','#94684f','#d5a081','#986448','#bb8166'];
 const hair = ['#352a27','#302522','#252527','#403029','#262422','#392c25','#262223','#362823','#282528','#2c2724'];
-const heights = [.965,.985,1.008,1.025,1.052,.977,.992,1.015,1.039,1.057];
 const builds = [.97,1.01,.98,1.045,1.08,.99,.96,1.045,1.025,1.08];
 const fallback = {body:'#155e58',trim:'#f3deaa',numbers:[4,7,11,22,34]};
 const rgb = (hex) => [1,3,5].map((i)=>parseInt(hex.slice(i,i+2),16)/255);
@@ -434,7 +447,7 @@ function outfit(index, body, trim, stripe, ink, scrollwork) {
   const emblem = Math.abs(brightness(panel)-brightness(binding))>.36 ? binding : brightness(panel)>.48 ? dark : pale;
   const palette = [dark, panel, binding, stripe ? tone(panel,binding,.12) : tone(panel,dark,.52),rgb(skins[index]),rgb(hair[index]),
     rgb('#ebe9dd'), index%3===1 ? rgb('#dfded2') : tone(dark,panel,.17),
-    index%4===2 ? rgb('#424348') : rgb('#e7e6dc'), rgb('#e77e35'),rgb('#442d26'),ink ? rgb(ink) : emblem,
+    index%4===2 ? rgb('#424348') : rgb('#e7e6dc'), rgb('#ff752c'),rgb('#3b2019'),ink ? rgb(ink) : emblem,
     stripe ? rgb(stripe) : panel, rgb('#20354a')];
   if (scrollwork) {
     palette[BROCADE] = tone(panel, binding, .72);
@@ -443,7 +456,6 @@ function outfit(index, body, trim, stripe, ink, scrollwork) {
   return palette;
 }
 
-const identityAt = (f,r,h) => [f,r,h,1,0,0,0,1,0,0,0,1];
 function tiltedAt(point, lean, twist = 0) {
   const ca=Math.cos(lean),sa=Math.sin(lean),ct=Math.cos(twist),st=Math.sin(twist);
   return [...point, ct*ca,st*ca,-sa, -st,ct,0, ct*sa,st*sa,ca];
@@ -469,54 +481,75 @@ function bone(start, end, length) {
   const across=unit(cross(axis,reference)), side=unit(cross(across,axis));
   return [...start,...across,...side,d[0]/length,d[1]/length,d[2]/length];
 }
-function armTargets(p, side, phase, speed, torso, ballLocal) {
-  const right=side===1, a=clamp(p.action || 0,0,1);
-  const shoulder=transform(torso,0,side*.220,.526);
-  let wrist = [shoulder[0]+.074+speed*.276*Math.sin(phase),side*(.255+.056*speed),shoulder[2]-.371+.116*speed*Math.sin(phase)];
-  let handDirection = [.077,side*.008,-.082];
-  let bend = [-.80,side*.35,-.28];
-  if (p.stance==='guard') {
-    wrist=[shoulder[0]+.155,side*(.41+.236*(.42+.58*a)),shoulder[2]-.155+.09*Math.cos(phase)];
-    handDirection=[.081,side*.072,.012]; bend=[-.35,side*.78,-.45];
-  } else if (p.stance==='dribble') {
-    if (right) {
-      const nearby=ballLocal && Math.hypot(ballLocal[0],ballLocal[1])<.88 && ballLocal[2]<1.58;
-      const grip=nearby?[clamp(ballLocal[0]-.035,.04,.45),clamp(ballLocal[1],.19,.46),clamp(ballLocal[2]+.186,.76,1.31)] : [.26,.332,1.08];
-      wrist=mixPoint(wrist,grip,.87);
-      handDirection=[.048,.015,-.117]; bend=[-.65,.41,-.23];
-    } else {
-      wrist[0]+=.085; wrist[1]-=.040;
-    }
-  } else if (p.stance==='pass' || p.stance==='catch') {
-    const reach=p.stance==='pass'?a:1-a*.64;
-    wrist=[shoulder[0]+.209+.356*reach,side*(.139+.019*reach),shoulder[2]-.12+.114*reach];
-    handDirection=[.122,-side*.009,.009]; bend=[-.45,side*.55,-.72];
-  } else if (p.stance==='shoot') {
-    if (right) {
-      wrist=[shoulder[0]+.21+.085*a,side*(.16-.035*a),shoulder[2]+.138+.358*a];
-      handDirection=mixPoint([.064,-.014,.096],[.110,-.014,-.065],a);
-      bend=[.08,side*.56,-.89];
-    } else {
-      wrist=[shoulder[0]+.22+.024*a,-.118-.095*a,shoulder[2]+.145+.18*a];
-      handDirection=[.093,.013,.062]; bend=[-.38,-.48,-.68];
-    }
-  } else if (p.stance==='rebound') {
-    wrist=[shoulder[0]+.128,side*(.30+.08*a),shoulder[2]+.11+.40*a];
-    handDirection=[.04,side*.012,.12]; bend=[-.66,side*.68,-.21];
+// Layer the gestures over a running pose. Incoming hands meet the ball at arm's
+// length, yield on reception and stay extended briefly after the ball has gone.
+function armTargets(p, side, speed, torso, ballLocal) {
+  const right=side===1;
+  const shoulder=transform(torso,0,side*.219,.516);
+  const wave=Math.sin(p.rhythm+side*.92);
+  const swing=-side*Math.sin(p.stride)*speed;
+  let wrist=[shoulder[0]+.135+.35*swing,side*(.292-.025*swing),shoulder[2]-.419+.20*speed+.14*swing];
+  let handDirection=[.062+.041*speed,-side*.017,-.088+.12*speed+.058*swing];
+  let bend=[-1,side*.34,-.57];
+  function pose(weight, goal, palm, pole) {
+    if (!weight) return;
+    wrist=mixPoint(wrist,goal,weight);
+    handDirection=mixPoint(handDirection,palm,weight);
+    bend=mixPoint(bend,pole,weight);
   }
-  if (ballLocal && p.stance !== 'dribble' && ballLocal[0] > -.09 && ballLocal[0] < .74 &&
-      Math.abs(ballLocal[1]) < .48 && ballLocal[2] > 1.06 && ballLocal[2] < 2.27) {
-    // Keep the palm on the near hemisphere as the catch becomes a pass or a shot.
-    const high=ballLocal[2]>1.64;
-    const grip=[ballLocal[0]-(high?.037:.085),ballLocal[1]+side*(high?.103:.122),ballLocal[2]-(high?.123:.058)];
-    const proximity=clamp((.77-ballLocal[0])/.23,0,1);
-    wrist=mixPoint(wrist,grip,proximity);
-    if (!high) handDirection=[.098,-side*.034,.043];
+  // Hands are staggered, with one in the passing lane and one pressuring the dribble.
+  const lead=side*(p.index%2 ? -1 : 1);
+  pose(p.guard,[shoulder[0]+.22+lead*.086+.06*wave,side*(.585+.067*wave),
+    shoulder[2]+.06*wave+lead*(.07+.19*p.pressure)-.08+.09*p.pressure],
+    [.084,side*.078,.03+lead*.057],[-.64,side*.66,-.81]);
+  pose(p.ready*.68,[.34,side*.27,1.15+side*.073+.04*wave],
+    [.104,-side*.026,.023],[-.6,side*.48,-.82]);
+  pose(p.screen,[.215,side*.053,1.26-side*.045],[.023,-side*.103,.025],[-.54,side*.57,-.83]);
+  if (side===(p.index%2 ? -1 : 1))
+    pose(p.call,[.31,side*.405,1.86+.075*wave],[.024,side*.008,.125],[-.68,side*.62,-.21]);
+  pose(p.contest,[.275,side*(right ? .22 : .39),right ? 2.09 : 1.87],
+    [.034,-side*.02,.124],[-.59,side*.54,-.36]);
+
+  // Use the same anatomical references on either side of every ball contact.
+  const receive=p.catch || p.pass || p.rebound;
+  if (receive) {
+    const high=p.overhead || p.rebound;
+    const depth=p.rebound ? .34 : p.overhead ? .46 : p.pass ? .69 : .59;
+    const h=p.rebound ? 2.10 : p.overhead ? 1.99 : p.pass ? 1.44 : 1.39;
+    pose(receive,[depth-.083,side*.13,h-.04],
+      high ? [.063,-side*.015,.11] : [.112,-side*.02,.035],[-.57,side*.57,-.84]);
+  }
+  if (p.hold && ballLocal) {
+    const [f,r,h]=ballLocal;
+    const high=smooth((h-1.55)/.46);
+    pose(1,[f-.084,r+side*.134,h-.043],
+      [.112-.055*high,-side*.015,.035+.078*high],[-.57,side*.57,-.84]);
+    const dribble=Math.abs(p.hand)+p.cross*(1-Math.abs(p.hand));
+    // The free elbow shields the ball. The palm follows the top of the bounce
+    // only until the ball leaves reach, then recovers for the next bounce.
+    pose(dribble,[.31+.085*wave,side*.431,1.23+.054*wave],
+      [.084,side*.059,-.041],[-.71,side*.59,-.5]);
+    pose(sat(p.hand*side+.44*p.cross),
+      [f-.074,r,Math.max(.79,h+.164)+.042*p.bounce],[.11,side*.01,-.038-.073*p.bounce],
+      [-.91,side*.46,-.23]);
+  }
+  if (p.shoot) {
+    const follow=p.follow || 0;
+    const set=p.hold && ballLocal ? ballLocal : (p.finish ? [.49,.19,2.16] : [.388,.13,2.18]);
+    if (right) {
+      pose(p.shoot,[set[0]-.116+.096*follow,set[1]+.018,set[2]-.129+.037*follow],
+        [.077+.04*follow,-.012,.081-.164*follow],[.20,.31,-.97]);
+    } else {
+      const guide=p.finish ? .71 : .24*follow;
+      pose(p.shoot,mixPoint([set[0]-.058,set[1]-.15,set[2]-.065],[.33,-.39,1.42],guide),
+        [.062,.028,.105],[-.41,-.62,-.79]);
+    }
   }
   const reach=difference(wrist,shoulder), len=Math.hypot(...reach);
   if (len>.59) wrist=shoulder.map((n,i)=>n+reach[i]*.59/len);
   const elbow=middleJoint(shoulder,wrist,.318,.277,bend);
-  return {shoulder,elbow,wrist,fingertips:wrist.map((n,i)=>n+handDirection[i])};
+  const palm=unit(handDirection);
+  return {shoulder,elbow,wrist,fingertips:wrist.map((n,i)=>n+palm[i]*.134)};
 }
 
 export function createAthleteMesh(lowDetail = false) {
@@ -572,62 +605,72 @@ export function createAthleteMesh(lowDetail = false) {
     if (!digits.has(number)) digits.set(number,numerals(number));
     originX=p.x; originZ=p.z; originH=.034+Math.max(0,p.jump||0);
     cos=Math.cos(p.heading);sin=Math.sin(p.heading);
-    scale=heights[index];breadth=builds[index];
-    const phase=p.stride, speed=clamp(p.speed/3.9,0,1);
-    const guard=p.stance==='guard'?1:0, dribble=p.stance==='dribble'?1:0;
-    const sink=.122*guard+.069*dribble+(p.stance==='shoot'?(1-p.action)*.076:0);
-    const pelvis=[-.015-.033*guard,.021*Math.sin(phase)*speed,.979-sink+(.035*Math.abs(Math.sin(phase))-.02)*speed];
-    const lean=.053+.109*speed+.101*guard+.057*dribble;
-    const torsoBasis=tiltedAt(pelvis,lean,.069*Math.sin(phase)*speed);
-    const ballLocal=gameBall && p.stance!=='run' && p.stance!=='guard' ? [
-      ((gameBall.x-p.x)*cos+(gameBall.z-p.z)*sin)/scale,
-      ((gameBall.x-p.x)*sin-(gameBall.z-p.z)*cos)/(scale*breadth),
-      (gameBall.h-originH)/scale,
-    ] : null;
-    draw(models.hips,identityAt(...pelvis));
+    scale=heightScale[index];breadth=builds[index];
+    const phase=p.stride, speed=smooth(p.speed/4.45)*(1-p.plant);
+    const drive=Math.abs(p.hand || 0)+(p.cross || 0)*(1-Math.abs(p.hand || 0));
+    const guard=p.guard*(1-p.plant);
+    const action=p.load+.79*p.absorb;
+    const bounce=Math.cos(phase*2)*.034*speed;
+    const rock=.023*Math.sin(p.rhythm)+.029*Math.cos(phase);
+    const lean=.048+.156*speed+.16*guard+.102*drive+.20*action+.033*p.ready-.08*p.lift;
+    const twist=-.15*Math.sin(phase)*speed-.14*p.sight-.053*p.yawRate+.095*(p.hand||0);
+    const sink=.034+.127*guard+.069*drive+.173*action+.049*p.ready+.041*p.pressure+
+      .056*(p.cross||0)+.026*(p.bounce||0);
+    const pelvis=[-.024-.067*guard-.068*action,rock*(.52+guard)-.009*p.yawRate+.044*(p.hand||0),
+      .993-sink-bounce+.01*Math.sin(p.rhythm)+.035*p.lift];
+    const local=(x,z,h) => [
+      ((x-p.x)*cos+(z-p.z)*sin)/scale,
+      ((x-p.x)*sin-(z-p.z)*cos)/(scale*breadth),
+      (h-originH)/scale,
+    ];
+    const ankles=p.feet.map(({x,z,lift})=>local(x,z,originH+.101*scale+lift));
+    // Limit hip height when reaching during a cut so the shin cannot stretch.
+    for (let i=0;i<2;i++) {
+      const [f,r,h]=ankles[i], across=r-pelvis[1]-(i ? .108 : -.108);
+      const span=.918**2-(f-pelvis[0])**2-across**2;
+      pelvis[2]=Math.min(pelvis[2],h+.021+Math.sqrt(Math.max(.30,span)));
+    }
+    const torsoBasis=tiltedAt(pelvis,lean,twist);
+    const ballLocal=gameBall && p.hold ? local(gameBall.x,gameBall.z,gameBall.h) : null;
+    draw(models.hips,tiltedAt(pelvis,0,-.45*twist));
     const vest = team.splash ? models.splashVest : scrollwork ? models.goldVest : models.torso;
     const shorts = team.splash ? models.splashShorts : scrollwork ? models.goldShorts : models.shorts;
     draw(vest,torsoBasis);
     if (stripe) draw(team.wideStripes ? models.stripedVest : models.jerseyPrint,torsoBasis);
     if (scrollwork) draw(models.shoulders,torsoBasis);
     draw(digits.get(number),torsoBasis);
-    // The neck counters the trunk's lean: the head continues looking across the floor.
-    const headBasis=tiltedAt(pelvis,lean*.42,.075*Math.sin(phase)*speed);
+    const headBasis=tiltedAt(pelvis,lean*.28-.41*p.lookUp-.25*(p.shoot||0),-.88*p.sight-.062*p.yawRate);
     const neck=transform(torsoBasis,.016,0,.649),headNeck=transform(headBasis,.016,0,.649);
     for(let k=0;k<3;k++) headBasis[k]+=neck[k]-headNeck[k];
     draw(models.heads[index%3],headBasis);
-    const velocity = Math.hypot(p.vx || 0, p.vz || 0);
-    const advance = velocity > .02 ? (p.vx * cos + p.vz * sin) / velocity : 1;
-    const sideways = velocity > .02 ? (p.vx * sin - p.vz * cos) / velocity : 0;
-    const stepLength = (1.48 + Math.min(.87, p.speed * .20)) * clamp(p.speed / .85, 0, 1);
-    const contact = .49 - .075 * speed;
-    for (const side of [-1, 1]) {
-      const gait = phase + (side === 1 ? Math.PI : 0);
-      const u = (gait / TAU + 1) % 1;
-      const flight = clamp((u - contact) / (1 - contact), 0, 1);
-      const lift = Math.sin(Math.PI * flight);
-      // During stance the shoe travels backwards relative to the pelvis. Its world
-      // motion nearly cancels the player's travel, including shuffles and backpedals.
-      const step = u < contact
-        ? (.5 * contact - u) * stepLength
-        : stepLength * (contact * (flight * flight * (3 - 2 * flight) - .5)
-          - (1 - contact) * flight * (1 - flight) * (1 - 2 * flight));
-      const hip = [pelvis[0], pelvis[1] + side * .108, pelvis[2] - .021];
-      const footF = .015 + advance * step + (1 - speed) * side * (guard ? .108 : .064);
-      const footR = side * (.136 + .105 * guard) + clamp(sideways * step, -.176, .176);
-      const ankle = [footF, footR, .102 + speed * (guard ? .095 : .212) * lift * lift];
-      const knee=middleJoint(hip,ankle,.472,.451,[1,side*.115,-.12]);
+    if (index===0 || index===7) draw(models.band,headBasis);
+    if (index===3 || index===5) draw(models.topknot,headBasis);
+    for (const side of [-1,1]) {
+      const i=side===1 ? 1 : 0;
+      const hip=[pelvis[0],pelvis[1]+side*.108,pelvis[2]-.021];
+      const ankle=ankles[i], shoe=p.feet[i];
+      const toeAngle=turn(shoe.yaw,p.heading);
+      const knee=middleJoint(hip,ankle,.472,.451,[1,side*.16+.26*Math.sin(toeAngle),-.12]);
       const femur=bone(hip,knee,.472), tibia=bone(knee,ankle,.445);
       draw(models.thigh,femur); draw(shorts,femur);
       if (stripe) draw(team.wideStripes ? models.stripedShorts : models.shortsPrint,femur);
       draw(models.shin,tibia);
-      const toeRoll = speed * lift * (.30 - .55 * flight);
-      draw(models.shoe,tiltedAt(ankle,toeRoll,side*(.085+.105*guard)));
-      const arm=armTargets(p,side,phase+(side===1?0:Math.PI),speed,torsoBasis,ballLocal);
-      draw(models.upperArm,bone(arm.shoulder,arm.elbow,.318));
-      draw(models.forearm,bone(arm.elbow,arm.wrist,.274));
+      if ((index===2 && i) || (index===4 && !i) || index===8) {
+        draw(models.kneeSleeve,femur);
+        draw(models.calfSleeve,tibia);
+      }
+      draw(models.shoe,tiltedAt(ankle,shoe.roll,toeAngle));
+      const arm=armTargets(p,side,speed,torsoBasis,ballLocal);
+      const upper=bone(arm.shoulder,arm.elbow,.318), lower=bone(arm.elbow,arm.wrist,.274);
+      draw(models.upperArm,upper);
+      draw(models.forearm,lower);
+      if ((index===1 || index===6) && i || (index===4 || index===8) && !i) {
+        draw(models.bicepSleeve,upper);
+        draw(models.armSleeve,lower);
+      } else if ((index+i)%3===0) draw(models.tape,lower);
       draw(models.hand,bone(arm.wrist,arm.fingertips,.129));
     }
+
   }
   return {
     update(frame, uniforms) {
