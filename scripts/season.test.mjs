@@ -7,6 +7,7 @@ import {
   icsFile,
   isRegular,
   upcomingDay,
+  currentGameDay,
   dateLabel,
   arenaMatch,
   courtPlayers,
@@ -27,7 +28,7 @@ import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } fr
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage, coachingStaff, teamRole } from '../src/players.js';
-import { playerPage, teamPage, teams as teamsPage } from '../src/views.js';
+import { about, calendar, playerPage, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('a delayed poll cannot revert a submitted roster or newer match data', () => {
@@ -430,6 +431,23 @@ test('the court and favicon carry the same emblem and the ticket can draw its pa
   assert.match(stacked, /<path d="M/);
   assert.doesNotMatch(stacked, /transform=|<text|<image|<use/);
 });
+test('all fixtures fall on weekends and old ticket dates still resolve to the correct pair', () => {
+  setData(season);
+  const {matches} = season;
+  assert.equal(matches.filter(m => m.previousDate).length, 16);
+  for (const match of matches) {
+    assert.equal(currentGameDay(matches, match.date), match.date);
+    if (match.previousDate) {
+      assert.equal(dateLabel(match.date, 'ru', 'weekday'), 'суббота');
+      assert.equal(Date.parse(match.date) - Date.parse(match.previousDate), 86400000);
+      assert.equal(currentGameDay(matches, match.previousDate), match.date);
+      assert.equal(match.time, match.id % 2 ? '20:00' : '21:30');
+    } else assert.equal(dateLabel(match.date, 'ru', 'weekday'), 'воскресенье');
+  }
+  assert.match(about(), /19\.12\.2026 — 07\.03\.2027/);
+  assert.match(calendar(new URLSearchParams()), /#ticket\/2027-02-20/);
+  assert.doesNotMatch(calendar(new URLSearchParams()), /#ticket\/2027-02-19/);
+});
 test('ticket is local to Atyrau and contains both events for the evening', () => {
   const s = structuredClone(season);
   s.draw = {};
@@ -437,13 +455,14 @@ test('ticket is local to Atyrau and contains both events for the evening', () =>
     m.status = 'scheduled';
     m.score = null;
   }
-  const games = s.matches.filter((m) => m.date === '2026-12-18');
+  const games = s.matches.filter((m) => m.date === '2026-12-19');
   const ics = icsFile(games, makeLeague(s), 'kk');
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
-  assert.match(ics, /DTSTART:20261218T150000Z/);
-  assert.match(ics, /DTSTART:20261218T163000Z/);
-  assert.equal(upcomingDay(s.matches, new Date('2027-01-05T00:00:00Z')), '2027-01-15');
-  assert.equal(dateLabel('2026-12-18', 'kk', 'weekday'), 'жұма');
+  assert.match(ics, /DTSTART:20261219T150000Z/);
+  assert.match(ics, /DTSTART:20261219T163000Z/);
+  assert.equal((ics.match(/SEQUENCE:1/g) || []).length, 2);
+  assert.equal(upcomingDay(s.matches, new Date('2027-01-05T00:00:00Z')), '2027-01-16');
+  assert.equal(dateLabel('2026-12-19', 'kk', 'weekday'), 'сенбі');
   assert.equal(dateLabel('2027-03-07', 'ru', 'long'), '7 марта');
 });
 test('editing a protocol keeps previous events, rejects contradictory finals and permits corrections', () => {
@@ -545,7 +564,7 @@ test('Pride occupies the seventh place and only SUPROS has a kit colour selector
     const jersey = lockerProfile({id:'supros', name:'SUPROS'}, lang);
     assert.match(jersey, /data-kit-colour="white" aria-pressed="true"/);
     assert.match(jersey, /data-kit-colour="teal" aria-pressed="false"/);
-    for (const club of season.teams.filter(team => ['isker','pride','dostyq','egmg'].includes(team.id))) {
+    for (const club of season.teams.filter(team => ['isker','pride','dostyq','egmg','kursai'].includes(team.id))) {
       const profile = lockerProfile(club, lang);
       assert.doesNotMatch(profile, /data-kit-colour/);
       assert.ok(profile.includes(lang === 'kk' ? 'Команда ұсынған үлгі' : 'Образец команды'));
@@ -676,6 +695,35 @@ test('the slate drawing preserves the 3D court, shader surfaces and team colours
   assert.deepEqual(createHallModel().lines[0], paper.lines[0]);
 });
 
+test('KURSAY uses blue, yellow side bars and the roster number on the back in both renderers', () => {
+  setData(season);
+  const club = season.teams.find(t => t.id === 'kursai');
+  assert.equal(club.name, 'KURSAY');
+  const supros = season.teams.find(t => t.id === 'supros');
+  const kits = courtUniforms([club, supros], [[{number: 12}], []]);
+  assert.equal(kits[0].body, '#078bc5');
+  assert.equal(kits[0].trim, '#ffe329');
+  assert.equal(kits[0].numbers[0], 12);
+  assert.equal(kits[1].body, '#f1f3f2');
+  assert.equal(kits[0].chevrons, true);
+  for (const q of ['Kursai', 'KURSAY']) {
+    assert.match(playersPage(new URLSearchParams({q})), /data-roster-player="demo-kursai-/);
+  }
+  for (const low of [false, true]) {
+    const model = createAthleteMesh(low);
+    const frame = {players: [samplePlay(1).players[0]]};
+    const countYellow = mesh => {
+      let count = 0;
+      for (let i = 3; i < mesh.vertices.length; i += 6)
+        if (mesh.vertices[i] > .6 && mesh.vertices[i+1] > .5 && mesh.vertices[i+2] < .22) count++;
+      return count;
+    };
+    const plain = countYellow(model.update(frame, [{...kits[0], chevrons: false}]));
+    const jersey = model.update(frame, kits);
+    assert.ok(jersey.vertices.every(Number.isFinite));
+    assert.ok(countYellow(jersey) > plain);
+  }
+});
 test('EGMG uses the submitted green uniform and an unnumbered official roster', () => {
   setData(season);
   const team = season.teams.find(club => club.id === 'egmg');

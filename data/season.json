@@ -1,6 +1,6 @@
 {
   "season": "2026/27",
-  "revision": 1,
+  "revision": 2,
   "timezone": "Asia/Atyrau",
   "draw": {},
   "officialOrder": [],
@@ -53,9 +53,9 @@
     },
     {
       "id": "kursai",
-      "name": "Kursai",
+      "name": "KURSAY",
       "code": "KUR",
-      "color": "#b9663f",
+      "color": "#078bc5",
       "type": "club",
       "url": null,
       "brand": null
@@ -91,22 +91,24 @@
     {
       "id": 1,
       "stage": "r1",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "time": "20:00",
       "home": "d1",
       "away": "d8",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2026-12-18"
     },
     {
       "id": 2,
       "stage": "r1",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "time": "21:30",
       "home": "d2",
       "away": "d7",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2026-12-18"
     },
     {
       "id": 3,
@@ -131,22 +133,24 @@
     {
       "id": 5,
       "stage": "r2",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "time": "20:00",
       "home": "d8",
       "away": "d5",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2026-12-25"
     },
     {
       "id": 6,
       "stage": "r2",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "time": "21:30",
       "home": "d1",
       "away": "d2",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2026-12-25"
     },
     {
       "id": 7,
@@ -171,22 +175,24 @@
     {
       "id": 9,
       "stage": "r3",
-      "date": "2027-01-15",
+      "date": "2027-01-16",
       "time": "20:00",
       "home": "d2",
       "away": "d8",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-01-15"
     },
     {
       "id": 10,
       "stage": "r3",
-      "date": "2027-01-15",
+      "date": "2027-01-16",
       "time": "21:30",
       "home": "d3",
       "away": "d1",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-01-15"
     },
     {
       "id": 11,
@@ -211,22 +217,24 @@
     {
       "id": 13,
       "stage": "r4",
-      "date": "2027-01-22",
+      "date": "2027-01-23",
       "time": "20:00",
       "home": "d7",
       "away": "d5",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-01-22"
     },
     {
       "id": 14,
       "stage": "r4",
-      "date": "2027-01-22",
+      "date": "2027-01-23",
       "time": "21:30",
       "home": "d1",
       "away": "d4",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-01-22"
     },
     {
       "id": 15,
@@ -251,22 +259,24 @@
     {
       "id": 17,
       "stage": "r5",
-      "date": "2027-01-29",
+      "date": "2027-01-30",
       "time": "20:00",
       "home": "d3",
       "away": "d8",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-01-29"
     },
     {
       "id": 18,
       "stage": "r5",
-      "date": "2027-01-29",
+      "date": "2027-01-30",
       "time": "21:30",
       "home": "d5",
       "away": "d1",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-01-29"
     },
     {
       "id": 19,
@@ -291,22 +301,24 @@
     {
       "id": 21,
       "stage": "r6",
-      "date": "2027-02-05",
+      "date": "2027-02-06",
       "time": "20:00",
       "home": "d2",
       "away": "d5",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-02-05"
     },
     {
       "id": 22,
       "stage": "r6",
-      "date": "2027-02-05",
+      "date": "2027-02-06",
       "time": "21:30",
       "home": "d3",
       "away": "d4",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-02-05"
     },
     {
       "id": 23,
@@ -331,22 +343,24 @@
     {
       "id": 25,
       "stage": "r7",
-      "date": "2027-02-12",
+      "date": "2027-02-13",
       "time": "20:00",
       "home": "d4",
       "away": "d8",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-02-12"
     },
     {
       "id": 26,
       "stage": "r7",
-      "date": "2027-02-12",
+      "date": "2027-02-13",
       "time": "21:30",
       "home": "d5",
       "away": "d3",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-02-12"
     },
     {
       "id": 27,
@@ -371,22 +385,24 @@
     {
       "id": 29,
       "stage": "qf",
-      "date": "2027-02-19",
+      "date": "2027-02-20",
       "time": "20:00",
       "home": "r1",
       "away": "r8",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-02-19"
     },
     {
       "id": 30,
       "stage": "qf",
-      "date": "2027-02-19",
+      "date": "2027-02-20",
       "time": "21:30",
       "home": "r2",
       "away": "r7",
       "status": "scheduled",
-      "score": null
+      "score": null,
+      "previousDate": "2027-02-19"
     },
     {
       "id": 31,

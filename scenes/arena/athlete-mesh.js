@@ -88,7 +88,7 @@ function ellipsoid(part, centre, radii, sides, levels, material) {
 
 // A tank top cuts down between the straps and underneath both shoulders. The small
 // parts of the shoulder above those edges are skin, sharing the garment's contour.
-function torso(sides, low) {
+function torso(sides, low, chevrons = false) {
   const p = new Part();
   const cut = (a) => {
     const side = Math.abs(Math.sin(a)), front = Math.cos(a) > 0;
@@ -123,6 +123,7 @@ function torso(sides, low) {
       return strap ? CLOTH : SKIN;
     }
     if (i === binding - 1) return PIPING;
+    if (chevrons) return CLOTH;
     if (!low && i === 0) return PANEL;
     if (r > .966) return PIPING;
     if (r > .85) return PANEL;
@@ -197,14 +198,15 @@ function shortsLeg(n,low) {
 }
 
 // Follow the existing fabric panels so the print bends with the torso and each shorts leg.
-function clothPrint(mesh, low, wide = false) {
+function clothPrint(mesh, low, wide = false, chevrons = false) {
   const print = new Part();
   const { shape, indices, materials } = mesh;
-  function stitch(a, b, t) {
+  function onCloth(a, b, t) {
     const normal = unit([0, 1, 2].map(k => mix(shape[a + 3 + k], shape[b + 3 + k], t)));
     const point = normal.map((n, k) => mix(shape[a + k], shape[b + k], t) + .002 * n);
-    return print.vertex(point, normal);
+    return [point, normal];
   }
+  const stitch = (a, b, t) => print.vertex(...onCloth(a, b, t));
   // Each fabric panel consists of two triangles with corners ordered around the garment.
   for (let i = 0; i < materials.length - 1; i += 2) {
     const material = materials[i];
@@ -213,6 +215,23 @@ function clothPrint(mesh, low, wide = false) {
     const c = indices[offset + 2] * 6, d = indices[offset + 5] * 6;
     const height = (shape[c + 2] + shape[d + 2] - shape[a + 2] - shape[b + 2]) * .5;
     if (height < .009) continue;
+    if (chevrons) {
+      // The blue jersey breaks its yellow side tapes into diagonal bars under the arms.
+      const edge = Math.abs(shape[a+1]) > Math.abs(shape[b+1]);
+      if (material !== CLOTH || Math.abs(shape[edge ? a+4 : b+4]) < .98) continue;
+      const span = low ? .42 : .73;
+      const left = edge ? .01 : .99, right = edge ? span : 1 - span;
+      const bands = height > .18 ? 3 : height > .11 ? 2 : 1;
+      for (let j = 0; j < bands; j++) {
+        const at = (x, y) => {
+          const [pa, normal] = onCloth(a, b, x);
+          const [pb] = onCloth(d, c, x);
+          return print.vertex(mixPoint(pa, pb, (j+y)/bands), normal);
+        };
+        print.quad(at(left,.38), at(right,.02), at(right,.62), at(left,.98), PIPING);
+      }
+      continue;
+    }
     if (material === CLOTH || material === PANEL) {
       if (wide) {
         // Place four green bands on each face, independent of tessellation.
@@ -242,6 +261,22 @@ function clothPrint(mesh, low, wide = false) {
     }
   }
   return print.finish();
+}
+
+// A small shield and ball read at court scale. The sample only has numbers on the back.
+function kursayBadge() {
+  const p = new Part();
+  const point = (r, h, layer) => p.vertex(
+    [.165 - 1.45*r*r + layer*.002, r, h], [1, 0, 0]);
+  for (const [layer, paint] of [PIPING, INK].entries()) {
+    const w = .101 - layer*.013, top = .388 - layer*.011;
+    p.quad(point(-w,top,layer),point(w,top,layer),point(.71*w,.266,layer),point(-.71*w,.266,layer),paint);
+    p.triangle(point(-.71*w,.266,layer),point(.71*w,.266,layer),point(0,.205+.014*layer,layer),paint);
+  }
+  for (const side of [-1,1])
+    p.quad(point(0,.318,3),point(side*.075,.318,3),point(side*.065,.281,3),point(0,.281,3),MARK);
+  ellipsoid(p,[.169,0,.37],[.007,.046,.046],8,4,MARK);
+  return p.finish();
 }
 
 // The gold fades into the black knit at the waist and shorts hems. Cache the
@@ -325,6 +360,7 @@ function shoulderOrnament(mesh) {
 function makeParts(low) {
   const sides = low ? 5 : 10, bodySides = low ? 8 : 16;
   const vest = torso(bodySides, low), shorts = shortsLeg(sides, low);
+  const blueVest = torso(bodySides, low, true);
   const arm = low ? [
     [-.026,0,.064,.063],[.072,-.006,.086,.076],[.318,0,.050,.048],
   ] : [
@@ -339,6 +375,8 @@ function makeParts(low) {
   ];
   return {
     torso: vest, jerseyPrint: clothPrint(vest, low),
+    blueVest, sideBars: clothPrint(blueVest, low, false, true),
+    crest: kursayBadge(),
     stripedVest: clothPrint(vest, low, true), stripedShorts: clothPrint(shorts, low, true),
     splashVest: splashPrint(vest, false), splashShorts: splashPrint(shorts, true),
     goldVest: goldHem(vest, .205, .025), shoulders: shoulderOrnament(vest),
@@ -374,11 +412,11 @@ const strokes = [
   [[.83,.96],[.16,.96]], [[.15,.95],[.16,.51]], [[.16,.51],[.17,.05]], [[.16,.50],[.84,.50]],
 ];
 const digitLines = ['012345','12','01643','01623','5612','05623','056432','012','0123456','012356'];
-function numerals(number) {
+function numerals(number, backOnly = false) {
   const p = new Part();
   const caption = number === '#' ? '#' : String(number).replace(/[^0-9]/g,'').slice(0,2);
   const width = caption.length === 1 ? .128 : .096, height = .185;
-  for (const face of [-1,1]) {
+  for (const face of backOnly ? [-1] : [-1,1]) {
     const front = face === 1, baseH = front ? .201 : .211;
     const vertex = (u,v,i) => {
       const r = (u - .5 - (caption.length - 1) * .56 + i * 1.12) * width * face;
@@ -602,7 +640,8 @@ export function createAthleteMesh(lowDetail = false) {
       kits[index]={body,trim,stripe,ink,scrollwork,paint:outfit(index,body,trim,stripe,ink,scrollwork)};
     palette=kits[index].paint;
     const number=String(team.numbers?.[index%5] ?? fallback.numbers[index%5]);
-    if (!digits.has(number)) digits.set(number,numerals(number));
+    const printKey = team.chevrons ? 'back-' + number : number;
+    if (!digits.has(printKey)) digits.set(printKey,numerals(number, team.chevrons));
     originX=p.x; originZ=p.z; originH=.034+Math.max(0,p.jump||0);
     cos=Math.cos(p.heading);sin=Math.sin(p.heading);
     scale=heightScale[index];breadth=builds[index];
@@ -633,12 +672,16 @@ export function createAthleteMesh(lowDetail = false) {
     const torsoBasis=tiltedAt(pelvis,lean,twist);
     const ballLocal=gameBall && p.hold ? local(gameBall.x,gameBall.z,gameBall.h) : null;
     draw(models.hips,tiltedAt(pelvis,0,-.45*twist));
-    const vest = team.splash ? models.splashVest : scrollwork ? models.goldVest : models.torso;
+    const vest = team.chevrons ? models.blueVest : team.splash ? models.splashVest : scrollwork ? models.goldVest : models.torso;
     const shorts = team.splash ? models.splashShorts : scrollwork ? models.goldShorts : models.shorts;
     draw(vest,torsoBasis);
     if (stripe) draw(team.wideStripes ? models.stripedVest : models.jerseyPrint,torsoBasis);
     if (scrollwork) draw(models.shoulders,torsoBasis);
-    draw(digits.get(number),torsoBasis);
+    if (team.chevrons) {
+      draw(models.sideBars,torsoBasis);
+      draw(models.crest,torsoBasis);
+    }
+    draw(digits.get(printKey),torsoBasis);
     const headBasis=tiltedAt(pelvis,lean*.28-.41*p.lookUp-.25*(p.shoot||0),-.88*p.sight-.062*p.yawRate);
     const neck=transform(torsoBasis,.016,0,.649),headNeck=transform(headBasis,.016,0,.649);
     for(let k=0;k<3;k++) headBasis[k]+=neck[k]-headNeck[k];

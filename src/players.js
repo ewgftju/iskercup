@@ -83,7 +83,7 @@ function matchingPlayers(filters) {
     const terms = ['ru', 'kk'].flatMap((locale) => [
       localText(player.name, locale), localText(player.hometown, locale), team && teamName(team, locale),
     ]);
-    const text = normalized([...terms, jerseyNumber(player), team?.code].join(' '));
+    const text = normalized([...terms, jerseyNumber(player), team?.code, team?.id].join(' '));
     return words.every((word) => text.includes(word));
   }).sort((a, b) => l(a.name).localeCompare(l(b.name), lang) || String(a.id).localeCompare(String(b.id)));
 }

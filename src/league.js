@@ -12,6 +12,11 @@ export const translate = (lang, kk, ru) => (lang === 'ru' ? ru : kk);
 export const localText = (value, lang) =>
   typeof value === 'string' ? value : value?.[lang] || value?.kk || value?.ru || '';
 export const seasonTime = (match) => new Date(match.date + 'T' + match.time + ':00+05:00');
+// Tickets and filtered calendars shared before the move to Saturday keep working.
+export function currentGameDay(matches, day) {
+  if (!day || matches.some(m => m.date === day)) return day;
+  return matches.find(m => m.previousDate === day)?.date ?? day;
+}
 export const finalScore = (m) =>
   m?.status === 'final' &&
   Array.isArray(m.score) &&
@@ -240,6 +245,7 @@ export function icsFile(games, league, lang) {
     lines.push(
       'BEGIN:VEVENT',
       'UID:iskercup-2026-27-' + m.id + '@iskercup.kz',
+      'SEQUENCE:' + (m.previousDate ? 1 : 0),
       'DTSTAMP:' + stamp,
       'DTSTART:' + iso(start),
       'DTEND:' + iso(new Date(start.getTime() + 90 * 60000)),

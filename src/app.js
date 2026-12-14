@@ -1,6 +1,6 @@
 import * as U from './ui.js';
 import * as V from './views.js';
-import { acceptsSeason, icsFile } from './league.js';
+import { acceptsSeason, currentGameDay, icsFile } from './league.js';
 import { icon } from './graphics.js';
 import { pageMotion } from './motion.js';
 import { playersPage, mountDirectory, positionLabel, teamRole } from './players.js';
@@ -41,6 +41,17 @@ function route() {
     decoded = '';
   }
   const params = new URLSearchParams(idx === -1 ? '' : value.slice(idx + 1));
+  if (U.season && (page === 'ticket' || page === 'calendar')) {
+    const oldDay = page === 'ticket' ? decoded : params.get('day');
+    const day = currentGameDay(U.season.matches, oldDay);
+    if (day !== oldDay) {
+      if (page === 'ticket') {
+        decoded = day;
+        path = 'ticket/' + day;
+      } else params.set('day', day);
+      history.replaceState(history.state, '', location.pathname + location.search + U.url(path, Object.fromEntries(params)));
+    }
+  }
   // Keep links shared before the seventh participant changed usable.
   const oldClub = page === 'team' && decoded === 'silleno';
   const oldPlayer = page === 'player' && /^demo-silleno-\d+$/.test(decoded);

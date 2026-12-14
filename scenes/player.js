@@ -132,6 +132,20 @@ div.ic-player__flip { cursor:default; }
   color: var(--pc-number);
   background: var(--pc-kit) url('/assets/players/dostyq-knit.webp') center/cover;
 }
+.ic-player[data-kit-print="chevrons"] .ic-player__fabric {
+  color:var(--pc-number);
+  border-top:6px solid var(--pc-trim);
+}
+.ic-player[data-kit-print="chevrons"] .ic-player__fabric::before,
+.ic-player[data-kit-print="chevrons"] .ic-player__fabric::after {
+  content:""; position:absolute; top:0; left:0; bottom:0; width:6%;
+  background:linear-gradient(var(--pc-trim),var(--pc-trim)) top/100% 33% no-repeat,
+    linear-gradient(var(--pc-trim),var(--pc-trim)) bottom/100% 36% no-repeat,
+    repeating-linear-gradient(53deg,transparent 0 10px,var(--pc-trim) 10px 21px);
+}
+.ic-player[data-kit-print="chevrons"] .ic-player__fabric::after {
+  left:auto; right:0; transform:scaleX(-1);
+}
 .ic-player__insignia, .ic-player__digits {
   width:100%; text-align:center; font-family:Court,Impact,sans-serif; font-weight:700; line-height:.96;
   text-shadow:0 1px 2px #07171d,1px 2px 0 #1c2b2e;
@@ -308,7 +322,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   section.className = 'ic-player';
   if (teamColor) section.style.setProperty('--pc-kit', teamColor);
   if (kit) {
-    section.dataset.kitPrint = kit.splash ? 'splash' : kit.scrollwork ? 'scrollwork' : kit.wideStripes ? 'wide' : 'stripe';
+    section.dataset.kitPrint = kit.chevrons ? 'chevrons' : kit.splash ? 'splash' : kit.scrollwork ? 'scrollwork' : kit.wideStripes ? 'wide' : 'stripe';
     section.style.setProperty('--pc-trim', kit.trim);
     section.style.setProperty('--pc-number', kit.ink || kit.trim);
     if (kit.stripe) section.style.setProperty('--pc-stripe', kit.stripe);

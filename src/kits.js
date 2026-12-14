@@ -12,10 +12,11 @@ const egmgKit = {
   body: '#143f34', stripe: '#299b79', trim: '#ffffff', ink: '#ffffff', wideStripes: true,
 };
 const prideKit = { body: '#151516', trim: '#f6bd0d', scrollwork: true };
+const kursayKit = { body: '#078bc5', trim: '#ffe329', ink: '#ffffff', chevrons: true };
 const dostyqKit = { body: '#090a0e', trim: '#00edf0', ink: '#ffffff', splash: true };
 const clubSamples = new Map([
   ['isker', [iskerKit]], ['supros', [suprosKits.teal, suprosKits.white]],
-  ['egmg', [egmgKit]],
+  ['egmg', [egmgKit]], ['kursai', [kursayKit]],
   ['dostyq', [dostyqKit]], ['pride', [prideKit]],
 ]);
 export const primarySample = id => clubSamples.get(id)?.[0];
@@ -25,13 +26,13 @@ export const kitColors = new Map([
   ['supros', suprosKits.teal.body],
   ['barsy', '#eda627'],
   ['egmg', egmgKit.body],
-  ['kursai', '#db602d'],
+  ['kursai', kursayKit.body],
   ['dostyq', dostyqKit.body],
   ['pride', prideKit.body],
 ]);
 
 const kitTrim = {
-  barsy: '#165442', kursai: '#fff0d2',
+  barsy: '#165442',
 };
 const demoKits = [
   { body: '#076d67', trim: '#fff0bb', numbers: [4, 11, 23, 8, 34] },
@@ -89,7 +90,7 @@ export const lockerCopy = {
     concept: 'Концепт игровой формы', pending: 'Форма ожидается',
     uniform: 'Игровая форма', colour: 'Цвет майки', white: 'Белая', teal: 'Бирюзовая',
     sample: 'Образец команды',
-    designs: { isker: 'Фиолетовая в полоску', egmg: 'Тёмно-зелёная в полоску с белой окантовкой', pride: 'Чёрно-жёлтая с орнаментом', dostyq: 'Чёрная с бирюзовыми брызгами' },
+    designs: { isker: 'Фиолетовая в полоску', egmg: 'Тёмно-зелёная в полоску с белой окантовкой', kursai: 'Голубая с жёлтой окантовкой и косыми полосами по бокам', pride: 'Чёрно-жёлтая с орнаментом', dostyq: 'Чёрная с бирюзовыми брызгами' },
   },
   kk: {
     room: 'Командалардың киім бөлмесі', open: 'Шкафты ашу', close: 'Шкафты жабу',
@@ -98,7 +99,7 @@ export const lockerCopy = {
     concept: 'Ойын жейдесінің үлгісі', pending: 'Жейде үлгісі күтілуде',
     uniform: 'Ойын формасы', colour: 'Жейденің түсі', white: 'Ақ', teal: 'Көкшіл жасыл',
     sample: 'Команда ұсынған үлгі',
-    designs: { isker: 'Күлгін, тік жолақты', egmg: 'Ақ жиекті, тік жолақты қою жасыл жейде', pride: 'Қара-сары, оюлы', dostyq: 'Көгілдір шашыраңқы өрнегі бар қара жейде' },
+    designs: { isker: 'Күлгін, тік жолақты', egmg: 'Ақ жиекті, тік жолақты қою жасыл жейде', kursai: 'Сары жиекті, бүйірінде қиғаш жолақтары бар көгілдір жейде', pride: 'Қара-сары, оюлы', dostyq: 'Көгілдір шашыраңқы өрнегі бар қара жейде' },
   },
 };
 
