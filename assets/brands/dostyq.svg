@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 424 156">
+  <title>DOSTYQ</title>
+  <defs>
+    <g id="letters" fill-rule="evenodd">
+      <path d="M0 23L49 14L63 26V118L49 135L0 144ZM21 42V116L42 112V38Z"/>
+      <path d="M74 25L87 10L124 5L137 17V111L124 126L87 131L74 120ZM95 32V107L116 104V29Z"/>
+      <path d="M149 16L162 3L195 1L208 14V42H188V24L169 25V52L195 51L208 64V109L195 122L162 124L149 112V84L169 83V101L188 100V73L162 74L149 62Z"/>
+      <path d="M218 1L277 4V28L258 27V124L237 123V26L218 25Z"/>
+      <path d="M284 5L306 7L319 51L332 10L354 13L329 76V131L308 128V73Z"/>
+      <path d="M361 27L374 15L410 22L423 38V132L412 141L422 152L395 147L387 137L374 135L361 119ZM382 39V114L402 118V43Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#letters" y="4" fill="#00cfd6"/>
+  <use xlink:href="#letters" fill="#090a0e"/>
+</svg>

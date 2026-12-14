@@ -48,8 +48,8 @@ export function teamMark(team, s = '') {
     ? '<span class="team-mark ' +
         s +
         '"><img loading="lazy" alt="" src="/assets/brands/' +
-        E(team.brand) +
-        '.webp"></span>'
+        E(team.brand + '.' + (team.brandFormat || 'webp')) +
+        '"></span>'
     : '<span aria-hidden="true" class="team-mark initials ' +
         s +
         '" style="--team:' +

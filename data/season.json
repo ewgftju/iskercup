@@ -1,6 +1,6 @@
 {
   "season": "2026/27",
-  "revision": 2,
+  "revision": 3,
   "timezone": "Asia/Atyrau",
   "draw": {},
   "officialOrder": [],
@@ -49,7 +49,8 @@
       "color": "#143f34",
       "type": "corporate",
       "url": "https://egmg.kz/",
-      "brand": "egmg"
+      "brand": "egmg",
+      "brandFormat": "svg"
     },
     {
       "id": "kursai",
@@ -58,7 +59,8 @@
       "color": "#078bc5",
       "type": "club",
       "url": null,
-      "brand": null
+      "brand": "kursay",
+      "brandFormat": "jpg"
     },
     {
       "id": "dostyq",
@@ -67,7 +69,8 @@
       "color": "#090a0e",
       "type": "club",
       "url": null,
-      "brand": null,
+      "brand": "dostyq",
+      "brandFormat": "svg",
       "captainPlayerId": "dostyq-zhangozha-nuraly",
       "coaches": [
         {

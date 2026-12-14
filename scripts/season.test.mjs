@@ -28,7 +28,7 @@ import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } fr
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage, coachingStaff, teamRole } from '../src/players.js';
-import { about, calendar, playerPage, teamPage, teams as teamsPage } from '../src/views.js';
+import { about, calendar, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('a delayed poll cannot revert a submitted roster or newer match data', () => {
@@ -417,6 +417,17 @@ test('draw, standings, forfeit points, confirmed seeds and progression are indep
   for (const n of [29, 30, 31, 32, 33, 34]) patchMatch(s, n, { status: 'final', score: [70, 65] });
   assert.equal(L.resolve('w33').id, ids[0]);
   assert.equal(L.resolve('l33').id, ids[3]);
+});
+test('the standings use a real club mark for each registered team', async () => {
+  setData(season);
+  const table = standings(new URLSearchParams());
+  for (const team of season.teams) {
+    const row = table.split('href="#team/' + team.id + '">')[1]?.split('</a>')[0];
+    const src = row?.match(/src="(\/assets\/brands\/[a-z0-9-]+\.(?:webp|jpg|svg))"/)?.[1];
+    assert.ok(src, team.id + ' has no logo in the standings');
+    const asset = await readFile(new URL('..' + src, import.meta.url));
+    assert.ok(asset.length, src);
+  }
 });
 test('the court and favicon carry the same emblem and the ticket can draw its paths directly', async () => {
   const asset = name => readFile(new URL('../assets/' + name + '.svg', import.meta.url), 'utf8');
