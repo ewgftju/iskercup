@@ -500,6 +500,8 @@
   height: 34px;
 }
 .ar-number {
+  flex: none;
+  white-space: nowrap;
   display: inline-grid;
   place-items: center;
   min-width: 31px;

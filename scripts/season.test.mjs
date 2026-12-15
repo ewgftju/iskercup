@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   makeLeague,
+  nextMatchesFor,
   acceptsSeason,
   icsFile,
   isRegular,
@@ -28,7 +29,7 @@ import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } fr
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage, coachingStaff, teamRole } from '../src/players.js';
-import { about, calendar, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
+import { about, calendar, playoffs, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('a delayed poll cannot revert a submitted roster or newer match data', () => {
@@ -50,7 +51,7 @@ test('publishing a substitution updates one bench atomically and accepts a withd
   const s = structuredClone(season);
   const [a, b] = s.teams;
   const game = s.matches[0];
-  s.draw = { 1: a.id, 8: b.id };
+  s.draw = { [game.home.slice(1)]: a.id, [game.away.slice(1)]: b.id };
   s.players = [
     { id: 'p-a', team: a.id },
     { id: 'p-b', team: b.id },
@@ -174,7 +175,7 @@ test('close-up tracks both possessions continuously inside the cached court at e
 });
 test('the arena follows actual kits when slots resolve and reserves demo colours for unknown sides', () => {
   const s = structuredClone(season);
-  s.draw = { 1: 'isker', 8: 'supros', 2: 'kursai', 7: 'dostyq' };
+  s.draw = { 1: 'isker', 6: 'supros', 3: 'kursai', 2: 'dostyq' };
   const league = makeLeague(s);
   const kitsFor = (match) => courtUniforms([league.resolve(match.home), league.resolve(match.away)]);
   assert.deepEqual(kitsFor(s.matches[0]).map((kit) => kit.body), [kitColors.get('isker'), '#f1f3f2']);
@@ -345,33 +346,56 @@ test('the compact sheet frames the whole hall, and desktop keeps both dimensions
     }
   }
 });
-test('published schedule contains one complete round robin and the supplied medal order', () => {
-  const slots = new Set(season.matches.filter(isRegular).flatMap(m => [m.home, m.away]));
-  assert.equal(slots.size, 8);
-  assert.ok(season.teams.length <= slots.size);
-  assert.equal(season.matches.length, 36);
-  assert.equal(new Set(season.matches.map((x) => x.date)).size, 18);
+test('the seven clubs play each other once across seven rounds with one bye per club', () => {
+  setData(season);
+  const L = makeLeague(season);
   const reg = season.matches.filter(isRegular);
-  assert.equal(reg.length, 28);
-  assert.equal(new Set(reg.map((x) => [x.home, x.away].sort().join('-'))).size, 28);
-  for (let tour = 1; tour <= 7; tour++)
-    assert.equal(
-      new Set(reg.filter((x) => x.stage === 'r' + tour).flatMap((x) => [x.home, x.away])).size,
-      8
-    );
-  const m33 = season.matches.find((x) => x.id === 33);
-  assert.deepEqual([m33.home, m33.away], ['w29', 'w32']);
-  assert.deepEqual(
-    season.matches.slice(-2).map((m) => [m.stage, m.time]),
-    [
-      ['bronze', '17:30'],
-      ['final', '19:30'],
-    ]
-  );
+  assert.equal(season.teams.length, 7);
+  assert.deepEqual(season.matches.map(m => m.id), Array.from({length:28}, (_,i) => i+1));
+  assert.equal(new Set(season.matches.map(m => m.date)).size, 18);
+  assert.equal(reg.length, 21);
+  assert.equal(new Set(reg.map(m => [m.home, m.away].sort().join('-'))).size, 21);
+  for (let tour = 1; tour <= 7; tour++) {
+    const games = reg.filter(m => m.stage === 'r' + tour);
+    assert.equal(games.length, 3);
+    assert.equal(new Set(games.flatMap(m => [L.resolve(m.home).id, L.resolve(m.away).id])).size, 6);
+  }
+  for (const team of season.teams) {
+    const games = nextMatchesFor(team.id, season, L).filter(isRegular);
+    assert.equal(games.length, 6);
+    assert.equal(new Set(games.map(m => m.stage)).size, 6);
+  }
+  assert.deepEqual(nextMatchesFor('isker', season, L).map(m => m.id), [1,4,8,12,15,20]);
+  assert.deepEqual(reg.slice(0,3).map(m => [L.resolve(m.home).id, L.resolve(m.away).id]),
+    [['isker','dostyq'],['barsy','supros'],['egmg','kursai']]);
+  assert.match(calendar(new URLSearchParams()), /01\.01–08\.01\.2027/);
+  assert.doesNotMatch(calendar(new URLSearchParams()), /Жеребе|Бос орын/i);
+});
+
+test('playoff pair numbers follow the sheet, even when semifinal 2 starts first', () => {
+  setData(season);
+  const L = makeLeague(season);
+  const knockout = season.matches.filter(m => !isRegular(m));
+  assert.deepEqual(knockout.map(m => [m.id,m.stage,m.stageNo,m.home,m.away,m.date,m.time]), [
+    [22,'qf',1,'r2','r7','2027-02-13','20:00'],
+    [23,'qf',2,'r3','r6','2027-02-13','21:30'],
+    [24,'qf',3,'r4','r5','2027-02-14','20:00'],
+    [25,'sf',2,'w22','w23','2027-02-20','20:00'],
+    [26,'sf',1,'r1','w24','2027-02-20','21:30'],
+    [27,'bronze',undefined,'l26','l25','2027-02-21','20:00'],
+    [28,'final',undefined,'w26','w25','2027-02-21','21:30'],
+  ]);
+  assert.equal(L.side('w26','ru'), 'Победитель ½ №1');
+  assert.equal(L.side('l25','ru'), 'Проигравший ½ №2');
+  assert.equal(L.side('w24','kk'), '¼ №3 жеңімпазы');
+  const bracket = playoffs();
+  assert.equal((bracket.match(/data-game-id=/g) || []).length, 7);
+  for (const m of knockout) assert.ok(bracket.includes('href="#match/' + m.id + '"'));
 });
 test('vacant draw positions stay in the calendar but never enter the standings or team lists', () => {
   const fixture = structuredClone(season);
-  fixture.teams = fixture.teams.slice(0, 7);
+  // Simulate the previous eight-slot draw with only seven clubs registered.
+  fixture.matches[0].away = 'd8';
   fixture.draw = {};
   const league = makeLeague(fixture);
   assert.equal(league.standings().length, 7);
@@ -392,7 +416,6 @@ test('vacant draw positions stay in the calendar but never enter the standings o
 });
 test('draw, standings, forfeit points, confirmed seeds and progression are independent', () => {
   const s = structuredClone(season);
-  if (s.teams.length === 7) s.teams.push({ id: 'replacement', name: 'New club' });
   s.draw = {};
   s.officialOrder = [];
   s.matches = s.matches.map((x) => ({
@@ -411,12 +434,15 @@ test('draw, standings, forfeit points, confirmed seeds and progression are indep
   patchMatch(s, 1, { status: 'final', score: [80, 74] });
   assert.deepEqual([L.standings()[0].pts, L.standings()[1].pts], [2, 1]);
   patchMatch(s, 2, { status: 'final', score: [20, 0], forfeit: 'away' });
-  assert.equal(L.standings().find((r) => r.team.id === ids[6]).pts, 0);
+  assert.equal(L.standings().find((r) => r.team.id === ids[1]).pts, 0);
   assert.equal(L.resolve('r1'), undefined);
   s.officialOrder = ids;
-  for (const n of [29, 30, 31, 32, 33, 34]) patchMatch(s, n, { status: 'final', score: [70, 65] });
-  assert.equal(L.resolve('w33').id, ids[0]);
-  assert.equal(L.resolve('l33').id, ids[3]);
+  for (const n of [22, 23, 24, 25, 26]) patchMatch(s, n, { status: 'final', score: [70, 65] });
+  assert.deepEqual([L.resolve('w26').id, L.resolve('w25').id], [ids[0], ids[1]]);
+  assert.deepEqual([L.resolve('l26').id, L.resolve('l25').id], [ids[3], ids[2]]);
+  patchMatch(s, 26, { status: 'final', score: [65,70] });
+  assert.equal(L.resolve('w26').id, ids[3]);
+  assert.equal(L.resolve('l26').id, ids[0]);
 });
 test('the standings use a real club mark for each registered team', async () => {
   setData(season);
@@ -442,26 +468,23 @@ test('the court and favicon carry the same emblem and the ticket can draw its pa
   assert.match(stacked, /<path d="M/);
   assert.doesNotMatch(stacked, /transform=|<text|<image|<use/);
 });
-test('all fixtures fall on weekends and old ticket dates still resolve to the correct pair', () => {
+test('fixtures fall on weekends and previous tickets still resolve to the rescheduled days', () => {
   setData(season);
   const {matches} = season;
-  assert.equal(matches.filter(m => m.previousDate).length, 16);
   for (const match of matches) {
+    assert.ok(['суббота', 'воскресенье'].includes(dateLabel(match.date, 'ru', 'weekday')));
     assert.equal(currentGameDay(matches, match.date), match.date);
-    if (match.previousDate) {
-      assert.equal(dateLabel(match.date, 'ru', 'weekday'), 'суббота');
-      assert.equal(Date.parse(match.date) - Date.parse(match.previousDate), 86400000);
-      assert.equal(currentGameDay(matches, match.previousDate), match.date);
-      assert.equal(match.time, match.id % 2 ? '20:00' : '21:30');
-    } else assert.equal(dateLabel(match.date, 'ru', 'weekday'), 'воскресенье');
+    if (match.previousDate) assert.equal(currentGameDay(matches, match.previousDate), match.date);
   }
-  assert.match(about(), /19\.12\.2026 — 07\.03\.2027/);
+  assert.equal(currentGameDay(matches,'2026-12-18'), '2026-12-19');
+  assert.equal(currentGameDay(matches,'2027-02-28'), '2027-02-20');
+  assert.equal(currentGameDay(matches,'2027-03-07'), '2027-02-21');
+  assert.match(about(), /19\.12\.2026 — 21\.02\.2027/);
   assert.match(calendar(new URLSearchParams()), /#ticket\/2027-02-20/);
   assert.doesNotMatch(calendar(new URLSearchParams()), /#ticket\/2027-02-19/);
 });
 test('ticket is local to Atyrau and contains both events for the evening', () => {
   const s = structuredClone(season);
-  s.draw = {};
   for (const m of s.matches) {
     m.status = 'scheduled';
     m.score = null;
@@ -471,8 +494,10 @@ test('ticket is local to Atyrau and contains both events for the evening', () =>
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
   assert.match(ics, /DTSTART:20261219T150000Z/);
   assert.match(ics, /DTSTART:20261219T163000Z/);
-  assert.equal((ics.match(/SEQUENCE:1/g) || []).length, 2);
-  assert.equal(upcomingDay(s.matches, new Date('2027-01-05T00:00:00Z')), '2027-01-16');
+  assert.equal(ics.split('SEQUENCE:' + season.revision).length - 1, 2);
+  assert.ok(ics.includes('ISKER — Dostyq'));
+  assert.ok(ics.includes('Атырау Барыстары Фарм 2010 — SUPROS'));
+  assert.equal(upcomingDay(s.matches, new Date('2027-01-05T00:00:00Z')), '2027-01-09');
   assert.equal(dateLabel('2026-12-19', 'kk', 'weekday'), 'сенбі');
   assert.equal(dateLabel('2027-03-07', 'ru', 'long'), '7 марта');
 });
@@ -645,6 +670,38 @@ test('SUPROS registration replaces the demo roster and preserves an unassigned n
   assert.equal(kits[0].numbers[0], '#');
   for (const low of [true, false])
     assert.ok(createAthleteMesh(low).update(samplePlay(3), kits).vertices.every(Number.isFinite));
+});
+test('ISKER registration, dual number and coaching staff are shared by all views', () => {
+  setData(season);
+  const team = season.teams.find(t => t.id === 'isker');
+  const list = displayRoster(season).filter(p => p.team === team.id);
+  assert.equal(list.length, 14);
+  assert.ok(list.every(p => !p.demo));
+  assert.deepEqual(list.map(p => jerseyNumber(p)), [23,34,10,88,7,1,5,11,'13/22','#','#','#','#','#']);
+  assert.deepEqual(team.coaches.map(c => list.find(p => p.id === c.playerId).name),
+    ['Балгимбаев Толеген','Тулеуов Рустем']);
+  const profile = teamPage('isker');
+  const bench = eveningPanel(season.matches[0], 'home');
+  for (const p of list) {
+    assert.ok(profile.includes(p.name) && bench.includes(p.name));
+    assert.ok(playersPage(new URLSearchParams({team:'isker',q:p.name})).includes(p.id));
+  }
+  assert.match(profile, /№ 13\/22/);
+  assert.match(bench, /13\/22/);
+  assert.doesNotMatch(profile, /demo-isker/);
+});
+test('Pride and SUPROS profile links and search results use the corrected names', () => {
+  setData(season);
+  for (const [team, number, name] of [
+    ['pride',77,'Абсенов Нурболат'], ['pride',99,'Шаменов Азамат'],
+    ['pride',7,'Геннадиев Адилхан'], ['supros',1,'Мухамбеткалиев Булат'],
+  ]) {
+    const p = season.players.find(p => p.team === team && p.number === number);
+    assert.equal(p.name,name);
+    assert.ok(teamPage(team).includes(name));
+    assert.ok(playerPage(p.id).includes(name));
+    assert.ok(playersPage(new URLSearchParams({team,q:name})).includes(p.id));
+  }
 });
 test('test rosters cover current clubs and an official registration replaces only its own examples', () => {
   const s = { ...season, players: [] };

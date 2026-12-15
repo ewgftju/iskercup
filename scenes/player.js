@@ -362,6 +362,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   const faceLabel = (index) => firstName || copy.sides[index];
 
   numberText.textContent = number;
+  if (active && number.length > 2) numberText.style.fontSize = 'clamp(2.8rem, 8cqw, 4.5rem)';
   if (!active && number.length > 2) {
     numberText.setAttribute('textLength', '69');
     numberText.setAttribute('lengthAdjust', 'spacingAndGlyphs');

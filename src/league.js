@@ -12,7 +12,7 @@ export const translate = (lang, kk, ru) => (lang === 'ru' ? ru : kk);
 export const localText = (value, lang) =>
   typeof value === 'string' ? value : value?.[lang] || value?.kk || value?.ru || '';
 export const seasonTime = (match) => new Date(match.date + 'T' + match.time + ':00+05:00');
-// Tickets and filtered calendars shared before the move to Saturday keep working.
+// Preserve previously shared tickets and filters when a game day is rescheduled.
 export function currentGameDay(matches, day) {
   if (!day || matches.some(m => m.date === day)) return day;
   return matches.find(m => m.previousDate === day)?.date ?? day;
@@ -95,7 +95,7 @@ export function dateLabel(iso, lang, style = 'long') {
       : year + ' жылғы ' + day + ' ' + m + ', ' + d;
   return day + ' ' + m;
 }
-export function stageLabel(stage, lang) {
+export function stageLabel(stage, lang, stageNo) {
   if (/^r\d$/.test(stage))
     return translate(lang, stage.slice(1) + '-тур', stage.slice(1) + '-й тур');
   const names = {
@@ -104,10 +104,10 @@ export function stageLabel(stage, lang) {
     bronze: ['3-орын үшін', 'За 3-е место'],
     final: ['Финал', 'Финал'],
   };
-  return translate(lang, ...(names[stage] || ['', '']));
+  return translate(lang, ...(names[stage] || ['', ''])) + (stageNo ? ' №' + stageNo : '');
 }
 export function teamName(team, lang) {
-  if (team.id === 'barsy' && lang === 'kk') return 'Атырау Барыстары Фарм';
+  if (team.id === 'barsy' && lang === 'kk') return 'Атырау Барыстары Фарм 2010';
   return localText(team.name, lang);
 }
 export function teamType(type, lang) {
@@ -146,7 +146,7 @@ export function makeLeague(data) {
     if (key[0] === 'd') return translate(lang, n + '-команда', 'Команда ' + n);
     if (key[0] === 'r') return translate(lang, n + '-орын', n + '-е место');
     const prev = matches.get(n),
-      part = (prev.stage === 'qf' ? '¼' : '½') + '-' + (prev.stage === 'qf' ? n - 28 : n - 32);
+      part = (prev.stage === 'qf' ? '¼' : '½') + ' №' + prev.stageNo;
     return key[0] === 'w'
       ? translate(lang, part + ' жеңімпазы', 'Победитель ' + part)
       : translate(lang, part + ' жеңілгені', 'Проигравший ' + part);
@@ -179,7 +179,7 @@ export function makeLeague(data) {
       return b.pts - a.pts || b.pf - b.pa - (a.pf - a.pa) || b.pf - a.pf;
     });
   }
-  return { teams, matches, resolve, side, standings, isVacant };
+  return { teams, matches, resolve, side, standings, isVacant, revision: data.revision ?? 0 };
 }
 export function upcomingDay(matches, now = new Date()) {
   const days = [...new Set(matches.map((m) => m.date))];
@@ -245,14 +245,14 @@ export function icsFile(games, league, lang) {
     lines.push(
       'BEGIN:VEVENT',
       'UID:iskercup-2026-27-' + m.id + '@iskercup.kz',
-      'SEQUENCE:' + (m.previousDate ? 1 : 0),
+      'SEQUENCE:' + league.revision,
       'DTSTAMP:' + stamp,
       'DTSTART:' + iso(start),
       'DTEND:' + iso(new Date(start.getTime() + 90 * 60000)),
       'SUMMARY:' +
         escape(league.side(m.home, lang) + ' — ' + league.side(m.away, lang) + ' · ISKER Cup'),
       'LOCATION:' + escape(translate(lang, 'Атырау, Қазақстан', 'Атырау, Казахстан')),
-      'DESCRIPTION:' + escape(stageLabel(m.stage, lang) + ' · ISKER Cup 5×5'),
+      'DESCRIPTION:' + escape(stageLabel(m.stage, lang, m.stageNo) + ' · ISKER Cup 5×5'),
       'END:VEVENT'
     );
   }

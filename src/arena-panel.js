@@ -81,7 +81,7 @@ function matchDetail(m) {
     (m.quarters || []).filter(
       (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
     );
-  return `<div class="ar-matchmeta"><span>${E(stage(m.stage))}</span><span class="ar-state${m.status === 'live' ? ' ar-live' : ''}">${E(U.status(m))}</span></div>
+  return `<div class="ar-matchmeta"><span>${E(stage(m.stage, m.stageNo))}</span><span class="ar-state${m.status === 'live' ? ' ar-live' : ''}">${E(U.status(m))}</span></div>
     <div class="ar-sides">${teamRow(m, 'home')}${teamRow(m, 'away')}</div>
     ${quarters?.length ? `<div class="ar-quarters">${quarters.map((pair, i) => `<span><small>${E(periodLabel(i + 1))}</small><b>${pair.join(' : ')}</b></span>`).join('')}</div>` : ''}
     ${note ? `<p class="ar-note">${E(note)}</p>` : ''}
@@ -111,13 +111,15 @@ function seedInfo(key) {
     : '';
 }
 
+// A dual entry such as 13/22 sorts under its first number. Keep blank numbers last.
+const rosterOrder = p => p.number == null || p.number === '' ? Infinity : parseInt(p.number, 10);
 function benchDetail(m, side) {
   const key = m[side],
     team = U.league.resolve(key);
   const players = team
     ? U.season.players
         .filter((p) => p.team === team.id)
-        .sort((a, b) => Number(a.number ?? Infinity) - Number(b.number ?? Infinity))
+        .sort((a, b) => rosterOrder(a) - rosterOrder(b))
     : [];
   const active = new Set(
     m.status !== 'final' ? courtPlayers(m, U.season, U.league, side).map((p) => p.id) : []

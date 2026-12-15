@@ -97,7 +97,7 @@ function playerCard(player, filters, mixed) {
   const kit = primarySample(player.team);
   const role = playerRole(player, team);
   return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}${kit ? ';--kit-edge:' + kit.trim : ''}">
-    <span class="directory-number"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
+    <span class="directory-number${number.length > 2 ? ' multi' : ''}"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
     <span class="directory-player-copy">
       <span class="directory-club">${E(club)}${mixed && player.demo ? ` · ${t('Үлгі', 'Пример')}` : ''}</span>
       <strong>${E(l(player.name))}</strong>

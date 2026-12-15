@@ -84,7 +84,7 @@ function partners() {
 export function home() {
   const opening = arenaMatch(S.matches);
   const final = S.matches.find((m) => m.stage === 'final');
-  const seeds = new Set(S.matches.filter((m) => m.stage === 'qf').flatMap((m) => [m.home, m.away]));
+  const playoffsCount = S.matches.filter(m => !isRegular(m)).length;
   const cupDate = final
     ? `<p>${t('Финал', 'Финал')} <span aria-hidden="true">·</span> <time datetime="${E(final.date)}">${E(date(final.date))}</time></p>`
     : '';
@@ -116,7 +116,7 @@ export function home() {
         </a>
         <a class="league-tile tile-cup" href="#playoffs">
           <div class="league-tile-copy">
-            <span class="league-tile-meta">${t('Плей-офф', 'Плей-офф')}${seeds.size ? ' · ' + seeds.size + ' ' + t('орын', 'мест') : ''}</span>
+            <span class="league-tile-meta">${t('Плей-офф', 'Плей-офф')} · ${playoffsCount} ${t('матч', 'матчей')}</span>
             <div><h3>${t('Кубокқа жол', 'Путь к кубку')}</h3>${cupDate}</div>
           </div>
           <img class="league-tile-art" src="/assets/arena/finals-print.svg" width="320" height="320" loading="lazy" alt="">
@@ -207,14 +207,14 @@ export function calendar(p) {
           )) +
       '<p class="footnote">' +
       t('Жаңа жылдық үзіліс', 'Новогодняя пауза') +
-      ' · 01.01–10.01.2027</p>'
+      ' · 01.01–08.01.2027</p>'
   );
 }
 export function teams(selected) {
   const team = L.teams.get(selected);
   return shell(
     head(
-      t('2026/27 маусымы · Алдын ала құрам', 'Сезон 2026/27 · Предварительный состав'),
+      t('2026/27 маусымы · 7 команда', 'Сезон 2026/27 · 7 команд'),
       t('Киім бөлмесі', 'Раздевалка команд'),
       t('Команданың жейдесін, құрамын және матчтарын көру үшін шкафты ашыңыз.', 'Откройте шкафчик команды, чтобы увидеть её майку, состав и матчи.')
     ) + `<div id="locker-explorer">${kitDirectory(S.teams.map(assetTeam), lang, selected)}
@@ -230,6 +230,8 @@ export function teamInfo(team, inLockerRoom = false) {
   const games = nextMatchesFor(id, S, L),
     roster = directoryRoster.filter((p) => p.team === id),
     r = L.standings().find((row) => row.team.id === id);
+  const rounds = new Set(games.filter(isRegular).map(m => m.stage));
+  const bye = rounds.size === 6 && STAGES.find(key => /^r[1-7]$/.test(key) && !rounds.has(key));
   const hasKit = kitColors.has(id);
   const heading = inLockerRoom ? 'h2' : 'h1';
   const subsection = inLockerRoom ? 3 : 2;
@@ -286,6 +288,7 @@ export function teamInfo(team, inLockerRoom = false) {
       overview +
       '<section class="section">' +
       block(t('Команда ойындары', 'Матчи команды'), '', subsection) +
+      (bye ? '<p class="note">' + t(stage(bye) + 'да команда демалады.', 'Команда пропускает ' + stage(bye) + '.') + '</p>' : '') +
       (games.length
         ? groupRows(games)
         : empty(
@@ -303,7 +306,7 @@ export function matchPage(id) {
   return shell(
     back('#calendar', t('Күнтізбеге', 'К календарю')) +
       head(
-        stage(m.stage) + ' · ' + t('Ойын', 'Матч') + ' ' + String(m.id).padStart(2, '0'),
+        stage(m.stage, m.stageNo) + ' · ' + t('Ойын', 'Матч') + ' ' + String(m.id).padStart(2, '0'),
         L.side(m.home, lang) + ' — ' + L.side(m.away, lang),
         date(m.date, 'full') + ' · ' + m.time + ' · ' + t('Атырау уақыты', 'время Атырау')
       ) +
@@ -348,6 +351,7 @@ export function playoffs() {
       '" href="#match/' +
       m.id +
       '"><div>' +
+      (m.stageNo ? '№' + m.stageNo + ' · ' : '') +
       E(date(m.date, 'short')) +
       ' · ' +
       m.time +
@@ -361,36 +365,37 @@ export function playoffs() {
       '</a>'
     );
   }
-  const by = (n) => L.matches.get(n);
-  const col = (title, ids) =>
+  const games = S.matches.filter(m => !isRegular(m));
+  const inStage = key => games.filter(m => m.stage === key);
+  const col = key =>
     '<div class="bracket-col"><h3>' +
-    E(title) +
+    E(stage(key)) +
     '</h3><div>' +
-    ids.map((i) => bc(by(i))).join('') +
+    inStage(key).map(bc).join('') +
     '</div></div>';
   return shell(
     head(
-      '19.02 — 07.03.2027',
+      [games[0], games.at(-1)].map(m => m.date.split('-').reverse().join('.')).join(' — '),
       t('Кубокқа жол', 'Путь к кубку'),
       t(
-        'Жұптар тұрақты маусымның қорытындысы бойынша анықталады. Әр кезеңде бір ойын өтеді.',
-        'Пары определятся по итогам регулярного сезона. На каждой стадии всё решает один матч.'
+        'Тұрақты маусымның жеңімпазы бірден жартылай финалға шығады. Қалған алты команда ширек финалда ойнайды.',
+        'Победитель регулярного сезона сразу выходит в полуфинал. Остальные шесть команд играют в четвертьфинале.'
       )
     ) +
       '<div class="bracket-tools"><button class="btn secondary" type="button" id="bracket-angle" aria-pressed="false">' +
       icon('layers') +
       t('Торды 3D түрінде көру', 'Объёмный вид сетки') +
       '</button></div><div class="bracket-frame"><div class="bracket">' +
-      col(stage('qf'), [29, 32, 30, 31]) +
-      col(stage('sf'), [33, 34]) +
+      col('qf') +
+      col('sf') +
       '<div class="bracket-col medal"><h3>' +
       stage('final') +
       '</h3><div>' +
-      bc(by(36)) +
+      bc(inStage('final')[0]) +
       '<h3>' +
       stage('bronze') +
       '</h3>' +
-      bc(by(35)) +
+      bc(inStage('bronze')[0]) +
       '</div></div></div></div><section class="section">' +
       block(t('Маусым кубогы', 'Кубок сезона')) +
       '<div id="trophy"></div></section>'
@@ -405,7 +410,7 @@ export function cupPath(id) {
         .map((m) =>
           link(
             '#match/' + m.id,
-            stage(m.stage) + ' · ' + date(m.date) + ' · ' + scoreLabel(m),
+            stage(m.stage, m.stageNo) + ' · ' + date(m.date) + ' · ' + scoreLabel(m),
             'btn secondary'
           )
         )
@@ -413,7 +418,7 @@ export function cupPath(id) {
     : '<p>' +
       t(
         'Қарсыласы тұрақты маусымның қорытындысы бойынша анықталады.',
-        'Соперник по четвертьфиналу определится по итогам регулярного сезона.'
+        'Соперник в плей-офф определится по итогам регулярного сезона.'
       ) +
       '</p>';
   return (
@@ -660,11 +665,11 @@ export function about() {
     ],
     [
       t('Тұрақты маусым', 'Регулярный чемпионат'),
-      t('Бір айналым, 7 тур және 28 матч.', 'Один круг, 7 туров и 28 матчей.'),
+      t('Бір айналым, 7 тур, 21 матч. Әр команда 6 ойын өткізіп, бір турда демалады.', 'Один круг, 7 туров, 21 матч. У каждой команды 6 игр и один свободный тур.'),
     ],
     [
       'Плей-офф',
-      t('8 матч, 3-орын үшін ойын және финал.', '8 матчей, включая игру за третье место и финал.'),
+      t('7 матч. Тұрақты маусымның жеңімпазы бірден жартылай финалға шығады. 21 ақпанда 3-орын үшін ойын мен финал өтеді.', '7 матчей. Победитель регулярного сезона сразу выходит в полуфинал. Матч за третье место и финал пройдут 21 февраля.'),
     ],
   ];
   return shell(

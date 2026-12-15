@@ -17,7 +17,7 @@ export function setData(s) {
 export const t = (k, r) => translate(lang, k, r);
 export const l = (x) => localText(x, lang);
 export const date = (x, style) => dateLabel(x, lang, style);
-export const stage = (x) => stageLabel(x, lang);
+export const stage = (x, stageNo) => stageLabel(x, lang, stageNo);
 export const name = (x) => teamName(x, lang);
 export const E = (s) =>
   String(s ?? '').replace(
@@ -99,14 +99,14 @@ export function matchRow(m) {
     '" href="#match/' +
     m.id +
     '"><span class="match-round">' +
-    E(stage(m.stage)) +
+    E(stage(m.stage, m.stageNo)) +
     '</span><span class="side home">' +
     teamMark(home) +
     '<b>' +
     E(league.side(m.home, lang)) +
     '</b></span><span class="match-score">' +
     E(scoreLabel(m)) +
-    (live ? '<small>LIVE</small>' : '') +
+    (live ? '<small>LIVE</small>' : '<small>№ ' + E(m.id) + '</small>') +
     '</span><span class="side away">' +
     teamMark(away) +
     '<b>' +

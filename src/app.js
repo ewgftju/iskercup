@@ -236,7 +236,7 @@ async function mount(page, id, token, p, savedArena) {
       ...options,
       date: id,
       dateText: U.date(id, 'full'),
-      games: games.map((m) => ({ ...localizedMatch(m), stage: U.stage(m.stage) })),
+      games: games.map((m) => ({ ...localizedMatch(m), stage: U.stage(m.stage, m.stageNo) })),
       onMatch: (n) => (location.hash = 'match/' + n),
       onShare: () => U.sharePage('ISKER Cup · ' + U.date(id)),
       onCalendar: () =>
