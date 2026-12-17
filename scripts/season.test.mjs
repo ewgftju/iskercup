@@ -582,6 +582,7 @@ test('each locker has two distinct studio views and shares the door used for its
   const images = new Set();
   const paths = [...kitColors.keys()].flatMap(id => [lockerPhoto(id), lockerPhoto(id, true)]);
   paths.push(lockerPhoto('supros', false, 'teal'), lockerPhoto('supros', true, 'teal'));
+  paths.push(lockerPhoto('barsy', false, 'dark'), lockerPhoto('barsy', true, 'dark'));
   paths.push('/assets/locker-room/door.webp', '/assets/locker-room/room.webp');
   for (const path of paths) {
     const bytes = await readFile(new URL('..' + path, import.meta.url));
@@ -592,7 +593,7 @@ test('each locker has two distinct studio views and shares the door used for its
   assert.equal(images.size, paths.length);
 });
 
-test('Pride occupies the seventh place and only SUPROS has a kit colour selector', () => {
+test('Pride occupies the seventh place and SUPROS and Barsy have kit colour selectors', () => {
   assert.equal(season.teams[6].id, 'pride');
   assert.equal(season.teams[6].name, 'Pride');
   assert.ok(!season.teams.some(team => team.id === 'silleno'));
@@ -600,6 +601,11 @@ test('Pride occupies the seventh place and only SUPROS has a kit colour selector
     const jersey = lockerProfile({id:'supros', name:'SUPROS'}, lang);
     assert.match(jersey, /data-kit-colour="white" aria-pressed="true"/);
     assert.match(jersey, /data-kit-colour="teal" aria-pressed="false"/);
+    const barsy = lockerProfile({id:'barsy', name:'Barsy'}, lang);
+    assert.match(barsy, /data-kit-colour="white" aria-pressed="true"/);
+    assert.match(barsy, /data-kit-colour="dark" aria-pressed="false"/);
+    assert.ok(barsy.includes(lang === 'ru' ? 'Тёмная' : 'Қара'));
+    assert.doesNotMatch(barsy, /data-kit-colour="teal"/);
     for (const club of season.teams.filter(team => ['isker','pride','dostyq','egmg','kursai'].includes(team.id))) {
       const profile = lockerProfile(club, lang);
       assert.doesNotMatch(profile, /data-kit-colour/);
@@ -775,7 +781,7 @@ test('KURSAY uses blue, yellow side bars and the roster number on the back in bo
   assert.equal(kits[1].body, '#f1f3f2');
   assert.equal(kits[0].chevrons, true);
   for (const q of ['Kursai', 'KURSAY']) {
-    assert.match(playersPage(new URLSearchParams({q})), /data-roster-player="demo-kursai-/);
+    assert.match(playersPage(new URLSearchParams({q})), /data-roster-player="kursai-/);
   }
   for (const low of [false, true]) {
     const model = createAthleteMesh(low);
@@ -821,5 +827,49 @@ test('EGMG uses the submitted green uniform and an unnumbered official roster', 
     const blank = actor.update(frame, [{...kit, stripe:null}]).count;
     const mesh = actor.update(frame, [kit]);
     assert.ok(mesh.count > blank && mesh.vertices.every(Number.isFinite));
+  }
+});
+
+test('KURSAY completes the seven submitted rosters and keeps unassigned shirts blank', () => {
+  setData(season);
+  const team = season.teams.find(t => t.id === 'kursai');
+  const roster = displayRoster(season);
+  assert.deepEqual(roster, season.players);
+  assert.equal(new Set(roster.map(p => p.team)).size, 7);
+  assert.equal(new Set(roster.map(p => p.id)).size, roster.length);
+  const players = roster.filter(p => p.team === team.id);
+  assert.equal(players.length, 15);
+  assert.ok(players.every(p => p.number === null && !p.position && !p.demo));
+  assert.deepEqual(team.coaches, [{name:'Жумашев Куат Алпысбаевич',role:'head'}]);
+  assert.ok(coachingStaff(team).includes(team.coaches[0].name));
+  const profile = teamPage(team.id);
+  const bench = eveningPanel(season.matches[2], 'away');
+  const pages = [1,2].map(page => playersPage(new URLSearchParams({team:team.id, page}))).join('');
+  assert.doesNotMatch(pages, /demo-kursai-|directory-note/);
+  assert.equal((profile.match(/class="club-player-number">#/g) || []).length, 15);
+  assert.match(profile, /Жанұзақ Әділет Қонысбекұлы/);
+  for (const p of players) {
+    assert.ok(profile.includes(p.name) && bench.includes(p.name));
+    assert.ok(pages.includes('data-roster-player="' + p.id + '"'));
+    assert.ok(playerPage(p.id).includes(p.name));
+  }
+  assert.deepEqual(courtUniforms([team, null], [players])[0].numbers, Array(5).fill('#'));
+});
+
+test('Barsy wears the pinstripe alternate against dark opponents and retains lineup numbers', () => {
+  const teams = new Map(season.teams.map(t => [t.id, t]));
+  const barsy = teams.get('barsy');
+  const lineup = season.players.filter(p => p.team === barsy.id).slice(0, 5);
+  for (const [id, other] of teams) {
+    if (id === barsy.id) continue;
+    for (const home of [true, false]) {
+      const pair = home ? [barsy, other] : [other, barsy];
+      const kits = courtUniforms(pair, home ? [lineup, []] : [[], lineup]);
+      const strip = kits[home ? 0 : 1];
+      const white = ['egmg', 'pride', 'dostyq', 'isker'].includes(id);
+      assert.equal(strip.body, white ? '#f7f8f6' : '#0b1b1c');
+      assert.equal(strip.stripe, white ? '#268a56' : '#075035');
+      assert.deepEqual(strip.numbers, lineup.map(p => p.number));
+    }
   }
 });

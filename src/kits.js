@@ -7,6 +7,12 @@ const suprosKits = {
   teal: { body: '#277d90', trim: '#f1f3f2', stripe: '#77aab6' },
 };
 
+const barsyKits = {
+  white: { body: '#f7f8f6', trim: '#13894c', stripe: '#268a56', ink: '#065c33' },
+  dark: { body: '#0b1b1c', trim: '#149452', stripe: '#075035', ink: '#ffffff' },
+};
+const lockerVariants = new Map([['supros', suprosKits], ['barsy', barsyKits]]);
+
 const iskerKit = { body: '#49317f', trim: '#edca38', stripe: '#332345', ink: '#fff8e8' };
 const egmgKit = {
   body: '#143f34', stripe: '#299b79', trim: '#ffffff', ink: '#ffffff', wideStripes: true,
@@ -16,24 +22,16 @@ const kursayKit = { body: '#078bc5', trim: '#ffe329', ink: '#ffffff', chevrons: 
 const dostyqKit = { body: '#090a0e', trim: '#00edf0', ink: '#ffffff', splash: true };
 const clubSamples = new Map([
   ['isker', [iskerKit]], ['supros', [suprosKits.teal, suprosKits.white]],
+  ['barsy', [barsyKits.dark, barsyKits.white]],
   ['egmg', [egmgKit]], ['kursai', [kursayKit]],
   ['dostyq', [dostyqKit]], ['pride', [prideKit]],
 ]);
 export const primarySample = id => clubSamples.get(id)?.[0];
 
-export const kitColors = new Map([
-  ['isker', iskerKit.body],
-  ['supros', suprosKits.teal.body],
-  ['barsy', '#eda627'],
-  ['egmg', egmgKit.body],
-  ['kursai', kursayKit.body],
-  ['dostyq', dostyqKit.body],
-  ['pride', prideKit.body],
-]);
+export const kitColors = new Map(
+  Array.from(clubSamples, ([club, [primary]]) => [club, primary.body])
+);
 
-const kitTrim = {
-  barsy: '#165442',
-};
 const demoKits = [
   { body: '#076d67', trim: '#fff0bb', numbers: [4, 11, 23, 8, 34] },
   { body: '#fff1d3', trim: '#973d33', numbers: [6, 14, 9, 22, 31] },
@@ -51,7 +49,7 @@ export function courtUniforms(teams, lineups = [[], []]) {
     const body = [team?.kitColor, kitColors.get(team?.id), team?.color]
       .find((value) => /^#[0-9a-f]{6}$/i.test(value)) || demo.body;
     const sample = clubSamples.get(team?.id)?.find(kit => kit.body === body.toLowerCase());
-    const colours = sample || { body, trim: team ? kitTrim[team.id] || alternate(body) : demo.trim };
+    const colours = sample || { body, trim: team ? alternate(body) : demo.trim };
     // Use demo numbers only for anonymous players, never for a missing registration number.
     const numbers = demo.numbers.map((n, i) => {
       const player = lineups[side]?.[i];
@@ -59,7 +57,9 @@ export function courtUniforms(teams, lineups = [[], []]) {
     });
     return { ...colours, numbers };
   });
-  if (colourDistance(uniforms[0].body, uniforms[1].body) >= 86) return uniforms;
+  // Use Barsy's white alternate against dark kits, including ISKER purple.
+  const minimumDistance = uniforms.some(kit => kit.body === barsyKits.dark.body) ? 135 : 86;
+  if (colourDistance(uniforms[0].body, uniforms[1].body) >= minimumDistance) return uniforms;
   // Large contrasting prints distinguish two dark strips even when their base cloth matches.
   if (uniforms.every(kit => kit.splash || kit.scrollwork || kit.wideStripes) &&
       colourDistance(uniforms[0].trim, uniforms[1].trim) >= 160) return uniforms;
@@ -68,7 +68,7 @@ export function courtUniforms(teams, lineups = [[], []]) {
     for (const [side, team] of teams.entries()) {
       const samples = clubSamples.get(team.id);
       if (!samples?.some(kit => kit.body === uniforms[side].body)) continue;
-      const other = samples.find(kit => colourDistance(kit.body, uniforms[1 - side].body) >= 86);
+      const other = samples.find(kit => colourDistance(kit.body, uniforms[1 - side].body) >= minimumDistance);
       if (other) {
         uniforms[side] = { ...other, numbers: uniforms[side].numbers };
         return uniforms;
@@ -88,7 +88,7 @@ export const lockerCopy = {
     jersey: 'Баскетбольная майка', front: 'Спереди', back: 'Сзади',
     zoom: 'Приблизить майку', full: 'Показать целиком',
     concept: 'Концепт игровой формы', pending: 'Форма ожидается',
-    uniform: 'Игровая форма', colour: 'Цвет майки', white: 'Белая', teal: 'Бирюзовая',
+    uniform: 'Игровая форма', colour: 'Цвет майки', white: 'Белая', teal: 'Бирюзовая', dark: 'Тёмная',
     sample: 'Образец команды',
     designs: { isker: 'Фиолетовая в полоску', egmg: 'Тёмно-зелёная в полоску с белой окантовкой', kursai: 'Голубая с жёлтой окантовкой и косыми полосами по бокам', pride: 'Чёрно-жёлтая с орнаментом', dostyq: 'Чёрная с бирюзовыми брызгами' },
   },
@@ -97,19 +97,22 @@ export const lockerCopy = {
     jersey: 'Баскетбол жейдесі', front: 'Алдынан', back: 'Артынан',
     zoom: 'Жейдені жақындату', full: 'Толық көрсету',
     concept: 'Ойын жейдесінің үлгісі', pending: 'Жейде үлгісі күтілуде',
-    uniform: 'Ойын формасы', colour: 'Жейденің түсі', white: 'Ақ', teal: 'Көкшіл жасыл',
+    uniform: 'Ойын формасы', colour: 'Жейденің түсі', white: 'Ақ', teal: 'Көкшіл жасыл', dark: 'Қара',
     sample: 'Команда ұсынған үлгі',
     designs: { isker: 'Күлгін, тік жолақты', egmg: 'Ақ жиекті, тік жолақты қою жасыл жейде', kursai: 'Сары жиекті, бүйірінде қиғаш жолақтары бар көгілдір жейде', pride: 'Қара-сары, оюлы', dostyq: 'Көгілдір шашыраңқы өрнегі бар қара жейде' },
   },
 };
 
 export function lockerPhoto(id, back = false, colour = 'white') {
-  if (id === 'supros' && colour === 'teal') return '/assets/locker-room/supros/teal-' + (back ? 'back' : 'front') + '.webp';
+  const variants = lockerVariants.get(id);
+  if (colour !== 'white' && variants && Object.hasOwn(variants, colour)) {
+    return '/assets/locker-room/' + id + '/' + colour + '-' + (back ? 'back' : 'front') + '.webp';
+  }
   return '/assets/locker-room/' + (back ? 'back/' : '') + encodeURIComponent(id) + '.webp';
 }
 
 export function jerseyDescription(id, name, copy, back = false, colour = 'white') {
-  const design = id === 'supros' ? copy[colour] : copy.designs[id];
+  const design = lockerVariants.has(id) ? copy[colour] : copy.designs[id];
   return [copy.jersey, name, design, back ? copy.back : copy.front].filter(Boolean).join(' · ');
 }
 
@@ -146,10 +149,10 @@ export function kitDirectory(teams, lang, selectedId) {
 
 export function lockerProfile(team, lang) {
   const copy = lockerCopy[lang];
-  const hasColours = team.id === 'supros';
-  const caption = hasColours ? copy.uniform : clubSamples.has(team.id) ? copy.sample : copy.concept;
-  const colours = hasColours ? `<span class="locker-colours" role="group" aria-label="${E(copy.colour)}">
-    ${Object.entries(suprosKits).map(([id, kit]) => `<button type="button" data-kit-colour="${id}" aria-pressed="${id === 'white'}"><i aria-hidden="true" style="--swatch:${kit.body}"></i>${E(copy[id])}</button>`).join('')}
+  const variants = lockerVariants.get(team.id);
+  const caption = variants ? copy.uniform : clubSamples.has(team.id) ? copy.sample : copy.concept;
+  const colours = variants ? `<span class="locker-colours" role="group" aria-label="${E(copy.colour)}">
+    ${Object.entries(variants).map(([id, kit]) => `<button type="button" data-kit-colour="${id}" aria-pressed="${id === 'white'}"><i aria-hidden="true" style="--swatch:${kit.body}"></i>${E(copy[id])}</button>`).join('')}
   </span>` : '';
   return `<figure class="club-locker" id="locker-profile" data-team="${E(team.id)}" data-name="${E(team.name)}" style="${lockerColours(team.id)}">
     <div class="locker-bay" data-open="true">${nameplate(team)}
@@ -157,7 +160,7 @@ export function lockerProfile(team, lang) {
         <button type="button" class="locker-switch" data-switch-door aria-expanded="true" aria-controls="team-locker-interior" hidden><span>${icon('locker', 15)}<span data-door-label>${E(copy.close)}</span></span></button>
       </div>
     </div>
-    <figcaption class="locker-caption${hasColours ? ' locker-caption-variants' : ''}"><span>${E(caption)}</span>
+    <figcaption class="locker-caption${variants ? ' locker-caption-variants' : ''}"><span>${E(caption)}</span>
       <span class="locker-views" hidden>
         ${colours}
         <button type="button" data-side>${E(copy.back)}</button>

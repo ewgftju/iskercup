@@ -1,6 +1,6 @@
 {
   "season": "2026/27",
-  "revision": 4,
+  "revision": 5,
   "timezone": "Asia/Atyrau",
   "draw": {
     "1": "isker",
@@ -45,7 +45,7 @@
       "id": "barsy",
       "name": "Барсы Атырау Фарм 2010",
       "code": "BAR",
-      "color": "#765f22",
+      "color": "#087043",
       "type": "farm",
       "url": "https://barsy-atyrau.vercel.app/",
       "brand": "barsy",
@@ -78,7 +78,13 @@
       "type": "club",
       "url": null,
       "brand": "kursay",
-      "brandFormat": "jpg"
+      "brandFormat": "jpg",
+      "coaches": [
+        {
+          "name": "Жумашев Куат Алпысбаевич",
+          "role": "head"
+        }
+      ]
     },
     {
       "id": "dostyq",
@@ -890,6 +896,96 @@
       "id": "egmg-dzhailaubaev-salamat",
       "team": "egmg",
       "name": "Джайлаубаев Саламат",
+      "number": null
+    },
+    {
+      "id": "kursai-nuralin-salamat",
+      "team": "kursai",
+      "name": "Нуралин Саламат Калиевич",
+      "number": null
+    },
+    {
+      "id": "kursai-dzhumabekov-erlan",
+      "team": "kursai",
+      "name": "Джумабеков Ерлан Еркинович",
+      "number": null
+    },
+    {
+      "id": "kursai-dzhumabekov-erzhan",
+      "team": "kursai",
+      "name": "Джумабеков Ержан Еркинович",
+      "number": null
+    },
+    {
+      "id": "kursai-tynyshbekov-erbol",
+      "team": "kursai",
+      "name": "Тынышбеков Ербол Еркінұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-mendigaliev-nurkanat",
+      "team": "kursai",
+      "name": "Мендигалиев Нурканат Серікбайұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-azirbaev-nursultan",
+      "team": "kursai",
+      "name": "Азирбаев Нұрсұлтан Бакуұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-baidabaev-amangeldi",
+      "team": "kursai",
+      "name": "Байдабаев Амангелді Мейрамбекұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-tynyshbekov-timur",
+      "team": "kursai",
+      "name": "Тынышбеков Тимур Болатұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-zhanuzak-adilet",
+      "team": "kursai",
+      "name": "Жанұзақ Әділет Қонысбекұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-bisenov-zhalgas",
+      "team": "kursai",
+      "name": "Бисенов Жалғас Адилжанович",
+      "number": null
+    },
+    {
+      "id": "kursai-ibatulla-mansur",
+      "team": "kursai",
+      "name": "Ибатулла Мансур Талғатұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-baeshev-erdaulet",
+      "team": "kursai",
+      "name": "Баешев Ердаулет Гайнолаевич",
+      "number": null
+    },
+    {
+      "id": "kursai-erzhanov-temirlan",
+      "team": "kursai",
+      "name": "Ержанов Темирлан Талғатұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-zhambyl-raiymbek",
+      "team": "kursai",
+      "name": "Жамбыл Райымбек Марксұлы",
+      "number": null
+    },
+    {
+      "id": "kursai-kipy-islam",
+      "team": "kursai",
+      "name": "Кипы Ислам Жұмабайұлы",
       "number": null
     }
   ],
