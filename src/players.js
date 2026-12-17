@@ -1,7 +1,8 @@
-import { E, t, l, lang, league, season, roster, head, empty, name, url } from './ui.js';
+import { E, t, l, lang, league, season, roster, head, empty, name, url, teamMark } from './ui.js';
 import { localText, teamName, jerseyNumber } from './league.js';
 import { kitColors, primarySample } from './kits.js';
 import { icon } from './graphics.js';
+import { streetballArt } from './streetball.js';
 
 const positions = {
   PG: ['Доп таратушы', 'Разыгрывающий'],
@@ -97,12 +98,17 @@ function playerCard(player, filters, mixed) {
   const kit = primarySample(player.team);
   const role = playerRole(player, team);
   return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}${kit ? ';--kit-edge:' + kit.trim : ''}">
-    <span class="directory-number${number.length > 2 ? ' multi' : ''}"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
+    <span class="directory-print">
+      ${streetballArt(player)}
+      <span class="directory-number${number.length > 2 ? ' multi' : ''}"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
+      ${teamMark(team)}
+    </span>
     <span class="directory-player-copy">
       <span class="directory-club">${E(club)}${mixed && player.demo ? ` · ${t('Үлгі', 'Пример')}` : ''}</span>
       <strong>${E(l(player.name))}</strong>
       ${role ? `<span class="directory-position">${E(role)}</span>` : ''}
       ${city ? `<span class="directory-origin">${icon('pin', 14)}<span class="sr">${t('Туған жері', 'Родной город')} </span>${E(city)}</span>` : ''}
+      ${icon('chev', 14)}
     </span></a>`;
 }
 
@@ -145,10 +151,11 @@ export function playersPage(p) {
   const filters = directoryFilters(p);
   const result = listing(p);
   const clubs = [['', t('Барлық командалар', 'Все команды')], ...season.teams.map((team) => [team.id, name(team)])];
-  const roles = new Map(Object.entries(positions).map(([code, pair]) => [code, t(...pair)]));
+  const roles = new Map();
+  if (filters.position && Object.hasOwn(positions, filters.position)) roles.set(filters.position, t(...positions[filters.position]));
   for (const player of roster) {
     const code = positionKey(player.position);
-    if (code && !roles.has(code)) roles.set(code, l(player.position));
+    if (code && !roles.has(code)) roles.set(code, positionLabel(player.position));
   }
   const demos = roster.some((player) => player.demo);
   const mixed = demos && roster.some((player) => !player.demo);
@@ -161,9 +168,9 @@ export function playersPage(p) {
     ${demos ? `<p class="directory-note">${E(note)}</p>` : ''}
     <form class="directory-filters filters" role="search" aria-label="${t('Ойыншыларды іздеу', 'Поиск игроков')}">
       <label class="field directory-search"><span>${t('Іздеу', 'Поиск')}</span>
-        <input type="search" name="q" value="${E(filters.q)}" placeholder="${t('Аты-жөні, қала, клуб', 'Имя, город или клуб')}" autocomplete="off"></label>
+        <input type="search" name="q" value="${E(filters.q)}" placeholder="${t('Аты-жөні, нөмірі, клубы', 'Имя, номер или клуб')}" autocomplete="off"></label>
       ${select(t('Команда', 'Команда'), 'team', clubs, filters.team)}
-      ${select(t('Амплуа', 'Амплуа'), 'position', [['', t('Барлық амплуа', 'Все амплуа')], ...roles], filters.position)}
+      ${roles.size ? select(t('Амплуа', 'Амплуа'), 'position', [['', t('Барлық амплуа', 'Все амплуа')], ...roles], filters.position) : ''}
       <button class="mini-link roster-reset" type="reset"${filters.q || filters.team || filters.position ? '' : ' hidden'}>${t('Тазалау', 'Сбросить')}</button>
     </form>
     <p class="roster-count" tabindex="-1" role="status" aria-live="polite">${E(result.count)}</p>
@@ -186,7 +193,7 @@ export function mountDirectory(root) {
   }
   function reset(e) {
     e.preventDefault();
-    for (const field of [search, form.elements.team, form.elements.position]) field.value = '';
+    for (const field of [search, ...form.querySelectorAll('select')]) field.value = '';
     refresh();
     search.focus();
   }
@@ -194,7 +201,7 @@ export function mountDirectory(root) {
   const events = new AbortController();
   const options = { signal: events.signal };
   search.addEventListener('input', refresh, options);
-  for (const field of [form.elements.team, form.elements.position]) field.addEventListener('change', refresh, options);
+  for (const field of form.querySelectorAll('select')) field.addEventListener('change', refresh, options);
   form.addEventListener('submit', submit, options);
   form.addEventListener('reset', reset, options);
   return () => events.abort();

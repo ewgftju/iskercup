@@ -910,3 +910,33 @@ test('match art follows resolved clubs and leaves undecided pairings unillustrat
   }
   setData(season);
 });
+
+test('streetball illustrations stay with a player across filters, pages and profiles', async () => {
+  const { streetballArt } = await import('../src/streetball.js');
+  setData(season);
+  const page = params => playersPage(new URLSearchParams(params));
+  const poses = html => new Map([...html.matchAll(/data-roster-player="([^"]+)"[\s\S]*?data-pose="(\d+)"/g)]
+    .map(([, id, pose]) => [id, pose]));
+  const pages = Array.from({length: Math.ceil(season.players.length / 12)}, (_, i) => page({page: i + 1}));
+  for (const html of pages) {
+    const entries = poses(html);
+    assert.equal(new Set(entries.values()).size, entries.size);
+  }
+  const cards = poses(pages.join(''));
+  assert.equal(cards.size, season.players.length);
+  assert.equal(new Set(cards.values()).size, 16);
+  assert.equal(page({}).includes('name="position"'), season.players.some(p => p.position));
+  for (const club of season.teams) {
+    const players = season.players.filter(p => p.team === club.id);
+    const filtered = poses([1, 2].map(n => page({team: club.id, page: n})).join(''));
+    assert.equal(new Set(filtered.values()).size, players.length);
+    for (const player of players) {
+      assert.equal(filtered.get(player.id), cards.get(player.id));
+      assert.ok(streetballArt({...player}).includes('data-pose="' + cards.get(player.id) + '"'));
+    }
+    const first = players[0];
+    assert.equal(poses(page({q: first.name})).get(first.id), cards.get(first.id));
+  }
+  assert.equal(streetballArt({id:'unknown'}), '');
+  assert.doesNotThrow(() => page({position: 'constructor'}));
+});

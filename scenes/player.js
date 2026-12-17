@@ -1,4 +1,5 @@
 import { jerseyNumber } from '../src/league.js';
+import { streetballArt } from '../src/streetball.js';
 
 let nextCard = 0;
 
@@ -20,6 +21,9 @@ const words = {
     flipToSport: 'Перевернуть на спортивную сторону',
     flipToDay: 'Перевернуть на сторону «Вне площадки»',
     action: 'Перевернуть карточку',
+    showJersey: 'Показать майку',
+    showPlayer: 'Показать игрока',
+    jersey: 'Игровая майка',
     sides: ['Вне площадки', 'Баскетбол'],
     stats: {
       pts: 'Очки',
@@ -47,6 +51,9 @@ const words = {
     flipToSport: 'Ойыншының спорттық жағын ашу',
     flipToDay: '«Алаңнан тыс» жағын ашу',
     action: 'Карточканы аудару',
+    showJersey: 'Жейдені көрсету',
+    showPlayer: 'Ойыншыны көрсету',
+    jersey: 'Ойын жейдесі',
     sides: ['Алаңнан тыс', 'Баскетбол'],
     stats: {
       pts: 'Ұпай',
@@ -99,7 +106,27 @@ div.ic-player__flip { cursor:default; }
 .ic-player__flip[data-side="sport"] .ic-player__day { visibility: hidden; }
 .ic-player__flip[data-side="sport"] .ic-player__sport { visibility: visible; }
 .ic-player__image { object-fit: cover; object-position: center 35%; }
-.ic-player__face svg { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.ic-player__action {
+  background:var(--fibre),color-mix(in srgb, var(--pc-kit) 10%, var(--card));
+  display:grid; grid-template-rows:auto 1fr auto;
+}
+.ic-player__action .street-art { position:relative; inset:auto; grid-row:2; }
+.ic-player__action .street-art::before, .ic-player__action .street-art::after { position:absolute; }
+.ic-player__action .ic-player__credit { position:relative; grid-row:3; }
+.ic-player__action .street-art::before, .ic-player__action .street-art::after { width:85%; }
+.ic-player__action .street-figure { width:94%; height:96%; }
+.ic-player__stamp {
+  grid-row:1; margin:0 5%; padding:3.5% 0; display:flex; justify-content:space-between;
+  align-items:center; gap:5px; border-bottom:1px solid var(--rule); color:var(--ink);
+  font:700 clamp(.9rem,2.6cqw,1.08rem)/1 Court,Impact,sans-serif;
+  letter-spacing:.04em; text-transform:uppercase; text-align:left;
+}
+.ic-player__stamp b { white-space:nowrap; }
+.ic-player__action .ic-player__credit {
+  background:color-mix(in srgb, var(--pc-kit) 74%, #10141c);
+  color:white; border-top:3px solid var(--pc-trim);
+}
+.ic-player__face > svg { display:block; position:absolute; inset:0; width:100%; height:100%; }
 .ic-player__credit {
   position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
   gap:6px; padding: 8px 10px; font: 650 clamp(.7rem,1.3cqw,.78rem)/1.15 system-ui,sans-serif; text-transform: uppercase; letter-spacing:.035em;
@@ -314,7 +341,9 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   const id = 'isker-identity-' + ++nextCard;
   const firstName = translated(player?.name, language);
   const active = player && typeof player === 'object';
-  const canFlip = !active || [player.portrait, player.profession, player.hometown].some(value => translated(value, language));
+  const hasDay = !active || [player.portrait, player.profession, player.hometown].some(value => translated(value, language));
+  const illustration = !hasDay && !player.photo ? streetballArt(player) : '';
+  const canFlip = hasDay || Boolean(illustration);
   const number = active ? String(jerseyNumber(player)) : '';
   const team = translated(teamName, language);
   const section = document.createElement('section');
@@ -327,14 +356,15 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
     section.style.setProperty('--pc-number', kit.ink || kit.trim);
     if (kit.stripe) section.style.setProperty('--pc-stripe', kit.stripe);
   }
-  section.setAttribute('aria-label', copy.section);
+  section.setAttribute('aria-label', hasDay ? copy.section : copy.card);
   section.innerHTML =
     '<style>' +
     css +
     '</style><div class="ic-player__grid"><div class="ic-player__stage">' +
     (canFlip ? '<button type="button" class="ic-player__flip" data-side="day">' : '<div class="ic-player__flip" data-side="sport">') +
-    '<span class="ic-player__object" aria-hidden="true"><span class="ic-player__face ic-player__day">' +
-    workplaceDrawing(id) +
+    '<span class="ic-player__object" aria-hidden="true"><span class="ic-player__face ic-player__day' +
+    (illustration ? ' ic-player__action">' + illustration + '<span class="ic-player__stamp"><span></span><b></b></span>'
+      : '">' + workplaceDrawing(id)) +
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span>' +
     '<span class="ic-player__face ic-player__sport">' +
     (active
@@ -361,6 +391,10 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
   const spoken = query('.ic-player__kicker');
   const faceLabel = (index) => firstName || copy.sides[index];
 
+  if (illustration) {
+    query('.ic-player__stamp span').textContent = team;
+    query('.ic-player__stamp b').textContent = number === '#' ? number : '№ ' + number;
+  }
   numberText.textContent = number;
   if (active && number.length > 2) numberText.style.fontSize = 'clamp(2.8rem, 8cqw, 4.5rem)';
   if (!active && number.length > 2) {
@@ -387,17 +421,24 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
     if (stat || !active) entry(numbers, label, stat);
   }
 
-  let onCourt = Boolean(active);
+  let onCourt = Boolean(active && !illustration);
   function render(announce = false) {
     flip.dataset.side = onCourt ? 'sport' : 'day';
-    if (canFlip) flip.setAttribute('aria-label', onCourt ? copy.flipToDay : copy.flipToSport);
-    heading.textContent = onCourt ? copy.sport : copy.day;
+    if (illustration) {
+      const action = onCourt ? copy.showPlayer : copy.showJersey;
+      flip.setAttribute('aria-label', action);
+      query('.ic-player__turn span').textContent = action;
+    } else if (canFlip) {
+      flip.setAttribute('aria-label', onCourt ? copy.flipToDay : copy.flipToSport);
+    }
+    const showFacts = onCourt || Boolean(illustration);
+    heading.textContent = showFacts ? copy.sport : copy.day;
     spoken.textContent = active ? team : copy.sample;
     facts.replaceChildren();
     function fact(label, value) {
       if (value || !active) entry(facts, label, value);
     }
-    if (onCourt) {
+    if (showFacts) {
       fact(copy.number, number);
       if (player?.role) fact(copy.role, player.role);
       fact(copy.position, translated(player?.position, language));
@@ -408,8 +449,10 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
       if (player?.hometown) fact(copy.hometown, translated(player.hometown, language));
       fact(copy.team, active ? team : '');
     }
-    statArea.hidden = !onCourt || numbers.childElementCount === 0;
-    if (announce) note.textContent = onCourt ? copy.sport : copy.day;
+    statArea.hidden = !showFacts || numbers.childElementCount === 0;
+    if (announce) note.textContent = illustration
+      ? (onCourt ? copy.jersey : copy.card)
+      : (onCourt ? copy.sport : copy.day);
   }
   if (canFlip) {
     flip.addEventListener('click', () => {
