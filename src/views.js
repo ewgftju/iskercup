@@ -26,6 +26,7 @@ import {
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore, jerseyNumber } from './league.js';
 import { icon, wordmark } from './graphics.js';
 import { kitColors, kitDirectory, lockerProfile } from './kits.js';
+import { lineup, matchPoster } from './lineup.js';
 import { directoryFilters, positionLabel } from './players.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
@@ -104,6 +105,7 @@ export function home() {
     '</div></section>' +
     '<div class="home-below">' +
     shell(
+      lineup() +
       '<section class="home-section league-routes">' +
         block(t('Лига ішінде', 'Внутри лиги'), '<span class="routes-mark" aria-hidden="true"></span>') +
         '<div class="league-gallery">' +
@@ -303,13 +305,12 @@ export function teamInfo(team, inLockerRoom = false) {
 export function matchPage(id) {
   const m = L.matches.get(Number(id));
   if (!m) return notFound();
+  const kicker = stage(m.stage, m.stageNo) + ' · ' + t('Ойын', 'Матч') + ' ' + String(m.id).padStart(2, '0');
+  const when = date(m.date, 'full') + ' · ' + m.time + ' · ' + t('Атырау уақыты', 'время Атырау');
+  const poster = matchPoster(L.resolve(m.home), L.resolve(m.away), kicker, when);
   return shell(
     back('#calendar', t('Күнтізбеге', 'К календарю')) +
-      head(
-        stage(m.stage, m.stageNo) + ' · ' + t('Ойын', 'Матч') + ' ' + String(m.id).padStart(2, '0'),
-        L.side(m.home, lang) + ' — ' + L.side(m.away, lang),
-        date(m.date, 'full') + ' · ' + m.time + ' · ' + t('Атырау уақыты', 'время Атырау')
-      ) +
+      (poster || head(kicker, L.side(m.home, lang) + ' — ' + L.side(m.away, lang), when)) +
       '<div id="desk"></div><div class="related">' +
       external(m.broadcastUrl, t('Тікелей эфир', 'Трансляция'), 'btn secondary') +
       external(

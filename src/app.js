@@ -2,6 +2,7 @@ import * as U from './ui.js';
 import * as V from './views.js';
 import { acceptsSeason, currentGameDay, icsFile } from './league.js';
 import { icon } from './graphics.js';
+import { mountLineup } from './lineup.js';
 import { pageMotion } from './motion.js';
 import { playersPage, mountDirectory, positionLabel, teamRole } from './players.js';
 import { kitColors, primarySample } from './kits.js';
@@ -10,6 +11,7 @@ const main = document.getElementById('content'),
   mast = document.getElementById('mast'),
   foot = document.getElementById('foot');
 let removeMotion = null;
+let removeLineup;
 let disposed = null,
   renderId = 0,
   previousRoute = '',
@@ -278,6 +280,8 @@ function render({ reason = 'route' } = {}) {
   const savedArena = r.page === 'home' && reason === 'lang' ? disposed?.snapshot?.() : null;
   if (disposed) disposed();
   removeMotion?.();
+  removeLineup?.();
+  removeLineup = null;
   removeMotion = null;
   disposed = null;
   const lookup = {
@@ -302,6 +306,7 @@ function render({ reason = 'route' } = {}) {
     r.page === 'home'
       ? 'ISKER Cup 5×5 · Атырау'
       : (title || V.pageNames()[r.page] || 'ISKER Cup') + ' · ISKER Cup 5×5';
+  const restoreClub = reason === 'route' && previousRoute === 'teams' && history.state?.lineupClub;
   mount(r.page, r.id, token, r.p, savedArena)
     .catch((err) => {
       if (token !== renderId) return;
@@ -315,7 +320,13 @@ function render({ reason = 'route' } = {}) {
         );
     })
     .finally(() => {
-      if (token === renderId) removeMotion = pageMotion(main);
+      if (token !== renderId) return;
+      removeMotion = pageMotion(main);
+      if (r.page === 'home') {
+        removeLineup = mountLineup(main, restoreClub);
+        if (r.p.get('section') === 'teams' && !restoreClub && ['first', 'route'].includes(reason))
+          main.querySelector('.lineup').scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
     });
   const lockerPanel = r.page === 'teams' && main.querySelector('#locker-team-info:not([hidden])');
   if (lockerPanel && previousRoute && !previousRoute.startsWith('team/') && reason === 'route') {

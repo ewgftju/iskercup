@@ -29,7 +29,7 @@ import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } fr
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage, coachingStaff, teamRole } from '../src/players.js';
-import { about, calendar, playoffs, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
+import { about, calendar, home, matchPage, playoffs, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('a delayed poll cannot revert a submitted roster or newer match data', () => {
@@ -872,4 +872,41 @@ test('Barsy wears the pinstripe alternate against dark opponents and retains lin
       assert.deepEqual(strip.numbers, lineup.map(p => p.number));
     }
   }
+});
+
+test('each lineup portrait opens its own locker regardless of roster order', async () => {
+  const clubs = [...season.teams].reverse();
+  setData({ ...season, teams: clubs });
+  const page = home();
+  assert.ok(page.indexOf('id="arena"') < page.indexOf('id="league-lineup"'));
+  assert.ok(page.indexOf('id="league-lineup"') < page.indexOf('league-routes'));
+  const cards = [...page.matchAll(/<a class="club-art lineup-club"[\s\S]*?<\/a>/g)];
+  assert.equal(cards.length, clubs.length);
+  for (const [i, team] of clubs.entries()) {
+    const src = '/assets/lineup/' + team.id + '.webp';
+    const markup = cards[i][0];
+    assert.ok(markup.includes('href="#teams?team=' + team.id + '"'));
+    assert.ok(markup.includes('src="' + src + '"'));
+    assert.ok(markup.includes(assetTeam(team).name));
+    const image = await readFile(new URL('..' + src, import.meta.url));
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  }
+  setData(season);
+});
+
+test('match art follows resolved clubs and leaves undecided pairings unillustrated', () => {
+  for (const data of [season, { ...season, officialOrder: season.teams.map(t => t.id) }]) {
+    setData(data);
+    const league = makeLeague(data);
+    for (const m of data.matches) {
+      const page = matchPage(m.id);
+      const sides = [league.resolve(m.home), league.resolve(m.away)];
+      const arts = [...page.matchAll(/class="club-art duel-side" data-club="([^"]+)"/g)];
+      assert.deepEqual(arts.map(a => a[1]), sides.every(Boolean) ? sides.map(t => t.id) : []);
+      const title = page.match(/<h1>(.*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
+      assert.equal(title, league.side(m.home, 'kk') + ' — ' + league.side(m.away, 'kk'));
+      assert.ok(page.includes('id="desk"') && page.includes(m.time));
+    }
+  }
+  setData(season);
 });
