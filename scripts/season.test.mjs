@@ -874,6 +874,19 @@ test('Barsy wears the pinstripe alternate against dark opponents and retains lin
   }
 });
 
+test('home links to the unfiltered directory once, alongside the playoff tile', () => {
+  setData(season);
+  const page = home();
+  const gallery = page.slice(page.indexOf('class="league-gallery"')).split('</section>')[0];
+  assert.equal(page.match(/href="#players"/g)?.length, 1);
+  assert.match(gallery, /class="league-tile tile-players" href="#players"/);
+  assert.ok(gallery.includes(`${season.teams.length} команда · ${displayRoster(season).length} ойыншы`));
+  assert.match(gallery, /<h3>Ойыншылар<\/h3>/);
+  assert.match(gallery, /class="street-figure"/);
+  assert.match(gallery, /class="league-tile tile-cup" href="#playoffs"/);
+  assert.doesNotMatch(gallery, /#teams|locker-print/);
+});
+
 test('each lineup portrait opens its own locker regardless of roster order', async () => {
   const clubs = [...season.teams].reverse();
   setData({ ...season, teams: clubs });

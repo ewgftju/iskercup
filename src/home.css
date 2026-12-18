@@ -170,6 +170,7 @@
   display: grid;
   align-items: stretch;
   min-width: 0;
+  width: 100%;
   aspect-ratio: 2.52;
   overflow: hidden;
   text-decoration: none;
@@ -206,6 +207,7 @@
   object-fit: contain;
   transition: transform .32s cubic-bezier(.2,.7,.25,1);
 }
+.tile-players .street-art { inset: 0; }
 .league-tile-copy {
   position: relative;
   z-index: 1;
@@ -249,6 +251,11 @@
   margin-top: .75em;
   font-weight: 600;
 }
+@container (max-width: 380px) {
+  .league-tile-meta { width: max-content; max-width: 78cqw; letter-spacing: .04em; }
+  .tile-players .league-tile-copy { width: 59%; }
+  .tile-players h3 { font-size: min(1.82rem, 10cqw); }
+}
 .league-tile:focus-visible {
   outline-offset: 3px;
 }
@@ -258,7 +265,7 @@
   text-decoration-thickness: 1px;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tile-lockers:hover .league-tile-art { transform: translateY(-2%) rotate(-2deg); }
+  .tile-players:hover .league-tile-art { transform: translateY(-2%) rotate(-2deg); }
   .tile-cup:hover .league-tile-art { transform: translateY(-2%) scale(1.035); }
 }
 .home-below .partners {

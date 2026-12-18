@@ -21,7 +21,6 @@
   clip-path: polygon(0 47%, 28% 24%, 84% 4%, 100% 23%, 95% 63%, 48% 76%, 2% 100%);
 }
 .lineup-nav:not([hidden]) { display: flex; gap: 6px; }
-.lineup .block-head:has(.lineup-nav:not([hidden])) .mini-link { display: none; }
 .lineup-nav button {
   width: 40px;
   height: 40px;

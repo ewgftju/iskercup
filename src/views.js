@@ -27,6 +27,7 @@ import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore, je
 import { icon, wordmark } from './graphics.js';
 import { kitColors, kitDirectory, lockerProfile } from './kits.js';
 import { lineup, matchPoster } from './lineup.js';
+import { directoryArt } from './streetball.js';
 import { directoryFilters, positionLabel } from './players.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
@@ -82,6 +83,15 @@ function partners() {
     '</div></section>'
   );
 }
+function directorySummary() {
+  const clubs = S.teams.length;
+  const players = directoryRoster.length;
+  if (lang === 'kk') return `${clubs} команда · ${players} ойыншы`;
+  const plural = new Intl.PluralRules('ru');
+  const label = (n, one, few, many) => ({one, few, many})[plural.select(n)];
+  return `${clubs} ${label(clubs, 'команда', 'команды', 'команд')} · ${players} ${label(players, 'игрок', 'игрока', 'игроков')}`;
+}
+
 export function home() {
   const opening = arenaMatch(S.matches);
   const final = S.matches.find((m) => m.stage === 'final');
@@ -109,12 +119,12 @@ export function home() {
       '<section class="home-section league-routes">' +
         block(t('Лига ішінде', 'Внутри лиги'), '<span class="routes-mark" aria-hidden="true"></span>') +
         '<div class="league-gallery">' +
-        `<a class="league-tile tile-lockers" href="#teams">
+        `<a class="league-tile tile-players" href="#players">
           <div class="league-tile-copy">
-            <span class="league-tile-meta">${E(S.teams.length)} ${t('команда', 'команд')}</span>
-            <div><h3>${t('Киім бөлмесі', 'Раздевалка команд')}</h3><p>${t('Ойыншылар мен өтінімдер', 'Игроки и заявки на сезон')}</p></div>
+            <span class="league-tile-meta">${directorySummary()}</span>
+            <div><h3>${pageNames().players}</h3><p>${t('Аты-жөні немесе нөмірі бойынша іздеу', 'Поиск по имени или номеру')}</p></div>
           </div>
-          <img class="league-tile-art" src="/assets/arena/locker-print.svg" width="320" height="320" loading="lazy" alt="">
+          <span class="league-tile-art">${directoryArt()}</span>
         </a>
         <a class="league-tile tile-cup" href="#playoffs">
           <div class="league-tile-copy">

@@ -46,9 +46,17 @@ export function streetballArt(player) {
   if (!player || !roster) return '';
   const pose = (byRoster.get(roster) || assign(roster)).get(player.id);
   if (pose == null) return '';
+  return renderPose(pose, player.team, 'shirt-' + roster.findIndex(p => p.id === player.id));
+}
+
+// Use the driving pose in ISKER colours regardless of the order of the roster.
+export function directoryArt() {
+  return renderPose(14, 'isker', 'directory-shirt');
+}
+
+function renderPose(pose, team, filterId) {
   const [x, y, w, h] = frames[pose];
-  const [shirt, accent] = inks.get(player.team) || ['#465e6b', '#6f8793'];
-  const filterId = 'shirt-' + roster.findIndex(p => p.id === player.id);
+  const [shirt, accent] = inks.get(team) || ['#465e6b', '#6f8793'];
   // Only the uniform has a strong blue channel. Keep the orange ball, neutral skin
   // and black ink, including the original alpha at the edge of each silhouette.
   const [r, g, b] = shirt.slice(1).match(/../g).map(hex => (parseInt(hex, 16) / 209).toFixed(3));

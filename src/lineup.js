@@ -34,7 +34,6 @@ export function lineup() {
   return `<section class="lineup" aria-labelledby="lineup-title">
     <div class="block-head">
       <h2 id="lineup-title">${title}</h2>
-      <a class="mini-link" href="#players">${t('Барлық ойыншылар', 'Все игроки')}${icon('chev', 14)}</a>
       <div class="lineup-nav" hidden>
         <button type="button" aria-controls="league-lineup" aria-label="${t('Алдыңғы команда', 'Предыдущая команда')}">${icon('chev', 17)}</button>
         <button type="button" aria-controls="league-lineup" aria-label="${t('Келесі команда', 'Следующая команда')}">${icon('chev', 17)}</button>
