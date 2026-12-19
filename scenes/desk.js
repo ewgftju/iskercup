@@ -9,24 +9,21 @@ const labels = {
     result: 'ИТОГ',
     score: 'Счёт',
     protocol: 'Протокол матча',
+    pending: 'Протокол пока не опубликован.',
     open: 'Открыть протокол',
     close: 'Свернуть протокол',
     periods: 'Счёт по четвертям',
     period: 'Период',
     quarter: (n) => `${n}-я четверть`,
     ot: (n) => `Овертайм ${n}`,
-    periodWait: 'Счёт по четвертям появится в протоколе матча.',
     teamStats: 'Командная статистика',
     metric: 'Показатель',
-    statsWait: 'Показатели команд пока не опубликованы.',
     pts: 'Очки',
     reb: 'Подборы',
     ast: 'Передачи',
     stl: 'Перехваты',
     blk: 'Блок-шоты',
     ending: 'Последние две минуты',
-    before: 'Моменты концовки появятся после записи событий в протокол.',
-    noEnding: 'В протоколе пока нет событий последних двух минут.',
     event: 'Момент матча',
     left: 'До сирены',
     earlier: 'Раньше',
@@ -45,24 +42,21 @@ const labels = {
     result: 'ЕСЕП',
     score: 'Есеп',
     protocol: 'Матч хаттамасы',
+    pending: 'Хаттама әлі жарияланған жоқ.',
     open: 'Хаттаманы ашу',
     close: 'Хаттаманы жабу',
     periods: 'Ширектер бойынша есеп',
     period: 'Кезең',
     quarter: (n) => `${n}-ширек`,
     ot: (n) => `${n}-овертайм`,
-    periodWait: 'Ширектердің есебі матч хаттамасында көрсетіледі.',
     teamStats: 'Командалар статистикасы',
     metric: 'Көрсеткіш',
-    statsWait: 'Командалардың көрсеткіштері әлі жарияланған жоқ.',
     pts: 'Ұпай',
     reb: 'Қалқаннан қайтқан доп',
     ast: 'Нәтижелі пас',
     stl: 'Допты қағып әкету',
     blk: 'Блок-шот',
     ending: 'Соңғы екі минут',
-    before: 'Ойынның соңғы сәттері хаттамаға енгізілгеннен кейін көрсетіледі.',
-    noEnding: 'Хаттамада соңғы екі минуттың оқиғалары әзірге жоқ.',
     event: 'Ойын сәті',
     left: 'Сиренаға дейін',
     earlier: 'Алдыңғы',
@@ -186,7 +180,7 @@ function endingEvents(match) {
 }
 
 /** Mount a bilingual referee table. Use the returned cleanup.update(match) on a feed refresh. */
-export function mountDesk(root, { lang = 'kk', match = {} } = {}) {
+export function mountDesk(root, { lang = 'kk', match = {}, openProtocol = false } = {}) {
   const language = /^(ru|rus)/i.test(lang) ? 'ru' : 'kk';
   const words = labels[language];
   const doc = root.ownerDocument;
@@ -282,11 +276,7 @@ export function mountDesk(root, { lang = 'kk', match = {} } = {}) {
     return group;
   }
 
-  function renderTable(group, heading, rows, emptyText) {
-    if (!rows.length) {
-      group.append(el('p', 'empty', emptyText));
-      return;
-    }
+  function renderTable(group, heading, rows) {
     const table = el('table');
     table.setAttribute('aria-label', group.firstElementChild.textContent);
     const head = table.createTHead().insertRow();
@@ -311,12 +301,9 @@ export function mountDesk(root, { lang = 'kk', match = {} } = {}) {
   }
 
   function renderReplay(preserveFocus) {
-    const area = addBlock(words.ending);
     const events = endingEvents(current);
-    if (!events.length) {
-      area.append(el('p', 'empty', current.status === 'scheduled' ? words.before : words.noEnding));
-      return;
-    }
+    if (!events.length) return;
+    const area = addBlock(words.ending);
     const frame = el('div');
     frame.setAttribute('aria-live', 'polite');
     frame.setAttribute('aria-atomic', 'true');
@@ -423,18 +410,23 @@ export function mountDesk(root, { lang = 'kk', match = {} } = {}) {
       const values = [count(pair[0]), count(pair[1])];
       return values.every((v) => v === null) ? [] : [[periodName(i + 1, words), ...values]];
     });
-    renderTable(addBlock(words.periods), words.period, rows, words.periodWait);
+    if (rows.length) renderTable(addBlock(words.periods), words.period, rows);
     const stats = status !== 'scheduled' ? current.stats : null;
     const measures = ['reb', 'ast', 'stl', 'blk'].flatMap((key) => {
       const values = [count(stats?.home?.[key]), count(stats?.away?.[key])];
       return values.every((v) => v === null) ? [] : [[words[key], ...values]];
     });
     if (measures.length && (h !== null || a !== null)) measures.unshift([words.pts, h, a]);
-    renderTable(addBlock(words.teamStats), words.metric, measures, words.statsWait);
+    if (measures.length) renderTable(addBlock(words.teamStats), words.metric, measures);
     renderReplay(focusBefore);
+    if (!protocol.childElementCount) protocol.append(el('p', 'empty', words.pending));
     lastOpening = current.id;
   }
   update(match);
+  if (openProtocol) {
+    details.open = true;
+    details.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
   const cleanup = () => host.remove();
   cleanup.update = update;
   return cleanup;

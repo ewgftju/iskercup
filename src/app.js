@@ -180,6 +180,10 @@ async function mount(page, id, token, p, savedArena) {
     fn = module.mountArena;
     args = { params: p, saved: savedArena };
   }
+  if (page === 'calendar' && window.matchMedia('(min-width: 761px)').matches) {
+    const filters = main.querySelector('.schedule-filters');
+    if (filters) filters.open = true;
+  }
   if (page === 'players') {
     element = 'player-directory';
     keepMarkup = true;
@@ -226,40 +230,42 @@ async function mount(page, id, token, p, savedArena) {
     element = 'desk';
     module = await import('../scenes/desk.js');
     fn = module.mountDesk;
-    args = { ...options, match: localizedMatch(m) };
+    args = { ...options, match: localizedMatch(m), openProtocol: p.get('protocol') === '1' };
   }
-  if (page === 'ticket') {
-    const games = U.season.matches.filter((m) => m.date === id);
+  if (page === 'ticket' || (page === 'media' && main.querySelector('#ticket'))) {
+    const day = page === 'ticket' ? id : main.querySelector('[data-filter="day"]').value;
+    const games = U.season.matches.filter((m) => m.date === day);
     if (!games.length) return;
     element = 'ticket';
     module = await import('../scenes/ticket.js');
     fn = module.mountTicket;
     args = {
       ...options,
-      date: id,
-      dateText: U.date(id, 'full'),
+      date: day,
+      dateText: U.date(day, 'full'),
       games: games.map((m) => ({ ...localizedMatch(m), stage: U.stage(m.stage, m.stageNo) })),
       onMatch: (n) => (location.hash = 'match/' + n),
-      onShare: () => U.sharePage('ISKER Cup · ' + U.date(id)),
+      onShare: () => U.sharePage('ISKER Cup · ' + U.date(day), '#ticket/' + day),
       onCalendar: () =>
         U.saveFile(
           icsFile(games, U.league, U.lang),
           'text/calendar;charset=utf-8',
-          'ISKER-Cup-' + id + '.ics'
+          'ISKER-Cup-' + day + '.ics'
         ),
     };
   }
-  if (page === 'player' || (page === 'media' && (!p.get('tab') || p.get('tab') === 'cards'))) {
-    const player =
-      page === 'player' ? U.roster.find((x) => x.id === id) : U.season.players[0];
-    if (page === 'player' && !player) return;
+  if (page === 'player' || (page === 'media' && main.querySelector('#player'))) {
+    const playerId = page === 'player' ? id : main.querySelector('[data-filter="player"]').value;
+    const player = U.roster.find(x => x.id === playerId);
+    if (!player) return;
     element = 'player';
     module = await import('../scenes/player.js');
     fn = module.mountPlayer;
     const team = player && U.league.teams.get(player.team);
     args = {
       ...options,
-      player: player ? { ...player, position: positionLabel(player.position), role: teamRole(player, team) } : null,
+      inProfile: page === 'player',
+      player: { ...player, position: positionLabel(player.position), role: teamRole(player, team) },
       teamName: team ? U.name(team) : '',
       teamColor: team && (kitColors.get(team.id) || team.color),
       kit: team && primarySample(team.id),
@@ -277,6 +283,7 @@ function render({ reason = 'route' } = {}) {
   const r = route(),
     token = ++renderId,
     keepFilter = document.activeElement?.dataset?.filter;
+  const angle = r.page === 'playoffs' && main.querySelector('#bracket-angle')?.getAttribute('aria-pressed') === 'true';
   const savedArena = r.page === 'home' && reason === 'lang' ? disposed?.snapshot?.() : null;
   if (disposed) disposed();
   removeMotion?.();
@@ -293,13 +300,17 @@ function render({ reason = 'route' } = {}) {
     team: () => V.teamPage(r.id),
     match: () => V.matchPage(r.id),
     ticket: () => V.ticketPage(r.id),
-    playoffs: V.playoffs,
+    playoffs: () => V.playoffs(r.p),
     media: () => V.media(r.p),
     player: () => V.playerPage(r.id, r.p),
     about: V.about,
   };
   frame(r.page);
   main.innerHTML = (lookup[r.page] || V.notFound)();
+  if (angle) {
+    main.querySelector('#bracket-angle')?.setAttribute('aria-pressed', 'true');
+    main.querySelector('.bracket-frame')?.classList.add('dimensional');
+  }
   main.className = r.page === 'home' ? 'home' : 'inner-page';
   const title = main.querySelector('h1')?.textContent.trim();
   document.title =

@@ -132,7 +132,7 @@ export function groupRows(games) {
         ' <small>' +
         E(date(day, 'weekday')) +
         '</small></h3>' +
-        link('#ticket/' + day, t('Кеш билеті', 'Билет вечера'), 'mini-link', 'ticket') +
+        link('#ticket/' + day, t('Афиша', 'Афиша дня'), 'mini-link', 'ticket') +
         '</header>' +
         items.map(matchRow).join('') +
         '</section>'
@@ -183,8 +183,8 @@ export function saveFile(contents, type, filename) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
-export async function sharePage(title) {
-  const href = location.href;
+export async function sharePage(title, hash = '') {
+  const href = hash ? new URL(hash, location.href).href : location.href;
   if (navigator.share) {
     try {
       await navigator.share({ title, url: href });

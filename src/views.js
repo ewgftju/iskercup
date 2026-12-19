@@ -42,7 +42,7 @@ export const pageNames = () => ({
   playoffs: t('Плей-офф', 'Плей-офф'),
   media: t('Медиа', 'Медиа'),
   about: t('Лига туралы', 'О лиге'),
-  ticket: t('Кеш билеті', 'Билет вечера'),
+  ticket: t('Афиша', 'Афиша дня'),
   match: t('Матч орталығы', 'Матч-центр'),
 });
 const external = (href, label, cl = 'quiet') =>
@@ -117,7 +117,6 @@ export function home() {
     shell(
       lineup() +
       '<section class="home-section league-routes">' +
-        block(t('Лига ішінде', 'Внутри лиги'), '<span class="routes-mark" aria-hidden="true"></span>') +
         '<div class="league-gallery">' +
         `<a class="league-tile tile-players" href="#players">
           <div class="league-tile-copy">
@@ -181,14 +180,15 @@ export function calendar(p) {
       filter.team
     );
   const desc = t(
-    '18 ойын күні. Матчтар сенбі және жексенбі күндері өтеді. Атырау уақыты көрсетілген.',
-    '18 игровых дней по субботам и воскресеньям. Время указано по Атырау.'
+    'Сенбі және жексенбі · Атырау уақыты',
+    'Суббота и воскресенье · Время Атырау'
   );
   return shell(
     head(t('2026/27 маусымы', 'Сезон 2026/27'), t('Ойын күнтізбесі', 'Календарь матчей'), desc) +
-      '<div class="filters">' +
-      row +
-      '</div><div class="list-meta"><b>' +
+      `<details class="schedule-filters"${Object.values(filter).some(Boolean) ? ' open' : ''}>
+        <summary>${icon('calendar', 16)}${t('Кезең, күн, команда', 'Стадия, дата, команда')}${icon('chev', 15)}</summary>
+        <div class="filters">${row}</div>
+      </details><div class="list-meta"><b>` +
       t('Ойын саны', 'Матчей') +
       ' · ' +
       list.length +
@@ -215,7 +215,7 @@ export function calendar(p) {
                   'Команда жеребеден кейін күнтізбеге қосылады.',
                   'Матчи этой команды появятся после жеребьёвки.'
                 )
-              : t('Басқа кезеңді немесе күнді таңдаңыз.', 'Выбери другую стадию или игровой день.')
+              : t('Басқа кезеңді немесе күнді таңдаңыз.', 'Выберите другую стадию или дату.')
           )) +
       '<p class="footnote">' +
       t('Жаңа жылдық үзіліс', 'Новогодняя пауза') +
@@ -228,7 +228,7 @@ export function teams(selected) {
     head(
       t('2026/27 маусымы · 7 команда', 'Сезон 2026/27 · 7 команд'),
       t('Киім бөлмесі', 'Раздевалка команд'),
-      t('Команданың жейдесін, құрамын және матчтарын көру үшін шкафты ашыңыз.', 'Откройте шкафчик команды, чтобы увидеть её майку, состав и матчи.')
+      t('Команданың жейдесін, құрамын және матчтарын көру үшін шкафты ашыңыз.', 'Откройте шкафчик, чтобы посмотреть форму, состав и расписание команды.')
     ) + `<div id="locker-explorer">${kitDirectory(S.teams.map(assetTeam), lang, selected)}
       <section id="locker-team-info" tabindex="-1" aria-labelledby="locker-team-name" data-team="${E(team?.id)}"${team ? '' : ' hidden'}>${team ? teamInfo(team, true) : ''}</section></div>`
   );
@@ -249,7 +249,7 @@ export function teamInfo(team, inLockerRoom = false) {
   const subsection = inLockerRoom ? 3 : 2;
   const header = `<header class="team-profile">${teamMark(team, 'profile')}<div>
     <span class="kicker">${E(teamType(team.type, lang))}</span><${heading}${inLockerRoom ? ' id="locker-team-name"' : ''}>${E(name(team))}</${heading}>
-    ${external(team.url, t('Команданың ресурсы', 'Ресурс команды'), 'mini-link')}</div></header>`;
+    ${external(team.url, t('Команда сайты', 'Сайт команды'), 'mini-link')}</div></header>`;
   const metrics =
     '<div class="metrics">' +
     [
@@ -287,7 +287,7 @@ export function teamInfo(team, inLockerRoom = false) {
           t('Өтінім күтілуде', 'Состав ожидается'),
           t(
             'Тіркелгеннен кейін ойыншылардың нөмірлері мен профильдері осында болады.',
-            'После подачи заявки здесь появятся игровые номера и профили игроков.'
+            'Состав команды пока не опубликован.'
           )
         )) +
     '</section>';
@@ -328,7 +328,7 @@ export function matchPage(id) {
         t('Матчтың ресми хаттамасы', 'Официальный протокол'),
         'btn secondary'
       ) +
-      link('#ticket/' + m.date, t('Кеш билеті', 'Билет игрового вечера'), 'btn primary', 'ticket') +
+      link('#ticket/' + m.date, t('Афиша', 'Афиша дня'), 'btn primary', 'ticket') +
       link(
         isRegular(m) ? '#standings' : '#playoffs',
         isRegular(m) ? t('Турнир кестесі', 'Турнирная таблица') : 'Плей-офф',
@@ -343,7 +343,7 @@ export function ticketPage(id) {
   if (!games.length) return notFound();
   return shell(
     back('#calendar', t('Күнтізбеге', 'К календарю')) +
-      head('ISKER Cup · 5×5', t('Ойын кешінің билеті', 'Билет игрового вечера')) +
+      head('ISKER Cup · 5×5', t('Ойын күнінің афишасы', 'Афиша дня')) +
       '<div id="ticket"></div><div class="day-chooser">' +
       selectField(
         'ticket',
@@ -354,14 +354,34 @@ export function ticketPage(id) {
       '</div>'
   );
 }
-export function playoffs() {
+export function playoffs(p = new URLSearchParams()) {
+  const games = S.matches.filter(m => !isRegular(m));
+  const seeds = [...new Set(games.flatMap(m => [m.home, m.away]).filter(k => /^r\d+$/.test(k)))]
+    .sort((a,b) => Number(a.slice(1)) - Number(b.slice(1)));
+  const seed = seeds.includes(p.get('path')) ? p.get('path') : '';
+  const route = new Map();
+  // Trace the winning slot through the draw, including a first-round bye.
+  let source = seed;
+  while (source) {
+    const next = games.find(m => m.home === source || m.away === source);
+    if (!next || route.has(next)) break;
+    route.set(next, source);
+    source = 'w' + next.id;
+  }
+  const labels = [...route.keys()].map(m => stage(m.stage, m.stageNo));
+  const field = selectField('path', t('Маусымдағы орны', 'Место в регулярном сезоне'), [
+    ['', t('Барлық орындар', 'Все места')],
+    ...seeds.map(k => {
+      const place = t(k.slice(1) + '-орын', k.slice(1) + '-е место');
+      return [k, place + (L.resolve(k) ? ' · ' + L.side(k, lang) : '')];
+    }),
+  ], seed);
   function bc(m) {
     return (
       '<a class="bracket-game" data-game-id="' +
       m.id +
-      '" href="#match/' +
-      m.id +
-      '"><div>' +
+      '" href="#match/' + m.id + '"' +
+      (route.has(m) ? ' data-on-path' : '') + '><div>' +
       (m.stageNo ? '№' + m.stageNo + ' · ' : '') +
       E(date(m.date, 'short')) +
       ' · ' +
@@ -370,13 +390,12 @@ export function playoffs() {
       [m.home, m.away]
         .map(
           (k, i) =>
-            '<p><span>' + E(L.side(k, lang)) + '</span><b>' + E(m.score?.[i] ?? '—') + '</b></p>'
+            (route.get(m) === k ? '<p class="winning-slot"><span>' : '<p><span>') + E(L.side(k, lang)) + '</span><b>' + E(m.score?.[i] ?? '—') + '</b></p>'
         )
         .join('') +
       '</a>'
     );
   }
-  const games = S.matches.filter(m => !isRegular(m));
   const inStage = key => games.filter(m => m.stage === key);
   const col = key =>
     '<div class="bracket-col"><h3>' +
@@ -390,13 +409,15 @@ export function playoffs() {
       t('Кубокқа жол', 'Путь к кубку'),
       t(
         'Тұрақты маусымның жеңімпазы бірден жартылай финалға шығады. Қалған алты команда ширек финалда ойнайды.',
-        'Победитель регулярного сезона сразу выходит в полуфинал. Остальные шесть команд играют в четвертьфинале.'
+        'Первое место даёт прямой выход в полуфинал. Остальные шесть команд начинают с четвертьфинала.'
       )
     ) +
-      '<div class="bracket-tools"><button class="btn secondary" type="button" id="bracket-angle" aria-pressed="false">' +
+      '<div class="bracket-tools">' + field + '<button class="btn secondary" type="button" id="bracket-angle" aria-pressed="false">' +
       icon('layers') +
-      t('Торды 3D түрінде көру', 'Объёмный вид сетки') +
-      '</button></div><div class="bracket-frame"><div class="bracket">' +
+      t('3D көрініс', 'Вид в 3D') +
+      '</button></div><div class="bracket-frame">' +
+      (route.size ? `<p class="route-note" role="status">${t('Финалға жол', 'Путь в финал')} · ${labels.map(label => `<span>${E(label)}</span>`).join(' → ')}</p>` : '') +
+      '<div class="bracket">' +
       col('qf') +
       col('sf') +
       '<div class="bracket-col medal"><h3>' +
@@ -497,7 +518,7 @@ export function standings(p) {
         ? '<p class="note">' +
           t(
             'Алғашқы хаттама жарияланғанда командалардың орындары көрсетіледі.',
-            'Места появятся после первого опубликованного результата.'
+            'Места команд определятся после первого результата.'
           ) +
           '</p>'
         : S.officialOrder.length
@@ -505,13 +526,14 @@ export function standings(p) {
           : '<p class="note">' +
             t(
               'Ұпай тең болған жағдайда кестедегі рет ресми қорытындыға дейін алдын ала болады.',
-              'При равенстве турнирных очков порядок предварительный до публикации официальных мест.'
+              'Если очки равны, места команд могут измениться.'
             ) +
             '</p>') +
       '<div class="related">' +
       link('#playoffs', t('Плей-офф торы', 'Сетка плей-офф'), 'btn secondary', 'trophy') +
-      '</div><section class="section">' +
-      block(t('Ойыншылар көшбасшылары', 'Лидеры сезона')) +
+      '</div>' +
+      (S.players.some(player => Object.keys(labels).some(key => Number.isFinite(player.stats?.[key])))
+        ? '<section class="section">' + block(t('Маусым көшбасшылары', 'Лидеры сезона')) +
       selectField('stat', t('Көрсеткіш', 'Показатель'), Object.entries(labels), stat) +
       (leaders.length
         ? '<div class="leaders">' +
@@ -530,15 +552,8 @@ export function standings(p) {
             )
             .join('') +
           '</div>'
-        : empty(
-            'user',
-            t('Жеке статистика күтілуде', 'Ожидается личная статистика'),
-            t(
-              'Ойыншылардың көрсеткіштері матч хаттамасынан кейін беріледі.',
-              'Показатели игроков появятся после публикации протоколов.'
-            )
-          )) +
-      '</section>'
+        : '<p class="note">' + t('Бұл көрсеткіш бойынша дерек жоқ.', 'По этому показателю данных пока нет.') + '</p>') +
+      '</section>' : '')
   );
 }
 function mediaItem(entry) {
@@ -587,52 +602,36 @@ function mediaItem(entry) {
   );
 }
 export function media(p) {
-  const tab = p.get('tab') || 'cards';
+  const players = [...S.players].sort((a,b) => l(a.name).localeCompare(l(b.name), lang));
   const tabs = [
-    ['cards', t('Ойыншы картасы', 'Карточка игрока')],
+    ['posters', t('Афишалар', 'Афиши')],
+    ...(players.length ? [['cards', t('Ойыншылар', 'Игроки')]] : []),
     ['photo', t('Фото', 'Фото')],
     ['video', t('Бейне', 'Видео')],
   ];
-  const entries = S.media.filter((x) => x.type === tab);
+  const tab = tabs.some(([k]) => k === p.get('tab')) ? p.get('tab') : 'posters';
+  const entries = S.media.filter(x => x.type === tab);
+  const days = listDays();
+  const day = days.includes(p.get('day')) ? p.get('day') : arenaMatch(S.matches)?.date;
+  const content = tab === 'posters'
+    ? selectField('day', t('Ойын күні', 'Игровой день'), days.map(d => [d, date(d)]), day) +
+      '<div id="ticket"></div>'
+    : tab === 'cards'
+      ? selectField('player', t('Ойыншы', 'Игрок'), players.map(x => [x.id, l(x.name) + ' · ' + name(L.teams.get(x.team))]), p.get('player')) +
+        '<div id="player"></div>'
+      : entries.length
+        ? '<div class="media-grid">' + entries.map(x => mediaItem(x)).join('') + '</div>'
+        : `<p class="media-wait">${tab === 'photo'
+          ? t('Матчтардың фотосуреттері әлі жарияланған жоқ.', 'Фотографий с матчей пока нет.')
+          : t('Матчтардың бейнежазбалары әлі жарияланған жоқ.', 'Видеозаписей матчей пока нет.')}</p>`;
   return shell(
-    head('ISKER Cup · ' + t('Медиа', 'Медиа'), t('Паркет сыртында', 'За пределами паркета')) +
-      '<nav class="tabs" aria-label="' +
-      t('Медиа түрі', 'Тип медиа') +
-      '">' +
-      tabs
-        .map(
-          ([k, n]) =>
-            '<a class="' +
-            (k === tab ? 'active' : '') +
-            '" href="#media?tab=' +
-            k +
-            '">' +
-            n +
-            '</a>'
-        )
-        .join('') +
-      '</nav>' +
-      (tab === 'cards'
-        ? '<section>' +
-          block(t('Жұмыстан кейін — алаңға', 'После работы — на паркет')) +
-          '<div id="player"></div></section>'
-        : entries.length
-          ? '<div class="media-grid">' + entries.map((x) => mediaItem(x)).join('') + '</div>'
-          : empty(
-              tab === 'photo' ? 'photo' : 'play',
-              tab === 'photo'
-                ? t('Ойын күндерінің фотолары', 'Фотографии игровых дней')
-                : t('Бейнешолулар', 'Обзоры и хайлайты'),
-              t(
-                'Материалдар ойындардан кейін жарияланады.',
-                'Материалы появятся после игровых вечеров.'
-              )
-            )) +
-      '<section class="section">' +
-      block(t('Клубтардың жарияланымдары', 'Публикации клубов')) +
-      '<div class="contact-actions">' +
-      external('https://www.instagram.com/bcbarsy/', 'Instagram · BC Barsy', 'mini-link') +
-      '</div></section>'
+    head(t('2026/27 маусымы', 'Сезон 2026/27'), 'Медиа') +
+    `<nav class="tabs" aria-label="${t('Медиа түрі', 'Тип медиа')}">${tabs.map(([k, n]) =>
+      `<a ${k === tab ? 'class="active" aria-current="page"' : ''} href="#media?tab=${k}">${n}</a>`).join('')}</nav>` +
+    `<div class="media-content">${content}</div>` +
+    '<div class="contact-actions">' +
+    external('https://www.instagram.com/bcbarsy/', 'Instagram · BC Barsy', 'mini-link') +
+    '</div>'
   );
 }
 export function playerPage(id, params = new URLSearchParams()) {
@@ -690,7 +689,7 @@ export function about() {
       '</div><p>' +
       t(
         'ISKER Cup — Атыраудың ересектер арасындағы әуесқой баскетбол лигасы. Компаниялар мен қалалық клубтардың командалары бір маусым бойы 5×5 форматында ойнайды.',
-        'ISKER Cup — взрослая любительская баскетбольная лига Атырау. Команды компаний и городских клубов играют сезон в классическом формате 5×5.'
+        'ISKER Cup — любительская лига Атырау для взрослых. В баскетбол 5×5 играют команды предприятий и городских клубов.'
       ) +
       '</p></div><section class="section">' +
       block(t('Турнир ережесі', 'Регламент турнира')) +

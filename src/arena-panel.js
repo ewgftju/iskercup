@@ -24,22 +24,24 @@ export function eveningTabs(match) {
         `<option value="${E(d)}"${d === match.date ? ' selected' : ''}>${E(date(d, 'full'))}</option>`
     )
     .join('');
-  const dayTitle = t('Ойын кешін таңдау', 'Выбрать игровой вечер');
+  const dayTitle = t('Ойын күнін таңдау', 'Выбрать игровой день');
   const step = (direction, label, disabled) =>
     `<button class="ar-step" type="button" data-step="${direction}" aria-label="${E(label)}"${disabled ? ' disabled' : ''}>${icon('chev', 15)}</button>`;
   return `<div class="ar-datebar">
-    <div class="ar-datename"><span class="ar-small">${t('Ойын кеші', 'Игровой вечер')}</span>
+    <div class="ar-datename"><span class="ar-small">${t('Ойын күні', 'Игровой день')}</span>
       <label class="ar-datepick"><strong>${E(date(match.date))}</strong>${icon('chev', 14)}
         <select data-day aria-label="${dayTitle}" title="${dayTitle}">${options}</select>
       </label>
     </div>
-    <div class="ar-steps">${step(-1, t('Алдыңғы кеш', 'Предыдущий вечер'), index === 0)}${step(1, t('Келесі кеш', 'Следующий вечер'), index === days.length - 1)}</div>
+    <div class="ar-steps">${step(-1, t('Алдыңғы ойын күні', 'Предыдущий игровой день'), index === 0)}${step(1, t('Келесі ойын күні', 'Следующий игровой день'), index === days.length - 1)}</div>
   </div>
   <div class="ar-datesub">${E(date(match.date, 'weekday'))} · ${t('Атырау уақыты', 'время Атырау')}</div>
-  <div class="ar-slots" role="group" aria-label="${t('Кеш матчтары', 'Матчи вечера')}">${games
+  <div class="ar-slots" role="group" aria-label="${t('Күннің матчтары', 'Матчи дня')}">${games
     .map(
       (g) =>
-        `<button type="button" data-game="${g.id}" aria-pressed="${g.id === match.id}"><strong>${E(g.time)}</strong><span>${t('Матч', 'Матч')} ${String(g.id).padStart(2, '0')}</span></button>`
+        `<button type="button" data-game="${g.id}" aria-pressed="${g.id === match.id}"><strong>${E(U.scoreLabel(g))}</strong>
+          <span>${E(U.league.side(g.home, U.lang))} <span class="ar-vs">—</span> ${E(U.league.side(g.away, U.lang))}</span>
+          ${g.status === 'scheduled' ? '' : `<small>${E(U.status(g))}</small>`}</button>`
     )
     .join('')}</div>`;
 }
@@ -81,13 +83,13 @@ function matchDetail(m) {
     (m.quarters || []).filter(
       (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
     );
-  return `<div class="ar-matchmeta"><span>${E(stage(m.stage, m.stageNo))}</span><span class="ar-state${m.status === 'live' ? ' ar-live' : ''}">${E(U.status(m))}</span></div>
+  return `<div class="ar-matchmeta" data-status="${E(m.status)}"><span>${E(stage(m.stage, m.stageNo))}</span><span class="ar-state${m.status === 'live' ? ' ar-live' : ''}">${E(U.status(m))}</span></div>
     <div class="ar-sides">${teamRow(m, 'home')}${teamRow(m, 'away')}</div>
     ${quarters?.length ? `<div class="ar-quarters">${quarters.map((pair, i) => `<span><small>${E(periodLabel(i + 1))}</small><b>${pair.join(' : ')}</b></span>`).join('')}</div>` : ''}
     ${note ? `<p class="ar-note">${E(note)}</p>` : ''}
     <div class="ar-actions">
-      ${btnLink('#match/' + m.id, t('Матч хаттамасы', 'Протокол матча'), 'file', true)}
-      ${btnLink('#ticket/' + m.date, t('Кеш билеті', 'Билет вечера'), 'ticket')}
+      ${btnLink('#match/' + m.id, t('Матчты ашу', 'К матчу'), 'ball', true)}
+      ${btnLink('#ticket/' + m.date, t('Афиша', 'Афиша дня'), 'ticket')}
     </div>`;
 }
 

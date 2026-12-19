@@ -238,3 +238,20 @@
   .directory-filters select { padding-inline: 8px; font-size: 1rem; }
   .directory-filters { padding: 10px; }
 }
+
+.directory-number.pending { font-size: 11cqw; top: 10%; left: 7%; color: var(--soft); }
+.directory-print .street-art::before {
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background: var(--mark, var(--print));
+}
+.directory-print .street-art::after { content: none; }
+.directory-print [data-kit="isker"] { --mark: repeating-linear-gradient(99deg, transparent 0 5cqw, var(--print) 5cqw calc(5cqw + 2px)); }
+.directory-print [data-kit="supros"] { --mark: repeating-linear-gradient(90deg, transparent 0 3cqw, var(--print) 3cqw calc(3cqw + 1px)); }
+.directory-print [data-kit="barsy"] { --mark: linear-gradient(117deg, transparent 40%, var(--print) 40% 56%, transparent 56% 59%, var(--print) 59% 63%, transparent 63%); }
+.directory-print [data-kit="kursai"]::before { clip-path: polygon(8% 8%, 55% 44%, 100% 8%, 100% 38%, 55% 74%, 8% 38%); }
+.directory-print [data-kit="pride"]::before { clip-path: polygon(4% 95%, 30% 0, 44% 61%, 58% 20%, 72% 61%, 95% 0, 82% 95%); }
+.directory-print [data-kit="dostyq"]::before { clip-path: polygon(6% 100%,54% 14%,50% 55%,96% 0,56% 89%,56% 53%); }
+.directory-print [data-kit="egmg"] { --mark: linear-gradient(-41deg, transparent 47%, var(--print) 47% 52%, transparent 52% 54%, var(--print) 54% 71%, transparent 71%); }

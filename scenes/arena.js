@@ -52,7 +52,7 @@ function zoneLink(spot, contents, className, match, selected) {
       : spotName(spot) + ' · ' + U.league.side(match[spot], U.lang);
   const attrs = `class="${className}" data-spot="${spot}" aria-label="${E(label)}" title="${E(label)}"`;
   return spot === 'desk'
-    ? `<a ${attrs} href="#match/${match.id}">${contents}</a>`
+    ? `<a ${attrs} href="#match/${match.id}?protocol=1">${contents}</a>`
     : `<button type="button" ${attrs} aria-pressed="${selected === spot}" aria-controls="ar-sheet">${contents}</button>`;
 }
 
@@ -60,7 +60,7 @@ function layout() {
   const title = U.lang === 'ru' ? 'Арена <em>ISKER CUP</em>' : '<em>ISKER CUP</em> аренасы';
   return `<div class="shell ar-shell">
     <header class="ar-header">
-      <div><div class="ar-kicker"><i></i>${t('Атырау · Әуесқой баскетбол лигасы 5×5', 'Атырау · Любительская баскетбольная лига 5×5')}</div><h1>${title}</h1></div>
+      <div><div class="ar-kicker"><i></i>${t('Атырау · Әуесқой баскетбол 5×5', 'Атырау · Любительский баскетбол 5×5')}</div><h1>${title}</h1></div>
     </header>
     <div class="ar-console">
       <section class="ar-stage" aria-label="${t('Интерактивті алаң', 'Интерактивный паркет')}">
@@ -73,7 +73,7 @@ function layout() {
             <button type="button" data-turn="1" aria-label="${t('Оңға бұру', 'Повернуть зал вправо')}" title="${t('Оңға бұру', 'Повернуть зал вправо')}">${icon('chev', 15)}</button>
           </div>
         </div>
-        <div class="ar-drawing" tabindex="0" role="group" aria-label="${t('Алаңды сүйреп айналдыр. Бағыттау пернелері ракурсты өзгертеді, Home бастапқы көріністі қайтарады.', 'Тяни, чтобы вращать зал. Стрелки меняют поворот и наклон, Home возвращает исходный вид.')}">
+        <div class="ar-drawing" tabindex="0" role="group" aria-label="${t('Алаңды бұру үшін сүйреңіз. Бағыттау пернелері ракурсты өзгертеді, Home бастапқы көріністі қайтарады.', 'Потяните, чтобы повернуть зал. Стрелки меняют поворот и наклон, Home возвращает исходный вид.')}">
           <svg class="ar-measures" aria-hidden="true" viewBox="${HALL_FRAME.join(' ')}"></svg>
           <div class="ar-model" data-model aria-hidden="true"></div><svg data-surface aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g data-zone></g><g data-guides></g></svg>
           <div class="ar-pins" data-pins></div>
@@ -365,7 +365,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
     }
     const id = el.dataset.spot;
     if (id === 'desk') {
-      if (el.tagName.toLowerCase() !== 'a') location.hash = 'match/' + match.id;
+      if (el.tagName.toLowerCase() !== 'a') location.hash = 'match/' + match.id + '?protocol=1';
       return;
     }
     if (id === 'home' || id === 'away' || el.hasAttribute('data-overview')) {
@@ -375,7 +375,7 @@ export function mountArena(host, { params = new URLSearchParams(), saved = null 
       const fromMap = el.closest('.ar-pins, .ar-legend') || el.classList.contains('ar-footprint');
       const back = el.hasAttribute('data-overview');
       const keyboard = document.activeElement?.matches(':focus-visible');
-      render(keyboard && !fromMap ? (back ? '.ar-sides button' : '.ar-sheet [data-overview]') : '');
+      render(keyboard && !fromMap ? (back ? (compact.matches ? '.ar-slots [aria-pressed=true]' : '.ar-sides button') : '.ar-sheet [data-overview]') : '');
       if (fromMap && compact.matches) {
         sheet.scrollIntoView({
           block: 'nearest',

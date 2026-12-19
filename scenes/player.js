@@ -5,7 +5,7 @@ let nextCard = 0;
 
 const words = {
   ru: {
-    section: 'После работы — на паркет',
+    section: 'О профессии и баскетболе',
     sample: 'Образец карточки',
     card: 'Карточка игрока',
     day: 'Вне площадки',
@@ -13,6 +13,7 @@ const words = {
     profession: 'Профессия',
     team: 'Команда',
     number: 'Игровой номер',
+    unset: 'Не указан',
     position: 'Позиция',
     height: 'Рост',
     role: 'Роль в команде',
@@ -35,7 +36,7 @@ const words = {
     },
   },
   kk: {
-    section: 'Жұмыстан кейін — алаңға',
+    section: 'Кәсіп пен баскетбол туралы',
     sample: 'Карточка үлгісі',
     card: 'Ойыншы карточкасы',
     day: 'Алаңнан тыс',
@@ -43,6 +44,7 @@ const words = {
     profession: 'Мамандығы',
     team: 'Команда',
     number: 'Ойын нөмірі',
+    unset: 'Көрсетілмеген',
     position: 'Позициясы',
     height: 'Бойы',
     role: 'Командадағы рөлі',
@@ -335,7 +337,7 @@ function entry(list, title, value) {
 const flipIcon =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 6.2c-2 .4-4.3 1.5-5.2 3.3m-.5 3.6c.8 2.8 6.4 4.3 12.3 3.4 4.4-.7 6.6-2.5 6.3-4.1-.2-1.3-1.9-2.4-4.2-2.8M4.3 7.4 3.2 9.9l2.7-.1" stroke-width="1.5"/><path d="m9.3 4.5 5.1-1.3.7 10.7-5.1 1.3z" stroke-width="1.1"/></g></svg>';
 
-export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', teamColor = '', kit } = {}) {
+export function mountPlayer(root, { lang = 'kk', player = null, inProfile = false, teamName = '', teamColor = '', kit } = {}) {
   const language = lang === 'ru' ? 'ru' : 'kk';
   const copy = words[language];
   const id = 'isker-identity-' + ++nextCard;
@@ -396,7 +398,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
     query('.ic-player__stamp b').textContent = number === '#' ? number : '№ ' + number;
   }
   numberText.textContent = number;
-  if (active && number.length > 2) numberText.style.fontSize = 'clamp(2.8rem, 8cqw, 4.5rem)';
+  if (active && (number === '#' || number.length > 2)) numberText.style.fontSize = 'clamp(2.8rem, 8cqw, 4.5rem)';
   if (!active && number.length > 2) {
     numberText.setAttribute('textLength', '69');
     numberText.setAttribute('lengthAdjust', 'spacingAndGlyphs');
@@ -432,22 +434,21 @@ export function mountPlayer(root, { lang = 'kk', player = null, teamName = '', t
       flip.setAttribute('aria-label', onCourt ? copy.flipToDay : copy.flipToSport);
     }
     const showFacts = onCourt || Boolean(illustration);
-    heading.textContent = showFacts ? copy.sport : copy.day;
-    spoken.textContent = active ? team : copy.sample;
+    heading.textContent = showFacts ? (firstName || copy.card) : copy.day;
+    spoken.textContent = active ? (inProfile && showFacts ? '' : team) : copy.sample;
+    if (inProfile && showFacts) heading.textContent = team;
     facts.replaceChildren();
     function fact(label, value) {
       if (value || !active) entry(facts, label, value);
     }
     if (showFacts) {
-      fact(copy.number, number);
+      fact(copy.number, number === '#' ? copy.unset : number);
       if (player?.role) fact(copy.role, player.role);
       fact(copy.position, translated(player?.position, language));
       if (Number.isFinite(player?.heightCm)) fact(copy.height, player.heightCm + ' см');
-      if (team) fact(copy.team, team);
     } else {
       fact(copy.profession, translated(player?.profession, language));
       if (player?.hometown) fact(copy.hometown, translated(player.hometown, language));
-      fact(copy.team, active ? team : '');
     }
     statArea.hidden = !showFacts || numbers.childElementCount === 0;
     if (announce) note.textContent = illustration

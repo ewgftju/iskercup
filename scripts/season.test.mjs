@@ -29,7 +29,7 @@ import { courtUniforms, kitColors, kitDirectory, lockerPhoto, lockerProfile } fr
 import { assetTeam, setData } from '../src/ui.js';
 import { displayRoster } from '../src/demo-rosters.js';
 import { playersPage, coachingStaff, teamRole } from '../src/players.js';
-import { about, calendar, home, matchPage, playoffs, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
+import { about, calendar, home, matchPage, media, playoffs, playerPage, standings, teamPage, teams as teamsPage } from '../src/views.js';
 import { patchMatch } from './protocol.mjs';
 const season = JSON.parse(await readFile(new URL('../data/season.json', import.meta.url), 'utf8'));
 test('a delayed poll cannot revert a submitted roster or newer match data', () => {
@@ -937,7 +937,7 @@ test('streetball illustrations stay with a player across filters, pages and prof
   }
   const cards = poses(pages.join(''));
   assert.equal(cards.size, season.players.length);
-  assert.equal(new Set(cards.values()).size, 16);
+  assert.equal(new Set(cards.values()).size, 48);
   assert.equal(page({}).includes('name="position"'), season.players.some(p => p.position));
   for (const club of season.teams) {
     const players = season.players.filter(p => p.team === club.id);
@@ -952,4 +952,56 @@ test('streetball illustrations stay with a player across filters, pages and prof
   }
   assert.equal(streetballArt({id:'unknown'}), '');
   assert.doesNotThrow(() => page({position: 'constructor'}));
+});
+
+test('the game picker identifies both opponents for each game without switching tabs', () => {
+  setData(season);
+  const league = makeLeague(season);
+  const first = season.matches[0];
+  const panel = eveningPanel(first, 'desk');
+  for (const m of season.matches.filter(game => game.date === first.date)) {
+    const text = panel.split('data-game="' + m.id + '"')[1].split('</button>')[0];
+    for (const key of [m.home, m.away]) assert.ok(text.includes(league.side(key, 'kk')));
+  }
+  assert.ok(panel.includes('href="#match/' + first.id + '"'));
+  assert.ok(panel.includes('href="#ticket/' + first.date + '"'));
+});
+
+test('every regular season pairing has a separate illustration on a valid sheet', async () => {
+  setData(season);
+  const art = new Set();
+  for (const game of season.matches.filter(isRegular)) {
+    const poster = matchPage(game.id).split('class="duel-scene')[1];
+    assert.ok(poster);
+    const [, x, y, w, h, path] = poster.match(/<svg width="\d+" height="\d+" viewBox="(\d+) (\d+) (\d+) (\d+)" overflow="hidden">\s*<image href="([^"]+)"/);
+    assert.ok(+x + +w <= 1536 && +y + +h <= 1024 && +w > 0 && +h > 0);
+    assert.ok((await readFile(new URL('..' + path, import.meta.url))).length);
+    art.add([path, x, y].join(':'));
+  }
+  assert.equal(art.size, season.matches.filter(isRegular).length);
+});
+
+test('playoff routes join the correct winning slots even before seeds are assigned', () => {
+  setData(season);
+  const route = path => [...playoffs(new URLSearchParams({ path }))
+    .matchAll(/data-game-id="(\d+)" href="[^"]+" data-on-path/g)].map(m => +m[1]);
+  assert.deepEqual(route('r1'), [26, 28]);
+  assert.deepEqual(route('r2'), [22, 25, 28]);
+  assert.deepEqual(route('r6'), [23, 25, 28]);
+  assert.deepEqual(route('r4'), [24, 26, 28]);
+  assert.deepEqual(route('r99'), []);
+  assert.match(playoffs(new URLSearchParams({path:'r2'})), /winning-slot"><span>2-орын/);
+});
+
+test('media links to a specific game day and lists registered players by id', () => {
+  setData(season);
+  const day = season.matches[0].date;
+  const posters = media(new URLSearchParams({day}));
+  assert.ok(posters.includes('value="' + day + '" selected'));
+  assert.ok(posters.includes('id="ticket"'));
+  const player = season.players.at(-1).id;
+  const cards = media(new URLSearchParams({tab:'cards',player}));
+  assert.equal((cards.match(/<option /g) || []).length, season.players.length);
+  assert.ok(cards.includes('value="' + player + '" selected'));
+  assert.ok(cards.includes('id="player"'));
 });

@@ -100,7 +100,7 @@ function playerCard(player, filters, mixed) {
   return `<a class="directory-player" data-roster-player="${E(player.id)}" href="${E(href)}" style="--kit:${kitColors.get(player.team) || '#62796f'}${kit ? ';--kit-edge:' + kit.trim : ''}">
     <span class="directory-print">
       ${streetballArt(player)}
-      <span class="directory-number${number.length > 2 ? ' multi' : ''}"><span class="sr">${t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
+      <span class="directory-number${number === '#' ? ' pending' : number.length > 2 ? ' multi' : ''}"><span class="sr">${number === '#' ? t('Нөмірі көрсетілмеген', 'Номер не указан') : t('Ойын нөмірі', 'Игровой номер')} </span>${number}</span>
       ${teamMark(team)}
     </span>
     <span class="directory-player-copy">
@@ -126,7 +126,7 @@ function listing(p) {
     : `${t('Табылған ойыншылар', 'Игроков найдено')} · ${matches.length}`;
   if (!matches.length) {
     const noRoster = !roster.length;
-    return { count, html: empty('user',
+    return { count: '', html: empty('user',
       noRoster ? t('Өтінімдер күтілуде', 'Ожидаются заявки команд') : t('Ойыншы табылмады', 'Игроков не найдено'),
       noRoster ? t('Командалардың құрамы жарияланған соң осында шығады.', 'Участники появятся после публикации составов.')
         : t('Басқа есімді енгізіңіз немесе сүзгілерді тазалаңыз.', 'Попробуйте другое имя или сбросьте фильтры.')) };
