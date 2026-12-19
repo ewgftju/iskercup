@@ -1,4 +1,5 @@
-import { jerseyNumber } from '../src/league.js';
+import { playerKitNumber } from '../src/ui.js';
+import { playerJersey } from '../src/jersey-art.js';
 import { streetballArt } from '../src/streetball.js';
 
 let nextCard = 0;
@@ -135,53 +136,13 @@ div.ic-player__flip { cursor:default; }
   color:#efe7d5; background:#23343b; text-align:left;
 }
 .ic-player__sport .ic-player__credit { color:#1a2931; background:#eea36a; }
+.ic-player__sport:has(.ic-player__fabric) { display:grid; grid-template-rows:minmax(0,1fr) auto; }
 .ic-player__fabric {
-  position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:6px;
-  padding:12% 5% 18%;
-  color:#fff1d6;
-  background:linear-gradient(150deg,#0c141f08,#0c141f44),url('/assets/players/jersey-knit.webp') center/cover,var(--pc-kit,#486c68);
-  background-blend-mode:normal,multiply,normal;
+  min-height:0; padding:3% 4% 2%;
+  background:var(--fibre),color-mix(in srgb, var(--pc-kit) 14%, var(--card));
 }
-.ic-player[data-kit-print="stripe"] .ic-player__fabric {
-  background-image:repeating-linear-gradient(90deg,transparent 0 7.8%,var(--pc-stripe) 7.8% 8.35%),url('/assets/players/jersey-knit.webp');
-}
-.ic-player[data-kit-print="wide"] .ic-player__fabric {
-  color: var(--pc-number);
-  background-image:linear-gradient(90deg,transparent 0 18%,var(--pc-stripe) 18% 22%,transparent 22% 38%,
-    var(--pc-stripe) 38% 42%,transparent 42% 58%,var(--pc-stripe) 58% 62%,transparent 62% 78%,
-    var(--pc-stripe) 78% 82%,transparent 82%),url('/assets/players/jersey-knit.webp');
-}
-.ic-player[data-kit-print="wide"] .ic-player__insignia::after {
-  content:'ATYRAU'; display:block; font-size:.77em; margin-top:3px;
-}
-.ic-player[data-kit-print="scrollwork"] .ic-player__fabric {
-  background-image:linear-gradient(to top,var(--pc-trim) 2%,transparent 34%),url('/assets/players/jersey-knit.webp');
-}
-.ic-player[data-kit-print="splash"] .ic-player__fabric {
-  color: var(--pc-number);
-  background: var(--pc-kit) url('/assets/players/dostyq-knit.webp') center/cover;
-}
-.ic-player[data-kit-print="chevrons"] .ic-player__fabric {
-  color:var(--pc-number);
-  border-top:6px solid var(--pc-trim);
-}
-.ic-player[data-kit-print="chevrons"] .ic-player__fabric::before,
-.ic-player[data-kit-print="chevrons"] .ic-player__fabric::after {
-  content:""; position:absolute; top:0; left:0; bottom:0; width:6%;
-  background:linear-gradient(var(--pc-trim),var(--pc-trim)) top/100% 33% no-repeat,
-    linear-gradient(var(--pc-trim),var(--pc-trim)) bottom/100% 36% no-repeat,
-    repeating-linear-gradient(53deg,transparent 0 10px,var(--pc-trim) 10px 21px);
-}
-.ic-player[data-kit-print="chevrons"] .ic-player__fabric::after {
-  left:auto; right:0; transform:scaleX(-1);
-}
-.ic-player__insignia, .ic-player__digits {
-  width:100%; text-align:center; font-family:Court,Impact,sans-serif; font-weight:700; line-height:.96;
-  text-shadow:0 1px 2px #07171d,1px 2px 0 #1c2b2e;
-}
-.ic-player__insignia { font-size:clamp(1.15rem,3cqw,1.85rem); text-transform:uppercase; letter-spacing:.06em; }
-.ic-player__digits { font-size:clamp(5rem,16cqw,9rem); color:var(--pc-number,inherit); -webkit-text-stroke:1px #243134; }
-.ic-player__fabric + .ic-player__credit { background:#17282a; color:#fff2dd; border-top:3px solid var(--pc-trim,var(--pc-kit)); }
+.ic-player__fabric svg { width:100%; height:100%; display:block; filter:drop-shadow(0 5px 4px #0002); }
+.ic-player__fabric + .ic-player__credit { position:relative; overflow-wrap:anywhere; background:#17282a; color:#fff2dd; border-top:3px solid var(--pc-trim,var(--pc-kit)); }
 .ic-player__credit span:last-child { white-space:nowrap; }
 .ic-player__turn {
   display: inline-flex; align-items:center; gap: 8px; min-height:27px;
@@ -216,7 +177,7 @@ div.ic-player__flip { cursor:default; }
   .ic-player__grid { grid-template-columns:1fr; gap:17px; }
   .ic-player__flip { max-width:196px; }
   .ic-player__heading { margin-bottom:12px; }
-  .ic-player__numbers { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ic-player__numbers { grid-template-columns: repeat(auto-fit,minmax(min(100%,106px),1fr)); }
 }
 @media(prefers-reduced-motion:reduce) {
   .ic-player__object, .ic-player__face { transition:none !important; }
@@ -346,18 +307,13 @@ export function mountPlayer(root, { lang = 'kk', player = null, inProfile = fals
   const hasDay = !active || [player.portrait, player.profession, player.hometown].some(value => translated(value, language));
   const illustration = !hasDay && !player.photo ? streetballArt(player) : '';
   const canFlip = hasDay || Boolean(illustration);
-  const number = active ? String(jerseyNumber(player)) : '';
+  const number = active ? String(playerKitNumber(player)) : '';
   const team = translated(teamName, language);
   const section = document.createElement('section');
   section.lang = language;
   section.className = 'ic-player';
   if (teamColor) section.style.setProperty('--pc-kit', teamColor);
-  if (kit) {
-    section.dataset.kitPrint = kit.chevrons ? 'chevrons' : kit.splash ? 'splash' : kit.scrollwork ? 'scrollwork' : kit.wideStripes ? 'wide' : 'stripe';
-    section.style.setProperty('--pc-trim', kit.trim);
-    section.style.setProperty('--pc-number', kit.ink || kit.trim);
-    if (kit.stripe) section.style.setProperty('--pc-stripe', kit.stripe);
-  }
+  if (kit) section.style.setProperty('--pc-trim', kit.trim);
   section.setAttribute('aria-label', hasDay ? copy.section : copy.card);
   section.innerHTML =
     '<style>' +
@@ -370,7 +326,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, inProfile = fals
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span>' +
     '<span class="ic-player__face ic-player__sport">' +
     (active
-      ? '<span class="ic-player__fabric"><span class="ic-player__insignia"></span><b class="ic-player__digits"></b></span>'
+      ? '<span class="ic-player__fabric">' + playerJersey(player.team, number, id) + '</span>'
       : kitDrawing(id)) +
     '<span class="ic-player__credit"><span></span><span>5×5</span></span></span></span>' +
     (canFlip ? '<span class="ic-player__turn">' + flipIcon + '<span></span></span></button>' : '</div>') +
@@ -388,8 +344,6 @@ export function mountPlayer(root, { lang = 'kk', player = null, inProfile = fals
   const statArea = query('.ic-player__stat');
   const numbers = query('.ic-player__numbers');
   const note = query('.ic-player__announce');
-  const numberText = query(active ? '.ic-player__digits' : '[data-shirt-number]');
-  if (active) query('.ic-player__insignia').textContent = team;
   const spoken = query('.ic-player__kicker');
   const faceLabel = (index) => firstName || copy.sides[index];
 
@@ -397,12 +351,7 @@ export function mountPlayer(root, { lang = 'kk', player = null, inProfile = fals
     query('.ic-player__stamp span').textContent = team;
     query('.ic-player__stamp b').textContent = number === '#' ? number : '№ ' + number;
   }
-  numberText.textContent = number;
-  if (active && (number === '#' || number.length > 2)) numberText.style.fontSize = 'clamp(2.8rem, 8cqw, 4.5rem)';
-  if (!active && number.length > 2) {
-    numberText.setAttribute('textLength', '69');
-    numberText.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-  }
+  if (!active) query('[data-shirt-number]').textContent = number;
   work.querySelector('.ic-player__credit span').textContent = faceLabel(0);
   court.querySelector('.ic-player__credit span').textContent = faceLabel(1);
   if (canFlip) query('.ic-player__turn span').textContent = copy.action;

@@ -52,7 +52,7 @@
 .directory-print {
   position: relative;
   display: block;
-  aspect-ratio: 1.78;
+  aspect-ratio: 1.45;
   overflow: hidden;
   background: var(--fibre), color-mix(in srgb, var(--kit) 7%, var(--paper));
   border-bottom: 1px solid var(--rule);
@@ -104,8 +104,8 @@
 }
 .street-figure {
   position: absolute;
-  width: 91%;
-  height: 89%;
+  width: 94%;
+  height: 92%;
   z-index: 1;
 }
 :root[data-theme="dark"] .directory-number { color: color-mix(in srgb, var(--kit) 24%, var(--ink)); }
@@ -160,7 +160,7 @@
 .directory-player:is(:hover, :focus-visible) .directory-player-copy > svg { color: var(--action); }
 @media (prefers-reduced-motion: no-preference) {
   .directory-player .street-figure { transition: transform .25s ease-out; }
-  .directory-player:is(:hover, :focus-visible) .street-figure { transform: scale(1.06) rotate(-2deg); }
+  .directory-player:is(:hover, :focus-visible) .street-figure { transform: scale(1.035) rotate(-1deg); }
 }
 @media (max-width: 1070px) {
   .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

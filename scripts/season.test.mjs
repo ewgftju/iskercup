@@ -1063,3 +1063,58 @@ test('19 December box scores reconcile with the reported team and player totals'
   assert.deepEqual(opening.standings().slice(0,4).map(r => [r.team.id,r.pts,r.pf-r.pa]),
     [['isker',2,29], ['barsy',2,15], ['supros',1,-15], ['dostyq',1,-29]]);
 });
+
+test('player art, profile jersey and catalogue use the same kit and last game number', async () => {
+  const { playerKitNumber } = await import('../src/ui.js');
+  const { streetballArt } = await import('../src/streetball.js');
+  const { playerJersey } = await import('../src/jersey-art.js');
+  setData(season);
+  const total = season.players.length;
+  const listing = Array.from({length:Math.ceil(total / 12)}, (_, i) =>
+    playersPage(new URLSearchParams({page:i + 1}))).join('');
+  const cards = new Map([...listing.matchAll(/data-roster-player="([^"]+)"([\s\S]*?)<\/a>/g)]
+    .map(([,id,body]) => [id,body]));
+  assert.equal(cards.size, total);
+  const sheets = new Set();
+  for (const p of season.players) {
+    const number = String(playerKitNumber(p));
+    const card = cards.get(p.id);
+    const art = streetballArt(p);
+    const shirt = playerJersey(p.team, number, 'test');
+    assert.ok(card.includes(art) && art.includes('data-kit="' + p.team + '"'), p.id);
+    assert.ok(card.includes('</span>' + number + '</span>'), p.id);
+    for (const html of [art, shirt]) {
+      assert.deepEqual([...html.matchAll(/data-shirt-number="([^"]+)"/g)].map(m => m[1]), [number], p.id);
+      assert.doesNotMatch(html, /NaN|undefined/);
+      for (const [,url] of html.matchAll(/href="(\/assets\/[^"]+)"/g)) sheets.add(url);
+    }
+  }
+  for (const file of sheets) assert.ok((await readFile(new URL('..' + file, import.meta.url))).length);
+  for (const [id, expected] of [['isker-utegen-rustam',22], ['supros-mukhambetkaliev-bolat',67], ['dostyq-ismailov-islam',0]]) {
+    const p = season.players.find(p => p.id === id);
+    assert.equal(playerKitNumber(p), expected);
+    const results = playersPage(new URLSearchParams({q:String(expected),team:p.team}));
+    assert.ok(results.includes('data-roster-player="' + id + '"'));
+  }
+  for (const p of season.players.filter(p => p.number == null)) assert.equal(playerKitNumber(p), '#');
+});
+
+test('a later appearance takes precedence, while DNP and unplayed games do not renumber a jersey', async () => {
+  const { playerKitNumber } = await import('../src/ui.js');
+  const s = structuredClone(season);
+  const player = s.players.find(p => p.id === 'isker-utegen-rustam');
+  const game = s.matches.find(m => m.boxscore?.home.players.some(p => p.id === player.id));
+  for (const [date, number, minutes, status] of [['2026-12-20',8,'12:30','final'],['2026-12-21',9,null,'final'],['2026-12-22',1,'33:12','scheduled']]) {
+    const copy = structuredClone(game);
+    Object.assign(copy, {date, status, id:'test-' + number});
+    Object.assign(copy.boxscore.home.players.find(p => p.id === player.id), {number,minutes});
+    s.matches.unshift(copy);
+  }
+  try {
+    setData(s);
+    assert.equal(playerKitNumber(player), 8);
+    assert.equal(player.number, '13/22');
+  } finally {
+    setData(season);
+  }
+});

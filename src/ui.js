@@ -1,4 +1,4 @@
-import { makeLeague, translate, localText, dateLabel, stageLabel, teamName } from './league.js';
+import { jerseyNumber, makeLeague, translate, localText, dateLabel, stageLabel, teamName } from './league.js';
 import { icon } from './graphics.js';
 import { displayRoster } from './demo-rosters.js';
 export let lang = 'kk',
@@ -9,7 +9,24 @@ export function setLang(l) {
   lang = l === 'ru' ? 'ru' : 'kk';
   document.documentElement.lang = lang;
 }
+// The catalogue follows the last number worn on court, without altering registrations.
+const worn = new Map();
+export function playerKitNumber(player) {
+  return worn.get(player.id) ?? jerseyNumber(player);
+}
 export function setData(s) {
+  worn.clear();
+  const games = s.matches.filter(m => m.status === 'final' && m.boxscore)
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  for (const game of games) {
+    for (const side of [game.boxscore.home, game.boxscore.away]) {
+      for (const p of side?.players || []) {
+        if (p.minutes && p.minutes !== '0:00' && p.minutes !== '00:00' && /^\d{1,2}$/.test(p.number)) {
+          worn.set(p.id, p.number);
+        }
+      }
+    }
+  }
   season = s;
   league = makeLeague(s);
   roster = displayRoster(s);
