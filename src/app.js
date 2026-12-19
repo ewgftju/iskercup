@@ -461,7 +461,9 @@ async function refresh(initial = false) {
     U.setData(data);
     dataSignature = signature;
     const r = route();
-    if (previous && r.page === 'home' && disposed?.update) {
+    if (previous && r.page === 'home' && disposed?.update &&
+        JSON.stringify(previous.matches.filter(m => m.status === 'final')) ===
+        JSON.stringify(data.matches.filter(m => m.status === 'final'))) {
       disposed.update();
       return;
     }
@@ -469,6 +471,8 @@ async function refresh(initial = false) {
       previous &&
       r.page === 'match' &&
       disposed?.update &&
+      JSON.stringify(previous.matches.find(m => m.id === +r.id)?.boxscore) ===
+        JSON.stringify(U.league.matches.get(+r.id)?.boxscore) &&
       JSON.stringify(previous.draw) === JSON.stringify(data.draw) &&
       JSON.stringify(previous.officialOrder) === JSON.stringify(data.officialOrder)
     ) {

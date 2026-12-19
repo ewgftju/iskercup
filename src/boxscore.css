@@ -1,0 +1,40 @@
+.latest-results { margin-top: clamp(26px, 4vw, 54px); }
+.box-report { margin-top: clamp(32px, 5vw, 66px); min-width: 0; }
+.box-report h3 { display:flex; align-items:center; gap:12px; margin:32px 0 14px; }
+.box-report .note, .box-tip, .box-facts p { color:var(--soft); font-size:.88rem; margin:10px 0; }
+.box-tip { color:var(--action); }
+@media (min-width:1350px) { .box-tip { display:none; } }
+.box-scroll { overflow-x:auto; scrollbar-color:var(--rule) var(--paper); border-block:1px solid var(--rule); }
+.game-box, .box-facts table {
+  width:100%; border-collapse:separate; border-spacing:0;
+  font-size:.86rem; font-variant-numeric:tabular-nums; text-align:center;
+}
+.game-box :is(th,td) { padding:11px 9px; white-space:nowrap; }
+.game-box th:first-child {
+  text-align:left; position:sticky; left:0; background:var(--paper);
+  border-right:1px solid var(--rule); white-space:normal; min-width:190px;
+}
+.game-box thead th, .game-box tfoot tr:last-child > *, .game-box thead th:first-child {
+  background:var(--card); font-weight:700;
+}
+.game-box thead th, .game-box tfoot tr:first-child { color:var(--soft); font-size:.78rem; }
+.game-box tbody :is(th,td), .game-box tfoot :is(th,td), .box-facts tbody :is(th,td) { border-top:1px solid var(--rule); }
+.game-box a { display:block; }
+.game-box a:hover, .game-box td:nth-child(3), .game-box b { color:var(--action); font-weight:700; }
+.game-box b { display:inline-block; min-width:27px; }
+.game-box small { display:block; font-size:.76rem; font-weight:400; color:var(--soft); }
+.game-box tbody tr:is(:hover,:focus-within) > * { background:var(--card); }
+.box-facts { max-width:740px; }
+.box-facts :is(th,td) { width:33.33%; padding:10px 2px; }
+.box-facts tbody th { color:var(--soft); font-weight:400; }
+.box-facts tr > :first-child { text-align:left; }
+.box-facts tr > :last-child { text-align:right; }
+.box-facts td { font-size:1rem; font-weight:700; }
+.directory-line { margin-top:8px; color:var(--action); font-size:.78rem; font-weight:700; font-variant-numeric:tabular-nums; }
+@media (max-width:760px) {
+  .game-box { font-size:.81rem; }
+  .game-box :is(th,td) { padding:9px 6px; }
+  .game-box th:first-child { min-width:clamp(115px,36vw,160px); }
+  .game-box b { min-width:0; }
+  .box-facts table { font-size:.8rem; }
+}

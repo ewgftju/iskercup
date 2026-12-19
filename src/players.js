@@ -106,6 +106,7 @@ function playerCard(player, filters, mixed) {
     <span class="directory-player-copy">
       <span class="directory-club">${E(club)}${mixed && player.demo ? ` · ${t('Үлгі', 'Пример')}` : ''}</span>
       <strong>${E(l(player.name))}</strong>
+      ${player.stats?.gp ? `<span class="directory-line">${player.stats.pts} ${t('ұп', 'оч')} · ${player.stats.reb} ${t('доп', 'подб')} · ${player.stats.ast} ${t('пас', 'пас')}</span>` : ''}
       ${role ? `<span class="directory-position">${E(role)}</span>` : ''}
       ${city ? `<span class="directory-origin">${icon('pin', 14)}<span class="sr">${t('Туған жері', 'Родной город')} </span>${E(city)}</span>` : ''}
       ${icon('chev', 14)}

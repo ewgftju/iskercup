@@ -26,6 +26,7 @@ import {
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore, jerseyNumber } from './league.js';
 import { icon, wordmark } from './graphics.js';
 import { kitColors, kitDirectory, lockerProfile } from './kits.js';
+import { latestResults, gameBox, playerGames } from './boxscore.js';
 import { lineup, matchPoster } from './lineup.js';
 import { directoryArt } from './streetball.js';
 import { directoryFilters, positionLabel } from './players.js';
@@ -115,6 +116,7 @@ export function home() {
     '</div></section>' +
     '<div class="home-below">' +
     shell(
+      latestResults() +
       lineup() +
       '<section class="home-section league-routes">' +
         '<div class="league-gallery">' +
@@ -321,7 +323,7 @@ export function matchPage(id) {
   return shell(
     back('#calendar', t('Күнтізбеге', 'К календарю')) +
       (poster || head(kicker, L.side(m.home, lang) + ' — ' + L.side(m.away, lang), when)) +
-      '<div id="desk"></div><div class="related">' +
+      '<div id="desk"></div>' + gameBox(m) + '<div class="related">' +
       external(m.broadcastUrl, t('Тікелей эфир', 'Трансляция'), 'btn secondary') +
       external(
         m.protocolUrl,
@@ -545,7 +547,7 @@ export function standings(p) {
                 '"><b>' +
                 String(i + 1).padStart(2, '0') +
                 '</b><span>' +
-                E(l(x.name)) +
+                E(l(x.name)) + ' · ' + E(L.teams.get(x.team)?.code) +
                 '</span><strong>' +
                 E(x.stats[stat]) +
                 '</strong></a>'
@@ -653,7 +655,7 @@ export function playerPage(id, params = new URLSearchParams()) {
       head(player.demo ? t('Сынақ профилі · Ойдан шығарылған ойыншы', 'Тестовый профиль · Вымышленный игрок') :
         t('Ойыншы профилі', 'Профиль игрока'), l(player.name), summary) +
       (l(player.bio) ? `<p class="player-bio">${E(l(player.bio))}</p>` : '') +
-      '<div id="player"></div>'
+      '<div id="player"></div>' + playerGames(player)
   );
 }
 export function about() {

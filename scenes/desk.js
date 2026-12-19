@@ -423,6 +423,7 @@ export function mountDesk(root, { lang = 'kk', match = {}, openProtocol = false 
     lastOpening = current.id;
   }
   update(match);
+  if (match?.boxscore && match.status === 'final') details.open = true;
   if (openProtocol) {
     details.open = true;
     details.scrollIntoView({ block: 'nearest', behavior: 'instant' });

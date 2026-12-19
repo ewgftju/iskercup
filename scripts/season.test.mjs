@@ -187,7 +187,7 @@ test('the arena follows actual kits when slots resolve and reserves demo colours
   assert.notEqual(mixed[0].body, mixed[1].body);
   assert.equal(mixed[1].body, same.kitColor);
   assert.equal(mixed[1].numbers[0], 99);
-  assert.ok(s.matches.every((m) => m.score == null));
+  assert.deepEqual(s.matches.map(m => m.score), season.matches.map(m => m.score));
 });
 test('SUPROS uses its two pinstriped kits on either side of a fixture and keeps individual numbers', () => {
   const team = season.teams.find(t => t.id === 'supros'), green = {id:'guest', kitColor:'#287c81'}, white = {id:'guest', kitColor:'#ede6d0'};
@@ -657,7 +657,7 @@ test('Dostyq and Barsy profiles show staff, captain and player-coach without dup
   assert.match(playersPage(new URLSearchParams({team:'dostyq', q:'Исмаилов'})), /<\/span>0<\/span>/);
 });
 
-test('SUPROS registration replaces the demo roster and preserves an unassigned number', () => {
+test('SUPROS uses the confirmed game number and supports a missing number', () => {
   setData(season);
   const club = season.teams.find(t => t.id === 'supros');
   const players = displayRoster(season).filter(p => p.team === club.id);
@@ -667,11 +667,13 @@ test('SUPROS registration replaces the demo roster and preserves an unassigned n
   const html = teamPage(club.id);
   for (const p of players) assert.ok(html.includes('href="#player/' + p.id + '"'));
   assert.ok(html.includes('Ғайнеденов Ернар Ерсінұлы'));
-  const pending = players.find(p => p.name === 'Нагимов Ильяс');
+  const confirmed = players.find(p => p.name === 'Нагимов Ильяс');
+  assert.equal(jerseyNumber(confirmed), 99);
+  const pending = { ...confirmed, number: null };
   assert.equal(jerseyNumber(pending), '#');
   assert.equal(jerseyNumber({number:0}, '№ '), '№ 0');
-  assert.match(html, /club-player-number">#<\/b>\s*<span><strong>Нагимов Ильяс/);
-  assert.match(playersPage(new URLSearchParams({team:'supros', q:'Нагимов'})), /<\/span>#<\/span>/);
+  assert.match(html, /club-player-number">№ 99<\/b>\s*<span><strong>Нагимов Ильяс/);
+  assert.match(playersPage(new URLSearchParams({team:'supros', q:'Нагимов'})), /<\/span>99<\/span>/);
   const kits = courtUniforms([club, null], [[pending], []]);
   assert.equal(kits[0].numbers[0], '#');
   for (const low of [true, false])
@@ -683,7 +685,7 @@ test('ISKER registration, dual number and coaching staff are shared by all views
   const list = displayRoster(season).filter(p => p.team === team.id);
   assert.equal(list.length, 14);
   assert.ok(list.every(p => !p.demo));
-  assert.deepEqual(list.map(p => jerseyNumber(p)), [23,34,10,88,7,1,5,11,'13/22','#','#','#','#','#']);
+  assert.deepEqual(list.map(p => jerseyNumber(p)), [23,34,10,88,7,1,5,11,'13/22','#',20,15,'#',9]);
   assert.deepEqual(team.coaches.map(c => list.find(p => p.id === c.playerId).name),
     ['Балгимбаев Толеген','Тулеуов Рустем']);
   const profile = teamPage('isker');
@@ -1004,4 +1006,54 @@ test('media links to a specific game day and lists registered players by id', ()
   assert.equal((cards.match(/<option /g) || []).length, season.players.length);
   assert.ok(cards.includes('value="' + player + '" selected'));
   assert.ok(cards.includes('id="player"'));
+});
+
+test('19 December box scores reconcile with the reported team and player totals', () => {
+  const league = makeLeague(season);
+  const reports = season.matches.filter(m => m.date === '2026-12-19');
+  assert.deepEqual(reports.map(m => m.score), [[93,64],[88,73]]);
+  const people = new Set();
+  setData(season);
+  for (const m of reports) {
+    assert.equal(m.status, 'final');
+    assert.equal(m.stats.home.possession + m.stats.away.possession, 100);
+    const page = matchPage(m.id);
+    for (const [index, side] of ['home', 'away'].entries()) {
+      const { players, extra, pm } = m.boxscore[side];
+      const team = m.stats[side];
+      assert.equal(m.quarters.reduce((n, q) => n + q[index], 0), m.score[index]);
+      assert.equal(team.pts, m.score[index]);
+      assert.equal(team.def + team.off, team.reb);
+      assert.equal(players.filter(r => r.starter).length, 5);
+      assert.equal(players.reduce((n, r) => n + (r.pm || 0), 0), pm);
+      assert.equal(pm, (m.score[index] - m.score[1-index]) * 5);
+      let seconds = 0;
+      for (const r of players) {
+        const p = season.players.find(p => p.id === r.id);
+        assert.equal(p.team, league.resolve(m[side]).id);
+        assert.ok(page.includes('#player/' + p.id));
+        if (!r.minutes) continue;
+        people.add(p.id);
+        const [min, sec] = r.minutes.split(':').map(Number);
+        seconds += min * 60 + sec;
+        assert.equal(2*r.two + 3*r.three + r.ft, r.pts);
+        assert.equal(r.eff, r.pts + r.ast + r.def + r.off + r.stl + r.blk + r.fd
+          - r.pf - r.to - (r.twoAtt-r.two) - (r.threeAtt-r.three) - (r.ftAtt-r.ft));
+        assert.ok(playerPage(p.id).includes('#match/' + m.id));
+        if (p.stats.gp === 1) {
+          assert.equal(p.stats.reb, r.def + r.off);
+          for (const k of ['pts','ast','stl','blk','eff']) assert.equal(p.stats[k], r[k]);
+        }
+      }
+      assert.equal(seconds, 200*60);
+      for (const k of 'pts two twoAtt three threeAtt ft ftAtt def off ast stl blk to fd pf'.split(' '))
+        assert.equal(players.reduce((v, r) => v + (r[k] || 0), extra[k] || 0), team[k], k);
+      const teamEff = extra.def + extra.off - extra.to;
+      assert.equal(players.reduce((n, r) => n + (r.minutes ? r.eff : -(r.pf || 0)), teamEff), team.eff);
+    }
+  }
+  assert.equal(people.size, 39);
+  const opening = makeLeague({...season, matches: reports});
+  assert.deepEqual(opening.standings().slice(0,4).map(r => [r.team.id,r.pts,r.pf-r.pa]),
+    [['isker',2,29], ['barsy',2,15], ['supros',1,-15], ['dostyq',1,-29]]);
 });

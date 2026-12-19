@@ -1,6 +1,6 @@
 {
   "season": "2026/27",
-  "revision": 5,
+  "revision": 6,
   "timezone": "Asia/Atyrau",
   "draw": {
     "1": "isker",
@@ -122,9 +122,526 @@
       "time": "20:00",
       "home": "d1",
       "away": "d6",
-      "status": "scheduled",
-      "score": null,
-      "previousDate": "2026-12-18"
+      "status": "final",
+      "score": [
+        93,
+        64
+      ],
+      "previousDate": "2026-12-18",
+      "quarters": [
+        [
+          25,
+          14
+        ],
+        [
+          15,
+          19
+        ],
+        [
+          26,
+          16
+        ],
+        [
+          27,
+          15
+        ]
+      ],
+      "stats": {
+        "home": {
+          "pts": 93,
+          "two": 29,
+          "twoAtt": 34,
+          "three": 10,
+          "threeAtt": 22,
+          "ft": 5,
+          "ftAtt": 8,
+          "ast": 10,
+          "stl": 22,
+          "blk": 1,
+          "def": 15,
+          "off": 5,
+          "to": 13,
+          "fd": 8,
+          "pf": 15,
+          "eff": 106,
+          "reb": 20,
+          "possession": 60,
+          "maxLead": 33,
+          "run": 22,
+          "timeouts": 1
+        },
+        "away": {
+          "pts": 64,
+          "two": 16,
+          "twoAtt": 23,
+          "three": 8,
+          "threeAtt": 25,
+          "ft": 8,
+          "ftAtt": 9,
+          "ast": 13,
+          "stl": 12,
+          "blk": 0,
+          "def": 13,
+          "off": 10,
+          "to": 24,
+          "fd": 15,
+          "pf": 8,
+          "eff": 70,
+          "reb": 23,
+          "possession": 40,
+          "maxLead": 0,
+          "run": 11,
+          "timeouts": 0
+        }
+      },
+      "boxscore": {
+        "leadChanges": 1,
+        "ties": 1,
+        "reportedTime": "20:00",
+        "home": {
+          "pm": 145,
+          "minutes": "200:00",
+          "extra": {
+            "def": 2,
+            "off": 0,
+            "to": 7
+          },
+          "players": [
+            {
+              "id": "isker-zhunusov-ilyas",
+              "number": 1,
+              "minutes": null
+            },
+            {
+              "id": "isker-kysykov-viktor",
+              "number": 5,
+              "minutes": null
+            },
+            {
+              "id": "isker-kaliev-timur",
+              "number": 7,
+              "starter": false,
+              "minutes": "19:43",
+              "pts": 25,
+              "two": 11,
+              "twoAtt": 11,
+              "three": 1,
+              "threeAtt": 2,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 6,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 0,
+              "fd": 2,
+              "pf": 0,
+              "pm": 15,
+              "eff": 33
+            },
+            {
+              "id": "isker-zhumagaliev-adilbek",
+              "number": 9,
+              "starter": true,
+              "minutes": "21:10",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 1,
+              "pm": 10,
+              "eff": -1
+            },
+            {
+              "id": "isker-mukhidenov-amanzhan",
+              "number": 10,
+              "starter": true,
+              "minutes": "27:12",
+              "pts": 13,
+              "two": 5,
+              "twoAtt": 6,
+              "three": 1,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 2,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 2,
+              "fd": 0,
+              "pf": 4,
+              "pm": 30,
+              "eff": 8
+            },
+            {
+              "id": "isker-abenov-arman",
+              "number": 11,
+              "minutes": null
+            },
+            {
+              "id": "isker-alzhanbai-daniyar",
+              "number": 15,
+              "starter": false,
+              "minutes": "12:26",
+              "pts": 3,
+              "two": 0,
+              "twoAtt": 2,
+              "three": 1,
+              "threeAtt": 2,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 2,
+              "to": 1,
+              "fd": 0,
+              "pf": 2,
+              "pm": 5,
+              "eff": 1
+            },
+            {
+              "id": "isker-kairoshev-erkanat",
+              "number": 20,
+              "starter": true,
+              "minutes": "32:07",
+              "pts": 17,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 4,
+              "threeAtt": 6,
+              "ft": 3,
+              "ftAtt": 4,
+              "ast": 0,
+              "stl": 3,
+              "blk": 0,
+              "def": 3,
+              "off": 0,
+              "to": 1,
+              "fd": 2,
+              "pf": 2,
+              "pm": 21,
+              "eff": 19
+            },
+            {
+              "id": "isker-utegen-rustam",
+              "number": 22,
+              "starter": false,
+              "minutes": "27:19",
+              "pts": 16,
+              "two": 5,
+              "twoAtt": 5,
+              "three": 2,
+              "threeAtt": 6,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 2,
+              "stl": 4,
+              "blk": 0,
+              "def": 5,
+              "off": 2,
+              "to": 0,
+              "fd": 0,
+              "pf": 3,
+              "pm": 17,
+              "eff": 22
+            },
+            {
+              "id": "isker-balgimbaev-zhangir",
+              "number": 34,
+              "starter": true,
+              "minutes": "31:49",
+              "pts": 12,
+              "two": 6,
+              "twoAtt": 8,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 2,
+              "ast": 4,
+              "stl": 6,
+              "blk": 1,
+              "def": 2,
+              "off": 1,
+              "to": 2,
+              "fd": 2,
+              "pf": 3,
+              "pm": 31,
+              "eff": 18
+            },
+            {
+              "id": "isker-tuleuov-rustem",
+              "number": 88,
+              "starter": true,
+              "minutes": "28:14",
+              "pts": 7,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 1,
+              "threeAtt": 3,
+              "ft": 2,
+              "ftAtt": 2,
+              "ast": 2,
+              "stl": 1,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 0,
+              "fd": 2,
+              "pf": 0,
+              "pm": 16,
+              "eff": 11
+            }
+          ]
+        },
+        "away": {
+          "pm": -145,
+          "minutes": "200:00",
+          "extra": {
+            "def": 1,
+            "off": 1,
+            "to": 18
+          },
+          "players": [
+            {
+              "id": "dostyq-ismailov-islam",
+              "number": 0,
+              "minutes": null
+            },
+            {
+              "id": "dostyq-maksotov-amanbek",
+              "number": 1,
+              "starter": false,
+              "minutes": "25:00",
+              "pts": 11,
+              "two": 1,
+              "twoAtt": 3,
+              "three": 3,
+              "threeAtt": 10,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 7,
+              "stl": 3,
+              "blk": 0,
+              "def": 2,
+              "off": 0,
+              "to": 1,
+              "fd": 7,
+              "pf": 0,
+              "pm": -14,
+              "eff": 20
+            },
+            {
+              "id": "dostyq-kanabaev-asan",
+              "number": 3,
+              "starter": false,
+              "minutes": "9:51",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 1,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": 9,
+              "eff": 1
+            },
+            {
+              "id": "dostyq-khabasov-chingiz",
+              "number": 7,
+              "starter": true,
+              "minutes": "40:00",
+              "pts": 11,
+              "two": 3,
+              "twoAtt": 3,
+              "three": 1,
+              "threeAtt": 3,
+              "ft": 2,
+              "ftAtt": 2,
+              "ast": 2,
+              "stl": 2,
+              "blk": 0,
+              "def": 2,
+              "off": 3,
+              "to": 1,
+              "fd": 2,
+              "pf": 2,
+              "pm": -29,
+              "eff": 17
+            },
+            {
+              "id": "dostyq-sakipov-amanzhol",
+              "number": 10,
+              "minutes": null
+            },
+            {
+              "id": "dostyq-nyrkov-anton",
+              "number": 15,
+              "starter": true,
+              "minutes": "33:00",
+              "pts": 14,
+              "two": 6,
+              "twoAtt": 11,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 2,
+              "ftAtt": 2,
+              "ast": 0,
+              "stl": 4,
+              "blk": 0,
+              "def": 0,
+              "off": 1,
+              "to": 0,
+              "fd": 1,
+              "pf": 1,
+              "pm": -34,
+              "eff": 14
+            },
+            {
+              "id": "dostyq-dzhuraev-rinat",
+              "number": 21,
+              "starter": false,
+              "minutes": "23:46",
+              "pts": 14,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 2,
+              "threeAtt": 6,
+              "ft": 4,
+              "ftAtt": 5,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 3,
+              "off": 1,
+              "to": 0,
+              "fd": 3,
+              "pf": 1,
+              "pm": -20,
+              "eff": 16
+            },
+            {
+              "id": "dostyq-zhangozha-nuraly",
+              "number": 24,
+              "starter": true,
+              "minutes": "15:09",
+              "pts": 5,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 1,
+              "threeAtt": 2,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 1,
+              "to": 2,
+              "fd": 1,
+              "pf": 1,
+              "pm": -20,
+              "eff": 5
+            },
+            {
+              "id": "dostyq-kabiev-rinat",
+              "number": 30,
+              "starter": true,
+              "minutes": "17:00",
+              "pts": 4,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 2,
+              "blk": 0,
+              "def": 0,
+              "off": 1,
+              "to": 1,
+              "fd": 0,
+              "pf": 0,
+              "pm": -6,
+              "eff": 7
+            },
+            {
+              "id": "dostyq-khandokhin-aleksandr",
+              "number": 52,
+              "minutes": null
+            },
+            {
+              "id": "dostyq-krymkulov-amantai",
+              "number": 66,
+              "starter": false,
+              "minutes": "3:14",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 2,
+              "off": 0,
+              "to": 0,
+              "fd": 1,
+              "pf": 1,
+              "pm": 3,
+              "eff": 2
+            },
+            {
+              "id": "dostyq-stepanov-dmitrii",
+              "number": 77,
+              "starter": true,
+              "minutes": "33:00",
+              "pts": 5,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 1,
+              "threeAtt": 4,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 2,
+              "off": 1,
+              "to": 1,
+              "fd": 0,
+              "pf": 2,
+              "pm": -34,
+              "eff": 4
+            }
+          ]
+        }
+      }
     },
     {
       "id": 2,
@@ -133,9 +650,617 @@
       "time": "21:30",
       "home": "d3",
       "away": "d2",
-      "status": "scheduled",
-      "score": null,
-      "previousDate": "2026-12-18"
+      "status": "final",
+      "score": [
+        88,
+        73
+      ],
+      "previousDate": "2026-12-18",
+      "quarters": [
+        [
+          20,
+          19
+        ],
+        [
+          20,
+          24
+        ],
+        [
+          17,
+          15
+        ],
+        [
+          31,
+          15
+        ]
+      ],
+      "stats": {
+        "home": {
+          "pts": 88,
+          "two": 18,
+          "twoAtt": 27,
+          "three": 13,
+          "threeAtt": 35,
+          "ft": 13,
+          "ftAtt": 26,
+          "ast": 14,
+          "stl": 14,
+          "blk": 2,
+          "def": 37,
+          "off": 12,
+          "to": 22,
+          "fd": 20,
+          "pf": 14,
+          "eff": 107,
+          "reb": 49,
+          "possession": 52,
+          "maxLead": 15,
+          "run": 17,
+          "timeouts": 1
+        },
+        "away": {
+          "pts": 73,
+          "two": 14,
+          "twoAtt": 24,
+          "three": 12,
+          "threeAtt": 43,
+          "ft": 9,
+          "ftAtt": 13,
+          "ast": 9,
+          "stl": 18,
+          "blk": 1,
+          "def": 25,
+          "off": 6,
+          "to": 17,
+          "fd": 14,
+          "pf": 20,
+          "eff": 64,
+          "reb": 31,
+          "possession": 48,
+          "maxLead": 7,
+          "run": 8,
+          "timeouts": 1
+        }
+      },
+      "boxscore": {
+        "leadChanges": 14,
+        "ties": 7,
+        "reportedTime": "23:00",
+        "home": {
+          "pm": 75,
+          "minutes": "200:00",
+          "extra": {
+            "def": 4,
+            "off": 0,
+            "to": 7
+          },
+          "players": [
+            {
+              "id": "barsy-khasan-amirkhan",
+              "number": 2,
+              "starter": true,
+              "minutes": "30:42",
+              "pts": 15,
+              "two": 3,
+              "twoAtt": 3,
+              "three": 3,
+              "threeAtt": 6,
+              "ft": 0,
+              "ftAtt": 2,
+              "ast": 2,
+              "stl": 1,
+              "blk": 0,
+              "def": 3,
+              "off": 2,
+              "to": 0,
+              "fd": 1,
+              "pf": 0,
+              "pm": 11,
+              "eff": 19
+            },
+            {
+              "id": "barsy-shishkalov-danil",
+              "number": 19,
+              "starter": false,
+              "minutes": "3:41",
+              "pts": 2,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 1,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": 3,
+              "eff": 3
+            },
+            {
+              "id": "barsy-zineden-danial",
+              "number": 22,
+              "starter": false,
+              "minutes": "2:08",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 1,
+              "fd": 0,
+              "pf": 0,
+              "pm": -1,
+              "eff": 0
+            },
+            {
+              "id": "barsy-baimolda-nurasyl",
+              "number": 23,
+              "starter": true,
+              "minutes": "34:43",
+              "pts": 21,
+              "two": 0,
+              "twoAtt": 2,
+              "three": 6,
+              "threeAtt": 9,
+              "ft": 3,
+              "ftAtt": 6,
+              "ast": 3,
+              "stl": 4,
+              "blk": 0,
+              "def": 11,
+              "off": 2,
+              "to": 4,
+              "fd": 4,
+              "pf": 5,
+              "pm": 4,
+              "eff": 28
+            },
+            {
+              "id": "barsy-kelimberdin-askar",
+              "number": 26,
+              "starter": true,
+              "minutes": "20:35",
+              "pts": 3,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 3,
+              "ftAtt": 4,
+              "ast": 2,
+              "stl": 0,
+              "blk": 0,
+              "def": 5,
+              "off": 1,
+              "to": 3,
+              "fd": 4,
+              "pf": 1,
+              "pm": 15,
+              "eff": 9
+            },
+            {
+              "id": "barsy-uzakpaev-zhanarys",
+              "number": 27,
+              "starter": true,
+              "minutes": "16:38",
+              "pts": 2,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 5,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 2,
+              "off": 1,
+              "to": 1,
+              "fd": 1,
+              "pf": 1,
+              "pm": 6,
+              "eff": 1
+            },
+            {
+              "id": "barsy-tazhibaev-elnur",
+              "number": 32,
+              "starter": false,
+              "minutes": "2:46",
+              "pts": 4,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": 3,
+              "eff": 3
+            },
+            {
+              "id": "barsy-korotchenko-mikhail",
+              "number": 50,
+              "starter": true,
+              "minutes": "20:24",
+              "pts": 10,
+              "two": 4,
+              "twoAtt": 8,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 2,
+              "ftAtt": 4,
+              "ast": 1,
+              "stl": 2,
+              "blk": 2,
+              "def": 2,
+              "off": 3,
+              "to": 0,
+              "fd": 3,
+              "pf": 0,
+              "pm": 6,
+              "eff": 16
+            },
+            {
+              "id": "barsy-beloglazov-nikolai",
+              "number": 51,
+              "starter": false,
+              "minutes": "20:19",
+              "pts": 8,
+              "two": 2,
+              "twoAtt": 3,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 4,
+              "ftAtt": 6,
+              "ast": 1,
+              "stl": 2,
+              "blk": 0,
+              "def": 3,
+              "off": 0,
+              "to": 2,
+              "fd": 3,
+              "pf": 2,
+              "pm": 8,
+              "eff": 10
+            },
+            {
+              "id": "barsy-sabyrzhan-abulkhair",
+              "number": 96,
+              "starter": false,
+              "minutes": "23:04",
+              "pts": 14,
+              "two": 2,
+              "twoAtt": 3,
+              "three": 3,
+              "threeAtt": 9,
+              "ft": 1,
+              "ftAtt": 2,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 3,
+              "off": 1,
+              "to": 2,
+              "fd": 1,
+              "pf": 2,
+              "pm": 7,
+              "eff": 8
+            },
+            {
+              "id": "barsy-kuzenyatkin-amir",
+              "number": 99,
+              "starter": false,
+              "minutes": "25:00",
+              "pts": 9,
+              "two": 3,
+              "twoAtt": 4,
+              "three": 1,
+              "threeAtt": 3,
+              "ft": 0,
+              "ftAtt": 2,
+              "ast": 3,
+              "stl": 3,
+              "blk": 0,
+              "def": 3,
+              "off": 2,
+              "to": 2,
+              "fd": 3,
+              "pf": 3,
+              "pm": 13,
+              "eff": 13
+            }
+          ]
+        },
+        "away": {
+          "pm": -75,
+          "minutes": "200:00",
+          "extra": {
+            "def": 4,
+            "off": 1,
+            "to": 9
+          },
+          "players": [
+            {
+              "id": "supros-gainedenov-ernar-ersinuly",
+              "number": 2,
+              "starter": false,
+              "minutes": "17:20",
+              "pts": 10,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 3,
+              "threeAtt": 9,
+              "ft": 1,
+              "ftAtt": 2,
+              "ast": 1,
+              "stl": 2,
+              "blk": 0,
+              "def": 1,
+              "off": 1,
+              "to": 1,
+              "fd": 1,
+              "pf": 2,
+              "pm": 0,
+              "eff": 6
+            },
+            {
+              "id": "supros-ibragimov-sabyrzhan",
+              "number": 3,
+              "starter": false,
+              "minutes": "27:18",
+              "pts": 10,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 2,
+              "threeAtt": 5,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 4,
+              "blk": 0,
+              "def": 4,
+              "off": 1,
+              "to": 1,
+              "fd": 2,
+              "pf": 3,
+              "pm": -17,
+              "eff": 14
+            },
+            {
+              "id": "supros-eset-aibat",
+              "number": 4,
+              "starter": true,
+              "minutes": "21:37",
+              "pts": 4,
+              "two": 2,
+              "twoAtt": 3,
+              "three": 0,
+              "threeAtt": 2,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 2,
+              "blk": 1,
+              "def": 2,
+              "off": 0,
+              "to": 1,
+              "fd": 1,
+              "pf": 0,
+              "pm": -16,
+              "eff": 7
+            },
+            {
+              "id": "supros-kuanyshev-ravil",
+              "number": 5,
+              "starter": true,
+              "minutes": "16:06",
+              "pts": 8,
+              "two": 3,
+              "twoAtt": 4,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 2,
+              "ftAtt": 2,
+              "ast": 0,
+              "stl": 5,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 1,
+              "pf": 2,
+              "pm": 9,
+              "eff": 10
+            },
+            {
+              "id": "supros-ryskulov-adilet",
+              "number": 11,
+              "starter": true,
+              "minutes": "33:10",
+              "pts": 20,
+              "two": 4,
+              "twoAtt": 9,
+              "three": 3,
+              "threeAtt": 10,
+              "ft": 3,
+              "ftAtt": 6,
+              "ast": 1,
+              "stl": 3,
+              "blk": 0,
+              "def": 5,
+              "off": 1,
+              "to": 3,
+              "fd": 6,
+              "pf": 4,
+              "pm": -4,
+              "eff": 14
+            },
+            {
+              "id": "supros-bakytzhanuly-dias",
+              "number": 12,
+              "minutes": null,
+              "pf": 1
+            },
+            {
+              "id": "supros-bauyrzhan-makhambet",
+              "number": 22,
+              "starter": false,
+              "minutes": "7:12",
+              "pts": 5,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 3,
+              "ftAtt": 3,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 1,
+              "fd": 1,
+              "pf": 0,
+              "pm": -1,
+              "eff": 6
+            },
+            {
+              "id": "supros-petrovich-evgenii",
+              "number": 27,
+              "starter": true,
+              "minutes": "20:49",
+              "pts": 7,
+              "two": 2,
+              "twoAtt": 4,
+              "three": 1,
+              "threeAtt": 3,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 2,
+              "stl": 0,
+              "blk": 0,
+              "def": 4,
+              "off": 2,
+              "to": 0,
+              "fd": 2,
+              "pf": 2,
+              "pm": -16,
+              "eff": 11
+            },
+            {
+              "id": "supros-alamanov-erden",
+              "number": 66,
+              "starter": false,
+              "minutes": "10:23",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 2,
+              "pm": -8,
+              "eff": -4
+            },
+            {
+              "id": "supros-mukhambetkaliev-bolat",
+              "number": 67,
+              "starter": true,
+              "minutes": "24:53",
+              "pts": 6,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 2,
+              "threeAtt": 8,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 2,
+              "stl": 0,
+              "blk": 0,
+              "def": 3,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 3,
+              "pm": 0,
+              "eff": 2
+            },
+            {
+              "id": "supros-lysyak-aleksandr",
+              "number": 88,
+              "starter": false,
+              "minutes": "5:28",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 1,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": -10,
+              "eff": 1
+            },
+            {
+              "id": "supros-nagimov-ilyas",
+              "number": 99,
+              "starter": false,
+              "minutes": "15:44",
+              "pts": 3,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 1,
+              "threeAtt": 3,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 1,
+              "fd": 0,
+              "pf": 1,
+              "pm": -12,
+              "eff": 2
+            }
+          ]
+        }
+      }
     },
     {
       "id": 3,
@@ -428,25 +1553,61 @@
       "id": "isker-balgimbaev-zhangir",
       "team": "isker",
       "name": "Балгимбаев Жангир",
-      "number": 34
+      "number": 34,
+      "stats": {
+        "gp": 1,
+        "pts": 12,
+        "reb": 3,
+        "ast": 4,
+        "stl": 6,
+        "blk": 1,
+        "eff": 18
+      }
     },
     {
       "id": "isker-mukhidenov-amanzhan",
       "team": "isker",
       "name": "Мухиденов Аманжан",
-      "number": 10
+      "number": 10,
+      "stats": {
+        "gp": 1,
+        "pts": 13,
+        "reb": 0,
+        "ast": 0,
+        "stl": 2,
+        "blk": 0,
+        "eff": 8
+      }
     },
     {
       "id": "isker-tuleuov-rustem",
       "team": "isker",
       "name": "Тулеуов Рустем",
-      "number": 88
+      "number": 88,
+      "stats": {
+        "gp": 1,
+        "pts": 7,
+        "reb": 1,
+        "ast": 2,
+        "stl": 1,
+        "blk": 0,
+        "eff": 11
+      }
     },
     {
       "id": "isker-kaliev-timur",
       "team": "isker",
       "name": "Калиев Тимур",
-      "number": 7
+      "number": 7,
+      "stats": {
+        "gp": 1,
+        "pts": 25,
+        "reb": 1,
+        "ast": 0,
+        "stl": 6,
+        "blk": 0,
+        "eff": 33
+      }
     },
     {
       "id": "isker-zhunusov-ilyas",
@@ -470,7 +1631,16 @@
       "id": "isker-utegen-rustam",
       "team": "isker",
       "name": "Утеген Рустам",
-      "number": "13/22"
+      "number": "13/22",
+      "stats": {
+        "gp": 1,
+        "pts": 16,
+        "reb": 7,
+        "ast": 2,
+        "stl": 4,
+        "blk": 0,
+        "eff": 22
+      }
     },
     {
       "id": "isker-makhmidenov-nurgali",
@@ -482,13 +1652,31 @@
       "id": "isker-kairoshev-erkanat",
       "team": "isker",
       "name": "Кайрошев Ерканат",
-      "number": null
+      "number": 20,
+      "stats": {
+        "gp": 1,
+        "pts": 17,
+        "reb": 3,
+        "ast": 0,
+        "stl": 3,
+        "blk": 0,
+        "eff": 19
+      }
     },
     {
       "id": "isker-alzhanbai-daniyar",
       "team": "isker",
       "name": "Алжанбай Данияр",
-      "number": null
+      "number": 15,
+      "stats": {
+        "gp": 1,
+        "pts": 3,
+        "reb": 3,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": 1
+      }
     },
     {
       "id": "isker-utesinov-zhandos",
@@ -500,7 +1688,16 @@
       "id": "isker-zhumagaliev-adilbek",
       "team": "isker",
       "name": "Жумагалиев Адильбек",
-      "number": null
+      "number": 9,
+      "stats": {
+        "gp": 1,
+        "pts": 0,
+        "reb": 0,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": -1
+      }
     },
     {
       "id": "pride-kenzhalin-nurzhan",
@@ -596,7 +1793,16 @@
       "id": "barsy-korotchenko-mikhail",
       "team": "barsy",
       "name": "Коротченко Михаил",
-      "number": 50
+      "number": 50,
+      "stats": {
+        "gp": 1,
+        "pts": 10,
+        "reb": 5,
+        "ast": 1,
+        "stl": 2,
+        "blk": 2,
+        "eff": 16
+      }
     },
     {
       "id": "barsy-baiish-bakytzhan",
@@ -608,97 +1814,241 @@
       "id": "barsy-kelimberdin-askar",
       "team": "barsy",
       "name": "Келимбердин Аскар",
-      "number": 26
+      "number": 26,
+      "stats": {
+        "gp": 1,
+        "pts": 3,
+        "reb": 6,
+        "ast": 2,
+        "stl": 0,
+        "blk": 0,
+        "eff": 9
+      }
     },
     {
       "id": "barsy-uzakpaev-zhanarys",
       "team": "barsy",
       "name": "Узакпаев Жанарыс",
-      "number": 27
+      "number": 27,
+      "stats": {
+        "gp": 1,
+        "pts": 2,
+        "reb": 3,
+        "ast": 1,
+        "stl": 1,
+        "blk": 0,
+        "eff": 1
+      }
     },
     {
       "id": "barsy-khasan-amirkhan",
       "team": "barsy",
       "name": "Хасан Амирхан",
-      "number": 2
+      "number": 2,
+      "stats": {
+        "gp": 1,
+        "pts": 15,
+        "reb": 5,
+        "ast": 2,
+        "stl": 1,
+        "blk": 0,
+        "eff": 19
+      }
     },
     {
       "id": "barsy-zineden-danial",
       "team": "barsy",
       "name": "Зинеден Даниал",
-      "number": 22
+      "number": 22,
+      "stats": {
+        "gp": 1,
+        "pts": 0,
+        "reb": 1,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 0
+      }
     },
     {
       "id": "barsy-sabyrzhan-abulkhair",
       "team": "barsy",
       "name": "Сабыржан Абулхаир",
-      "number": 96
+      "number": 96,
+      "stats": {
+        "gp": 1,
+        "pts": 14,
+        "reb": 4,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": 8
+      }
     },
     {
       "id": "barsy-baimolda-nurasyl",
       "team": "barsy",
       "name": "Баймолда Нурасыл",
-      "number": 23
+      "number": 23,
+      "stats": {
+        "gp": 1,
+        "pts": 21,
+        "reb": 13,
+        "ast": 3,
+        "stl": 4,
+        "blk": 0,
+        "eff": 28
+      }
     },
     {
       "id": "barsy-kuzenyatkin-amir",
       "team": "barsy",
       "name": "Кузеняткин Амир",
-      "number": 99
+      "number": 99,
+      "stats": {
+        "gp": 1,
+        "pts": 9,
+        "reb": 5,
+        "ast": 3,
+        "stl": 3,
+        "blk": 0,
+        "eff": 13
+      }
     },
     {
       "id": "barsy-beloglazov-nikolai",
       "team": "barsy",
       "name": "Белоглазов Николай",
-      "number": 51
+      "number": 51,
+      "stats": {
+        "gp": 1,
+        "pts": 8,
+        "reb": 3,
+        "ast": 1,
+        "stl": 2,
+        "blk": 0,
+        "eff": 10
+      }
     },
     {
       "id": "barsy-tazhibaev-elnur",
       "team": "barsy",
       "name": "Тажибаев Елнур",
-      "number": 32
+      "number": 32,
+      "stats": {
+        "gp": 1,
+        "pts": 4,
+        "reb": 0,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 3
+      }
     },
     {
       "id": "barsy-shishkalov-danil",
       "team": "barsy",
       "name": "Шишкалов Данил",
-      "number": 19
+      "number": 19,
+      "stats": {
+        "gp": 1,
+        "pts": 2,
+        "reb": 0,
+        "ast": 0,
+        "stl": 1,
+        "blk": 0,
+        "eff": 3
+      }
     },
     {
       "id": "dostyq-zhangozha-nuraly",
       "team": "dostyq",
       "name": "Жангожа Нуралы",
-      "number": 24
+      "number": 24,
+      "stats": {
+        "gp": 1,
+        "pts": 5,
+        "reb": 2,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": 5
+      }
     },
     {
       "id": "dostyq-kanabaev-asan",
       "team": "dostyq",
       "name": "Канабаев Асан",
-      "number": 3
+      "number": 3,
+      "stats": {
+        "gp": 1,
+        "pts": 0,
+        "reb": 1,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 1
+      }
     },
     {
       "id": "dostyq-khabasov-chingiz",
       "team": "dostyq",
       "name": "Хабасов Чингиз",
-      "number": 7
+      "number": 7,
+      "stats": {
+        "gp": 1,
+        "pts": 11,
+        "reb": 5,
+        "ast": 2,
+        "stl": 2,
+        "blk": 0,
+        "eff": 17
+      }
     },
     {
       "id": "dostyq-kabiev-rinat",
       "team": "dostyq",
       "name": "Кабиев Ринат",
-      "number": 30
+      "number": 30,
+      "stats": {
+        "gp": 1,
+        "pts": 4,
+        "reb": 1,
+        "ast": 1,
+        "stl": 2,
+        "blk": 0,
+        "eff": 7
+      }
     },
     {
       "id": "dostyq-dzhuraev-rinat",
       "team": "dostyq",
       "name": "Джураев Ринат",
-      "number": 21
+      "number": 21,
+      "stats": {
+        "gp": 1,
+        "pts": 14,
+        "reb": 4,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": 16
+      }
     },
     {
       "id": "dostyq-krymkulov-amantai",
       "team": "dostyq",
       "name": "Крымкулов Амантай",
-      "number": 66
+      "number": 66,
+      "stats": {
+        "gp": 1,
+        "pts": 0,
+        "reb": 2,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 2
+      }
     },
     {
       "id": "dostyq-dobrikov-ivan",
@@ -716,7 +2066,16 @@
       "id": "dostyq-nyrkov-anton",
       "team": "dostyq",
       "name": "Нырков Антон",
-      "number": 15
+      "number": 15,
+      "stats": {
+        "gp": 1,
+        "pts": 14,
+        "reb": 1,
+        "ast": 0,
+        "stl": 4,
+        "blk": 0,
+        "eff": 14
+      }
     },
     {
       "id": "dostyq-sakipov-amanzhol",
@@ -728,7 +2087,16 @@
       "id": "dostyq-stepanov-dmitrii",
       "team": "dostyq",
       "name": "Степанов Дмитрий",
-      "number": 77
+      "number": 77,
+      "stats": {
+        "gp": 1,
+        "pts": 5,
+        "reb": 3,
+        "ast": 1,
+        "stl": 1,
+        "blk": 0,
+        "eff": 4
+      }
     },
     {
       "id": "dostyq-ismailov-islam",
@@ -740,43 +2108,106 @@
       "id": "dostyq-maksotov-amanbek",
       "team": "dostyq",
       "name": "Максотов Аманбек",
-      "number": 1
+      "number": 1,
+      "stats": {
+        "gp": 1,
+        "pts": 11,
+        "reb": 2,
+        "ast": 7,
+        "stl": 3,
+        "blk": 0,
+        "eff": 20
+      }
     },
     {
       "id": "supros-mukhambetkaliev-bolat",
       "team": "supros",
       "name": "Мухамбеткалиев Булат",
-      "number": 1
+      "number": 1,
+      "stats": {
+        "gp": 1,
+        "pts": 6,
+        "reb": 3,
+        "ast": 2,
+        "stl": 0,
+        "blk": 0,
+        "eff": 2
+      }
     },
     {
       "id": "supros-eset-aibat",
       "team": "supros",
       "name": "Есет Айбат",
-      "number": 4
+      "number": 4,
+      "stats": {
+        "gp": 1,
+        "pts": 4,
+        "reb": 2,
+        "ast": 1,
+        "stl": 2,
+        "blk": 1,
+        "eff": 7
+      }
     },
     {
       "id": "supros-alamanov-erden",
       "team": "supros",
       "name": "Аламанов Ерден",
-      "number": 66
+      "number": 66,
+      "stats": {
+        "gp": 1,
+        "pts": 0,
+        "reb": 0,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": -4
+      }
     },
     {
       "id": "supros-ryskulov-adilet",
       "team": "supros",
       "name": "Рыскулов Адилет",
-      "number": 11
+      "number": 11,
+      "stats": {
+        "gp": 1,
+        "pts": 20,
+        "reb": 6,
+        "ast": 1,
+        "stl": 3,
+        "blk": 0,
+        "eff": 14
+      }
     },
     {
       "id": "supros-lysyak-aleksandr",
       "team": "supros",
       "name": "Лысяк Александр",
-      "number": 88
+      "number": 88,
+      "stats": {
+        "gp": 1,
+        "pts": 0,
+        "reb": 0,
+        "ast": 0,
+        "stl": 1,
+        "blk": 0,
+        "eff": 1
+      }
     },
     {
       "id": "supros-petrovich-evgenii",
       "team": "supros",
       "name": "Петрович Евгений",
-      "number": 27
+      "number": 27,
+      "stats": {
+        "gp": 1,
+        "pts": 7,
+        "reb": 6,
+        "ast": 2,
+        "stl": 0,
+        "blk": 0,
+        "eff": 11
+      }
     },
     {
       "id": "supros-kalgimbaev-timur",
@@ -788,19 +2219,46 @@
       "id": "supros-kuanyshev-ravil",
       "team": "supros",
       "name": "Куанышев Равиль",
-      "number": 5
+      "number": 5,
+      "stats": {
+        "gp": 1,
+        "pts": 8,
+        "reb": 0,
+        "ast": 0,
+        "stl": 5,
+        "blk": 0,
+        "eff": 10
+      }
     },
     {
       "id": "supros-bauyrzhan-makhambet",
       "team": "supros",
       "name": "Бауыржан Махамбет",
-      "number": 22
+      "number": 22,
+      "stats": {
+        "gp": 1,
+        "pts": 5,
+        "reb": 1,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": 6
+      }
     },
     {
       "id": "supros-ibragimov-sabyrzhan",
       "team": "supros",
       "name": "Ибрагимов Сабыржан",
-      "number": 3
+      "number": 3,
+      "stats": {
+        "gp": 1,
+        "pts": 10,
+        "reb": 5,
+        "ast": 0,
+        "stl": 4,
+        "blk": 0,
+        "eff": 14
+      }
     },
     {
       "id": "supros-bakytzhanuly-dias",
@@ -812,13 +2270,31 @@
       "id": "supros-nagimov-ilyas",
       "team": "supros",
       "name": "Нагимов Ильяс",
-      "number": null
+      "number": 99,
+      "stats": {
+        "gp": 1,
+        "pts": 3,
+        "reb": 1,
+        "ast": 1,
+        "stl": 1,
+        "blk": 0,
+        "eff": 2
+      }
     },
     {
       "id": "supros-gainedenov-ernar-ersinuly",
       "team": "supros",
       "name": "Ғайнеденов Ернар Ерсінұлы",
-      "number": 2
+      "number": 2,
+      "stats": {
+        "gp": 1,
+        "pts": 10,
+        "reb": 2,
+        "ast": 1,
+        "stl": 2,
+        "blk": 0,
+        "eff": 6
+      }
     },
     {
       "id": "egmg-zhumagaliev-azat",
