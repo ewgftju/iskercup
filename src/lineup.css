@@ -193,11 +193,12 @@
 .duel > p { margin: 0; text-wrap: balance; }
 .duel-scene {
   grid-area: 1 / 2 / 4 / 3;
+  min-width: 0;
+  object-fit: contain;
   align-self: center;
   width: 100%;
   height: clamp(196px, 22vw, 310px);
 }
-.duel-scene.reverse { transform: scaleX(-1); }
 :root[data-theme="dark"] .duel-scene { filter: drop-shadow(0 0 1.5px #fff7da80); }
 @media (max-width: 670px) {
   .page-title.duel { grid-template-columns: 100%; grid-template-rows: auto auto auto auto; padding-bottom: 14px; }

@@ -969,16 +969,22 @@ test('the game picker identifies both opponents for each game without switching 
   assert.ok(panel.includes('href="#ticket/' + first.date + '"'));
 });
 
-test('every regular season pairing has a separate illustration on a valid sheet', async () => {
+test('each regular pairing has its own WebP with the same orientation in the reverse fixture', async () => {
+  const { matchPoster } = await import('../src/lineup.js');
   setData(season);
+  const league = makeLeague(season);
   const art = new Set();
+  const image = page => page.match(/<img class="duel-scene" src="([^"]+)"/)?.[1];
   for (const game of season.matches.filter(isRegular)) {
-    const poster = matchPage(game.id).split('class="duel-scene')[1];
-    assert.ok(poster);
-    const [, x, y, w, h, path] = poster.match(/<svg width="\d+" height="\d+" viewBox="(\d+) (\d+) (\d+) (\d+)" overflow="hidden">\s*<image href="([^"]+)"/);
-    assert.ok(+x + +w <= 1536 && +y + +h <= 1024 && +w > 0 && +h > 0);
-    assert.ok((await readFile(new URL('..' + path, import.meta.url))).length);
-    art.add([path, x, y].join(':'));
+    const home = league.resolve(game.home);
+    const away = league.resolve(game.away);
+    const path = image(matchPage(game.id));
+    assert.equal(path, '/assets/duels/' + [home.id, away.id].sort().join('-') + '.webp');
+    assert.equal(image(matchPoster(away, home, '', '')), path);
+    const file = await readFile(new URL('..' + path, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(file.readUInt32LE(4) + 8, file.length);
+    art.add(path);
   }
   assert.equal(art.size, season.matches.filter(isRegular).length);
 });
