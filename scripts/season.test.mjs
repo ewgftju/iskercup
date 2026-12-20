@@ -1118,3 +1118,33 @@ test('a later appearance takes precedence, while DNP and unplayed games do not r
     setData(season);
   }
 });
+
+test('player shirts use the supplied fronts, including both ISKER and SUPROS colours', async () => {
+  const { playerJersey } = await import('../src/jersey-art.js');
+  const { playerKitNumber } = await import('../src/ui.js');
+  setData(season);
+  const variants = new Map([
+    ['pride', ['pride']], ['dostyq', ['dostyq']], ['isker', ['isker', 'isker-gold']],
+    ['supros', ['supros', 'supros']], ['kursai', ['kursay']],
+  ]);
+  for (const p of season.players) {
+    const n = String(playerKitNumber(p));
+    const seen = new Set();
+    for (const [index, asset] of (variants.get(p.team) || []).entries()) {
+      const html = playerJersey(p.team, n, 'card', index);
+      assert.ok(html.includes(`href="/assets/players/kits/${asset}.webp"`), p.id);
+      assert.equal(seen.has(html), false, 'duplicate colour for ' + p.id);
+      seen.add(html);
+      assert.deepEqual([...html.matchAll(/data-shirt-number="([^"]+)"/g)].map(m => m[1]), [n]);
+      assert.doesNotMatch(html, /NaN|undefined/);
+      if (n === (p.team === 'supros' ? '10' : '23') || p.team === 'kursai' && n === '#') {
+        assert.doesNotMatch(html, /fill-rule="evenodd"/, 'preserve original art for ' + p.id);
+      } else {
+        assert.match(html, /fill-rule="evenodd"/, 'missing personal print for ' + p.id);
+        if (p.team === 'isker' || p.team === 'supros') assert.match(html, /url\(#card-blank\)/);
+      }
+      for (const [, anchor] of html.matchAll(/(?:href="|url\()#(card-[\w-]+)/g))
+        assert.ok(html.includes(`id="${anchor}"`), anchor);
+    }
+  }
+});

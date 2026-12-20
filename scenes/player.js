@@ -26,6 +26,7 @@ const words = {
     showJersey: 'Показать майку',
     showPlayer: 'Показать игрока',
     jersey: 'Игровая майка',
+    colors: { isker: ['Фиолетовая', 'Жёлтая'], supros: ['Бирюзовая', 'Белая'] },
     sides: ['Вне площадки', 'Баскетбол'],
     stats: {
       pts: 'Очки',
@@ -57,6 +58,7 @@ const words = {
     showJersey: 'Жейдені көрсету',
     showPlayer: 'Ойыншыны көрсету',
     jersey: 'Ойын жейдесі',
+    colors: { isker: ['Күлгін', 'Сары'], supros: ['Көгілдір', 'Ақ'] },
     sides: ['Алаңнан тыс', 'Баскетбол'],
     stats: {
       pts: 'Ұпай',
@@ -141,9 +143,16 @@ div.ic-player__flip { cursor:default; }
   min-height:0; padding:3% 4% 2%;
   background:var(--fibre),color-mix(in srgb, var(--pc-kit) 14%, var(--card));
 }
-.ic-player__fabric svg { width:100%; height:100%; display:block; filter:drop-shadow(0 5px 4px #0002); }
+.ic-player__fabric > svg { width:100%; height:100%; display:block; filter:drop-shadow(0 5px 4px #0002); }
 .ic-player__fabric + .ic-player__credit { position:relative; overflow-wrap:anywhere; background:#17282a; color:#fff2dd; border-top:3px solid var(--pc-trim,var(--pc-kit)); }
 .ic-player__credit span:last-child { white-space:nowrap; }
+.ic-player__colors { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:10px; color:var(--ink); }
+.ic-player__colors button {
+  padding:5px 1px; border:0; border-bottom:2px solid transparent; background:none;
+  color:inherit; font:600 .85rem/1.35 system-ui,sans-serif; cursor:pointer;
+}
+.ic-player__colors button[aria-pressed="true"] { border-color:currentColor; }
+.ic-player__colors button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .ic-player__turn {
   display: inline-flex; align-items:center; gap: 8px; min-height:27px;
   font:600 .875rem/1.2 system-ui,sans-serif; color:#26363a;
@@ -372,8 +381,30 @@ export function mountPlayer(root, { lang = 'kk', player = null, inProfile = fals
     if (stat || !active) entry(numbers, label, stat);
   }
 
+  const colors = active && !player.photo && copy.colors[player.team];
+  let picker;
+  if (colors) {
+    picker = document.createElement('div');
+    picker.className = 'ic-player__colors';
+    picker.setAttribute('role', 'group');
+    picker.setAttribute('aria-label', copy.jersey);
+    colors.forEach((name, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.setAttribute('aria-pressed', String(index === 0));
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        query('.ic-player__fabric').innerHTML = playerJersey(player.team, number, id, index);
+        for (const choice of picker.children) choice.setAttribute('aria-pressed', String(choice === button));
+      });
+      picker.append(button);
+    });
+    flip.after(picker);
+  }
   let onCourt = Boolean(active && !illustration);
   function render(announce = false) {
+    if (picker) picker.hidden = !onCourt;
     flip.dataset.side = onCourt ? 'sport' : 'day';
     if (illustration) {
       const action = onCourt ? copy.showPlayer : copy.showJersey;

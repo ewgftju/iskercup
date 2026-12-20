@@ -15,10 +15,14 @@ const digits = {
   9: 'M3 0H11L14 3V19L11 22H3L0 19V16H4V18H10V13H3L0 10V3ZM4 4V9H10V4Z',
   '#': 'M3 0H6L5.6 5H9L9.5 0H12.5L12 5H14V9H11.6L11.2 13H14V17H10.8L10.3 22H7.3L7.8 17H4.4L4 22H1L1.4 17H0V13H1.8L2.2 9H0V5H2.6ZM5.2 9L4.8 13H8.2L8.6 9Z',
 };
-function numeral(value, top, height, fill, edge, outline) {
+function numeral(value, top, height, fill, edge, outline, varsity = false) {
   const n = /^\d{1,2}$/.test(value) ? String(value) : '#';
-  const width = n.length * 17 - 3;
-  const shape = [...n].map((c, i) => `<path transform="translate(${17*i} 0)" d="${digits[c]}"/>`).join('');
+  const step = varsity ? 16 : 17;
+  const width = (n.length - 1) * step + 14;
+  const glyph = c => varsity && c === '2'
+    ? 'M0 3L3 0H11L14 3V9L4 17V18H10V16H14V22H0V15L10 7V4H4V7H0Z'
+    : digits[c];
+  const shape = [...n].map((c, i) => `<path transform="translate(${step*i} 0)" d="${glyph(c)}"/>`).join('');
   return `<g data-shirt-number="${n}" transform="translate(0 ${top}) scale(${Math.min(84/width, height/22)} ${height/22}) translate(${-width/2} 0)" fill-rule="evenodd" stroke-linejoin="round">
     ${outline ? `<g stroke="${outline}" stroke-width="2.1">${shape}</g>` : ''}
     <g stroke="${edge}" stroke-width="${outline ? 1.05 : .86}" fill="${fill}" paint-order="stroke">${shape}</g>
@@ -38,15 +42,37 @@ function kursayBadge(id, y, size) {
     <image href="/assets/brands/kursay.jpg" width="1024" height="1024" clip-path="url(#${id}-crest)"/>
   </svg>`;
 }
-const flag = '<path fill="#00adcc" d="M-10 -68H10V-58H-10Z"/><path stroke="#ffd455" d="M-8 -67v8"/><circle r="2.6" cy="-63" fill="#ffd455"/>';
+// The print on an action pose occupies roughly 35–45 screen pixels. Take the
+// insignia from the same sheet as the full shirt, excluding the sample number.
+function detailFromSheet(team, region, x, y, width, height) {
+  const { asset, size: [w,h] } = fronts[team][0];
+  return `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${region}" preserveAspectRatio="none" overflow="hidden">
+    <image href="/assets/players/kits/${asset}.webp" width="${w}" height="${h}"/>
+  </svg>`;
+}
+
+function pridePrint(number, rear) {
+  const panel = (crop, x, y, w, h) => detailFromSheet('pride', crop, x, y, w, h);
+  return rear
+    ? panel('710 213 85 50', -13, -49, 26, 15) +
+      numeral(number, -28, 54, '#f9b90b', '#080808', '#fff', true) +
+      panel('661 553 191 60', -29, 30, 58, 17)
+    : panel('127 264 92 96', -49, -49, 27, 27) +
+      panel('352 264 87 89', 23, -49, 26, 26) +
+      numeral(number, -20, 40, '#f9b90b', '#080808', '#fff', true) +
+      panel('169 546 233 49', -35, 23, 70, 14) +
+      panel('187 601 198 17', -29, 37, 58, 5);
+}
+
 const whiteInk = (id, art) => `<filter id="${id}-white"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter><g filter="url(#${id}-white)">${art}</g>`;
 export function jerseyPrint(team, number, id, rear = false, detail = false) {
   const num = (top, h, fill = 'white', edge = '#09161e', rim) => numeral(number, top, h, fill, edge, rim);
-  const teamWord = { isker:'ISKER', supros:'supros', barsy:'ATYRAU', kursai:'KURSAY', pride:'PRIDE', egmg:'EGMG', dostyq:'DOSTYQ' }[team];
+  if (team === 'pride') return pridePrint(number, rear);
+  const teamWord = { isker:'ISKER', supros:'supros', barsy:'ATYRAU', kursai:'KURSAY', egmg:'EGMG', dostyq:'DOSTYQ' }[team];
   if (rear) {
-    const ink = team === 'pride' ? '#ffc10c' : team === 'barsy' ? '#129352' : 'white';
+    const ink = team === 'barsy' ? '#129352' : 'white';
     return label(teamWord || '', -26, 81, 23) +
-      num(-17, 62, ink, '#10151b', team === 'pride' || team === 'barsy' ? 'white' : undefined);
+      num(-17, 62, ink, '#10151b', team === 'barsy' ? 'white' : undefined);
   }
   switch (team) {
     case 'isker':
@@ -64,43 +90,48 @@ export function jerseyPrint(team, number, id, rear = false, detail = false) {
       return (detail ? label('STK',-59,15,6,'white',-39) + '<circle cx="40" cy="-61" r="9" stroke="white" stroke-width=".5" fill="#154439"/>' + label('EGMG',-59,15,5,'white',40) : '') +
         label('EGMG', -26, 94, 29) + label('ATYRAU', -5, 85, 23) + num(2, 45);
     case 'dostyq':
-      return (detail ? '<circle cx="-43" cy="-61" r="6" fill="#f68b27"/>' + label('primechs',-59,32,8,'white',-19) + label('HOOPS',-59,20,7,'white',38) : '') +
-        whiteInk(id, '<image href="/assets/brands/dostyq.svg" x="-49" y="-48" width="98" height="33"/>') + num(-9, 56);
+      return detailFromSheet('dostyq', '247 147 274 138', -49, -50, 98, 49) +
+        numeral(number, 4, 43, 'white', 'none', null, true);
     case 'kursai':
-      return (detail ? '<g transform="translate(36 2)">' + flag + '</g>' + label('espello', -58, 17, 5, 'white', -39) : '') +
-        (detail ? kursayBadge(id, -54, 74) : kursayBadge(id, -53, 43) + label('KURSAY', 3, 77, 17)) +
-        num(detail ? 25 : 7, detail ? 47 : 41, '#ffffff', '#073564');
-    case 'pride':
-      return badge('pride',-49,-47,detail ? 24 : 22) +
-        (detail ? '<circle cx="38" cy="-40" r="7" fill="#071526" stroke="#149ee3" stroke-width="1.6"/><path d="M34 -40q2 -3 4 0t4 0m-8 3q2 -3 4 0t4 0" stroke="white" fill="none"/>' + label('KMG Water',-27,20,5,'white',38) + label('Industry',-22,17,5,'white',38)
-          : label('PRIDE', -32, 47, 16, '#ffca18', 17)) +
-        num(-21, 49, '#ffc10c', '#09090f', 'white') + label('EL CLÁSICO', 46, 81, 16) +
-        (detail ? label('PLAYSTATION CLUB',55,72,6,'#ffd25b') : '');
+      return detailFromSheet('kursai', '251 275 57 34', 26, -53, 21, 13) +
+        kursayBadge(id, -41, 70) + num(28, 29, '#ffffff', '#073564');
     default:
       return num(-30, 60);
   }
 }
 
+// The bent and airborne poses have different waist heights and angles relative
+// to the chest. [centre of hem, rise across 100 units, fabric half-width].
+const waist = {
+  34:[63, -4, 121], 17:[57, 0, 83], 6:[63, -12, 91],
+  41:[63, -3, 90], 5:[61, 0, 87], 23:[70, 1, 93],
+  3:[68, 2, 116], 15:[65, -5, 95], 1:[69, -2, 110],
+  8:[66, 0, 113], 38:[69, -10, 104], 24:[61, -2, 94],
+  29:[65, -2, 121], 40:[62, 0, 101], 44:[59, 0, 92],
+};
+
+function prideFabric(id, pose) {
+  const [hem, slope, width] = waist[pose] || [64, 0, 102];
+  // The back yoke gives an uninterrupted band of the original ornament.
+  // Only the cloth channel in renderPose receives the gold fabric.
+  return detailFromSheet('pride', '599 165 306 47', -105, -103, 210, 31) +
+    detailFromSheet('pride', '599 165 306 47', -105, -72, 210, 27) +
+    `<g transform="translate(0 ${hem}) matrix(1 ${slope/100} 0 1 0 0)">
+      <clipPath id="${id}-hem"><path d="M-${width} -44H${width}V-8Q0 8 -${width} -8Z"/></clipPath>
+      <g clip-path="url(#${id}-hem)">
+        ${detailFromSheet('pride', '97 625 365 220', -width, -37, width*2, 38)}
+      </g>
+    </g>`;
+}
+
 // One fabric definition for the small figures and the large shirt. The main
 // motifs are anchored at the shoulders, side seams and waist, respectively.
-export function jerseyFabric(team, id, detail = false) {
+export function jerseyFabric(team, id, detail = false, pose) {
   const kit = primarySample(team);
   if (!kit) return '';
   const mirror = path => `<g>${path}</g><g transform="scale(-1 1)">${path}</g>`;
   const colour = kit.trim;
-  if (kit.scrollwork) {
-    return `<defs>
-      <pattern id="${id}-scroll" width="39" height="26" patternUnits="userSpaceOnUse">
-        <path d="M0 8Q6 -1 15 9T33 9Q38 0 27 3T26 10 M0 8Q-7 24 9 21T11 13 M19 12Q12 19 19 26Q26 19 19 12" stroke="#ce8a16" stroke-width="4" fill="none"/>
-      </pattern>
-      <linearGradient id="${id}-gold" x2="0" y2="1">
-        <stop stop-color="#ffa900" stop-opacity="0"/><stop offset=".74" stop-color="#ffa900"/><stop offset="1" stop-color="#ffd009"/>
-      </linearGradient>
-    </defs>
-    <path fill="url(#${id}-scroll)" d="M-170 -150H170V-30L77 -18L30 -51H-30L-77 -18L-170 -30Z"/>
-    <rect x="-240" y="${detail ? 57 : 33}" width="480" height="${detail ? 57 : 45}" fill="url(#${id}-gold)"/>
-    <rect x="-240" y="${detail ? 114 : 78}" width="480" height="10" fill="#ffca0c"/>`;
-  }
+  if (kit.scrollwork) return prideFabric(id, pose);
   if (kit.splash) {
     const y = detail ? -120 : -89;
     return `<image href="/assets/players/dostyq-knit.webp" x="${detail ? -62 : -54}" y="${y}" width="${detail ? 136 : 123}" height="${detail ? 229 : 169}" preserveAspectRatio="none"/>`;
@@ -117,7 +148,82 @@ export function jerseyFabric(team, id, detail = false) {
     ${kit.wideStripes ? mirror('<path fill="#fff" d="M54 27L81 -32V-9L54 49ZM54 61L81 1V22L54 83Z"/>') : ''}`;
 }
 
-export function playerJersey(team, number, id) {
+// Measurements in the clubs' original artwork, before the card scales to fit.
+// Keep the collar, sponsors and seams in the same coordinate system as the print.
+// Each number slot is [centre x, top, digit width, digit height, fill, edge, rim].
+const fronts = {
+  pride: [{
+    asset: 'pride', size: [1536, 1024], frame: '45 99 470 793',
+    edge: 'M58 376C88 310 104 248 96 166L166 132Q179 110 190 113Q281 148 370 113Q377 111 394 132L465 166C455 252 475 313 501 376L486 419Q479 437 477 485L470 552L471 594L468 616L471 662L470 684L475 727L474 749L482 845C479 865 355 878 280 878C181 878 77 864 76 845L82 772L83 731L87 699L88 662L91 638L91 575L89 552L82 509Q79 453 72 421Z',
+    sample: '23', clear: [195, 376, 177, 153, '#080808'],
+    number: [284, 387, 70, 130, '#f9b90b', '#080808', '#fff'],
+  }],
+  dostyq: [{
+    asset: 'dostyq', size: [1536, 1024], frame: '169 7 418 605',
+    edge: 'M182 245Q213 167 202 70L224 63L286 33L302 19Q381 41 455 19L476 36L535 63L554 70Q544 171 573 246Q557 275 555 339L554 406Q557 481 570 580Q564 598 382 600Q192 598 187 582L202 426L204 352Q203 293 182 245Z',
+    sample: '23', clear: [325, 289, 122, 100, '#020202'],
+    number: [386, 292, 51, 93, '#fff'],
+  }],
+  isker: [{
+    asset: 'isker', size: [720, 1280], frame: '58 359 254 360',
+    edge: 'M66 485C124 481 134 428 117 377L146 368C157 439 214 438 224 368L253 377C237 434 247 479 304 485V711H66Z',
+    sample: '23', clear: [154, 453, 63, 52, 125],
+    number: [185, 458, 24, 41, '#fffcf2', '#c49938'],
+  }, {
+    asset: 'isker-gold', size: [720, 1280], frame: '30 321 287 406',
+    edge: 'M39 462C103 456 114 405 97 339L130 330C141 412 206 411 218 330L250 339C235 408 244 455 308 462V718H39Z',
+    sample: '23', clear: [140, 427, 66, 55, 129],
+    number: [173, 431, 26, 46, '#4c3185', '#ede0b1'],
+  }],
+  supros: [{
+    asset: 'supros', size: [1376, 768], frame: '402 54 271 374',
+    edge: 'M412 193Q480 172 457 77L490 63Q538 88 586 63L618 77Q596 174 664 193C656 253 656 343 662 419H414C419 350 420 255 412 193Z',
+    sample: '10', clear: [497, 244, 81, 74, 83],
+    number: [537, 251, 30, 60, '#f9fcfc', '#0b3444'],
+  }, {
+    asset: 'supros', size: [1376, 768], frame: '68 54 270 374',
+    edge: 'M78 192Q144 173 121 77L155 62Q202 85 250 62L285 77Q261 174 329 192C321 255 321 346 325 419H82C87 338 88 248 78 192Z',
+    sample: '10', clear: [165, 244, 78, 74, 83],
+    number: [203, 251, 30, 60, '#387983', '#e6ebee'],
+  }],
+  kursai: [{
+    asset: 'kursay', size: [800, 1064], frame: '70 175 303 423',
+    edge: 'M80 220L101 211L148 198L169 185L274 186L296 197L344 212L364 221Q346 271 348 311L351 383L345 515L345 565L333 574L331 580Q221 599 108 580L103 574L93 564L100 522L91 389Q100 271 80 220Z',
+    // The club's sample has only the crest on the front. Keep the number
+    // beneath it once assigned. An unassigned number stays on the player card.
+    number: [221, 469, 32, 59, '#fff', '#0876ab'],
+  }],
+};
+
+function clubFront(front, number, id) {
+  const [w, h] = front.size;
+  const [cx, y, dw, dh, ink, edge, rim] = front.number;
+  const n = /^\d{1,2}$/.test(number) ? String(number) : '#';
+  const original = n === front.sample || (!front.sample && n === '#');
+  let patch = '';
+  if (front.clear && !original) {
+    const [x, top, width, height, cloth] = front.clear;
+    const area = `x="${x}" y="${top}" width="${width}" height="${height}"`;
+    // For pinstripes, expose the same columns of fabric lower down the shirt.
+    patch = typeof cloth === 'number'
+      ? `<clipPath id="${id}-blank"><rect ${area}/></clipPath><g clip-path="url(#${id}-blank)"><use href="#${id}-ref" y="-${cloth}"/></g>`
+      : `<rect ${area} fill="${cloth}"/>`;
+  }
+  const print = original ? '' :
+    `<g transform="translate(${cx} ${y}) scale(${dw/14} ${dh/22})">${numeral(n, 0, 22, ink, edge || 'none', rim, true)}</g>`;
+  return `<svg viewBox="${front.frame}" focusable="false" aria-hidden="true">
+    <defs>
+      <clipPath id="${id}-cut"><path d="${front.edge}"/></clipPath>
+      <image id="${id}-ref" href="/assets/players/kits/${front.asset}.webp" width="${w}" height="${h}"/>
+    </defs>
+    <g clip-path="url(#${id}-cut)"><use href="#${id}-ref"${original ? ` data-shirt-number="${n}"` : ''}/>${patch}${print}</g>
+  </svg>`;
+}
+
+
+export function playerJersey(team, number, id, variant = 0) {
+  const samples = Object.hasOwn(fronts, team) ? fronts[team] : null;
+  if (samples) return clubFront(samples[variant === 1 ? 1 : 0] || samples[0], number, id);
   const kit = primarySample(team) || { body:'#465e6b', trim:'#fff' };
   const trim = kit.splash ? '#101014' : kit.trim;
   const collarCurve = ['egmg','kursai','dostyq'].includes(team)

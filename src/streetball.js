@@ -143,7 +143,7 @@ function renderPose(pose, team, number, id) {
       </defs>
       <g${edge ? ` clip-path="url(#${id}-edge)"` : ''}>
         <use href="#${id}-source" filter="url(#${id}-cloth)"/>
-        <g mask="url(#${id}-mask)"><g transform="${placement}">${jerseyFabric(team, id)}</g></g>
+        <g mask="url(#${id}-mask)"><g transform="${placement}">${jerseyFabric(team, id, false, pose)}</g></g>
         <use href="#${id}-source" clip-path="url(#${id}-upper)" filter="url(#${id}-trim)"/>
         <g mask="url(#${id}-silhouette)"><g transform="${placement}">${jerseyPrint(team, number, id, rear)}</g></g>
       </g>
