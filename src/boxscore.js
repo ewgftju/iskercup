@@ -56,8 +56,8 @@ function teamBox(m, key, roster) {
   const report = m.boxscore[key];
   const rows = report.players.map(r => {
     const player = roster.get(r.id);
-    const label = player ? E(l(player.name)) : '';
-    return line(`<a href="#player/${encodeURIComponent(r.id)}"><b>${r.number}${r.starter ? '*' : ''}</b> ${label}</a>`, r);
+    const label = `<b>${r.number}${r.starter ? '*' : ''}</b> ${E(player ? l(player.name) : r.name)}`;
+    return line(player ? `<a href="#player/${encodeURIComponent(r.id)}">${label}</a>` : label, r);
   }).join('');
   const sum = { ...m.stats[key], pm: report.pm, minutes: report.minutes };
   const footer = '<tfoot>' + line(t('Команда', 'Команда'), report.extra, true)
@@ -70,6 +70,8 @@ export function gameBox(m) {
   if (!finalScore(m) || !m.boxscore) return '';
   const roster = new Map(season.players.map(p => [p.id, p]));
   const { leadChanges, ties, reportedTime } = m.boxscore;
+  const overtime = m.quarters?.slice(4) || [];
+  const regulation = [0, 1].map(i => m.score[i] - overtime.reduce((sum, q) => sum + q[i], 0));
   const facts = [
     [t('Допқа иелік ету', 'Владение'), 'possession', '%'],
     [t('Ең үлкен басымдық', 'Максимальный отрыв'), 'maxLead'],
@@ -78,6 +80,7 @@ export function gameBox(m) {
   ];
   return `<section class="section box-report">
     <h2>${t('Ойыншылар статистикасы', 'Статистика игроков')}</h2>
+    ${overtime.length ? `<p class="ot-summary">${t('Негізгі уақыт','Основное время')} <b>${regulation.join(':')}</b>${overtime.map((q, i) => ` · Овертайм${overtime.length > 1 ? ' ' + (i+1) : ''} <b>${q.join(':')}</b>`).join('')}</p>` : ''}
     <p class="note">${t('* Бастапқы бестік. Уақыт көрсетілмесе, ойыншы алаңға шықпаған.', '* Стартовая пятёрка. Прочерк в графе минут означает, что игрок не выходил на площадку.')}</p>
     <p class="box-tip">${t('Лақтыру көрсеткіштерін көру үшін кестені оңға жылжытыңыз.', 'Прокрутите таблицу вправо, чтобы увидеть броски, потери и фолы.')} →</p>
     ${teamBox(m, 'home', roster)}${teamBox(m, 'away', roster)}

@@ -21,7 +21,7 @@ export function setData(s) {
   for (const game of games) {
     for (const side of [game.boxscore.home, game.boxscore.away]) {
       for (const p of side?.players || []) {
-        if (p.minutes && p.minutes !== '0:00' && p.minutes !== '00:00' && /^\d{1,2}$/.test(p.number)) {
+        if (p.id && p.minutes && p.minutes !== '0:00' && p.minutes !== '00:00' && /^\d{1,2}$/.test(p.number)) {
           worn.set(p.id, p.number);
         }
       }
@@ -101,9 +101,11 @@ export function empty(ic, heading, body) {
 }
 export const scoreLabel = (m) =>
   Array.isArray(m.score) && ['final', 'live'].includes(m.status) ? m.score.join(' : ') : m.time;
+const overtime = m => m.status === 'final' && m.quarters?.length > 4
+  ? ' · ' + (m.quarters.length > 5 ? m.quarters.length - 4 : '') + 'ОТ' : '';
 export function status(m) {
   if (m.status === 'live') return t('Ойын жүріп жатыр', 'Идёт матч');
-  if (m.status === 'final') return t('Аяқталды', 'Завершён');
+  if (m.status === 'final') return t('Аяқталды', 'Завершён') + overtime(m);
   return t('Кесте бойынша', 'В расписании');
 }
 export function matchRow(m) {
@@ -123,7 +125,7 @@ export function matchRow(m) {
     E(league.side(m.home, lang)) +
     '</b></span><span class="match-score">' +
     E(scoreLabel(m)) +
-    (live ? '<small>LIVE</small>' : '<small>№ ' + E(m.id) + '</small>') +
+    (live ? '<small>LIVE</small>' : '<small>№ ' + E(m.id) + overtime(m) + '</small>') +
     '</span><span class="side away">' +
     teamMark(away) +
     '<b>' +

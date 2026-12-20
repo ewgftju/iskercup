@@ -67,6 +67,7 @@ function assign(players) {
     .flatMap(i => [i, 16 + (i + 3) % 16, 32 + (i + 7) % 16]);
   const assigned = new Map(), clubs = new Map();
   const sorted = [...players].sort((a, b) =>
+    (a.joined || '').localeCompare(b.joined || '') ||
     localText(a.name, 'ru').localeCompare(localText(b.name, 'ru'), 'ru') || a.id.localeCompare(b.id));
   for (const player of sorted) {
     const used = clubs.get(player.team) || new Set();

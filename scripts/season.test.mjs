@@ -800,15 +800,15 @@ test('KURSAY uses blue, yellow side bars and the roster number on the back in bo
     assert.ok(countYellow(jersey) > plain);
   }
 });
-test('EGMG uses the submitted green uniform and an unnumbered official roster', () => {
+test('EGMG uses the submitted green uniform and includes numbers from game three', () => {
   setData(season);
   const team = season.teams.find(club => club.id === 'egmg');
   const players = displayRoster(season).filter(p => p.team === team.id);
-  assert.equal(players.length, 13);
+  assert.equal(players.length, 14);
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
-  assert.ok(players.every(p => !p.demo && p.number === null && !p.position));
+  assert.ok(players.every(p => !p.demo && !p.position));
   const profile = teamPage(team.id);
-  assert.equal((profile.match(/class="club-player-number">#</g) || []).length, 13);
+  assert.equal((profile.match(/class="club-player-number">#</g) || []).length, 2);
   assert.ok(players.every(p => profile.includes(p.name) && profile.includes('#player/' + p.id)));
   assert.match(profile, /Қибатоллаев Амандық/);
   assert.match(profile, /Өтегенов Нұрасыл/);
@@ -820,7 +820,7 @@ test('EGMG uses the submitted green uniform and an unnumbered official roster', 
     assert.equal(kit.stripe, '#299b79');
     assert.equal(kit.trim, '#ffffff');
     assert.equal(kit.wideStripes, true);
-    assert.deepEqual(kit.numbers, Array(5).fill('#'));
+    assert.deepEqual(kit.numbers, players.slice(0, 5).map(p => p.number ?? '#'));
   }
   const kit = courtUniforms([team, null], [players])[0];
   const frame = {players:[samplePlay(3).players[0]]};
@@ -841,21 +841,21 @@ test('KURSAY completes the seven submitted rosters and keeps unassigned shirts b
   assert.equal(new Set(roster.map(p => p.id)).size, roster.length);
   const players = roster.filter(p => p.team === team.id);
   assert.equal(players.length, 15);
-  assert.ok(players.every(p => p.number === null && !p.position && !p.demo));
+  assert.ok(players.every(p => !p.position && !p.demo));
   assert.deepEqual(team.coaches, [{name:'Жумашев Куат Алпысбаевич',role:'head'}]);
   assert.ok(coachingStaff(team).includes(team.coaches[0].name));
   const profile = teamPage(team.id);
   const bench = eveningPanel(season.matches[2], 'away');
   const pages = [1,2].map(page => playersPage(new URLSearchParams({team:team.id, page}))).join('');
   assert.doesNotMatch(pages, /demo-kursai-|directory-note/);
-  assert.equal((profile.match(/class="club-player-number">#/g) || []).length, 15);
+  assert.equal((profile.match(/class="club-player-number">#/g) || []).length, players.filter(p => p.number == null).length);
   assert.match(profile, /Жанұзақ Әділет Қонысбекұлы/);
   for (const p of players) {
     assert.ok(profile.includes(p.name) && bench.includes(p.name));
     assert.ok(pages.includes('data-roster-player="' + p.id + '"'));
     assert.ok(playerPage(p.id).includes(p.name));
   }
-  assert.deepEqual(courtUniforms([team, null], [players])[0].numbers, Array(5).fill('#'));
+  assert.deepEqual(courtUniforms([team, null], [players])[0].numbers, players.slice(0, 5).map(p => p.number ?? '#'));
 });
 
 test('Barsy wears the pinstripe alternate against dark opponents and retains lineup numbers', () => {
@@ -1137,7 +1137,7 @@ test('player shirts use the supplied fronts, including both ISKER and SUPROS col
       seen.add(html);
       assert.deepEqual([...html.matchAll(/data-shirt-number="([^"]+)"/g)].map(m => m[1]), [n]);
       assert.doesNotMatch(html, /NaN|undefined/);
-      if (n === (p.team === 'supros' ? '10' : '23') || p.team === 'kursai' && n === '#') {
+      if (n === (p.team === 'supros' ? '10' : p.team === 'kursai' ? '#' : '23')) {
         assert.doesNotMatch(html, /fill-rule="evenodd"/, 'preserve original art for ' + p.id);
       } else {
         assert.match(html, /fill-rule="evenodd"/, 'missing personal print for ' + p.id);
@@ -1145,6 +1145,86 @@ test('player shirts use the supplied fronts, including both ISKER and SUPROS col
       }
       for (const [, anchor] of html.matchAll(/(?:href="|url\()#(card-[\w-]+)/g))
         assert.ok(html.includes(`id="${anchor}"`), anchor);
+    }
+  }
+});
+
+test('20 December overtime totals, player minutes and standings match the report', () => {
+  setData(season);
+  const league = makeLeague(season);
+  const game = league.matches.get(3);
+  assert.equal(game.status, 'final');
+  assert.deepEqual(game.score, [69,73]);
+  assert.equal(game.period, 5);
+  assert.deepEqual(game.quarters, [[8,14],[23,9],[16,24],[19,19],[3,7]]);
+  const page = matchPage(3);
+  assert.match(page, /66:66.*3:7/);
+  assert.doesNotMatch(page, /#player\/undefined|>undefined</);
+  assert.deepEqual(league.standings().slice(0,4).map(r => [r.team.id,r.pts,r.pf-r.pa]),
+    [['isker',2,29], ['barsy',2,15], ['kursai',2,4], ['egmg',1,-4]]);
+  const samus = season.players.find(p => p.id === 'egmg-samus-danil');
+  assert.equal(samus.number, 2);
+  assert.equal(samus.name, 'Самусь Данил');
+  assert.deepEqual(samus.stats, {gp:1,pts:18,reb:7,ast:1,stl:7,blk:1,eff:27});
+  const seven = game.boxscore.away.players.find(r => r.number === 7);
+  assert.equal(seven.id, 'kursai-dzhumabekov-erlan');
+  assert.deepEqual([seven.minutes,seven.pts,seven.def+seven.off], ['45:00',12,12]);
+  assert.ok(!game.boxscore.away.players.some(r => r.id === 'kursai-dzhumabekov-erzhan'));
+  const seconds = time => time.split(':').reduce((s, x) => s * 60 + Number(x), 0);
+  for (const [index, side] of ['home','away'].entries()) {
+    const { players, extra, minutes, pm } = game.boxscore[side];
+    const team = game.stats[side];
+    assert.equal(players.filter(p => p.starter).length, 5);
+    assert.equal(players.filter(p => p.minutes).length, [11,8][index]);
+    assert.equal(minutes, ['225:00','224:48'][index]);
+    assert.equal(players.reduce((n,r) => n + (r.minutes ? seconds(r.minutes) : 0), 0), seconds(minutes));
+    assert.equal(players.reduce((v,r) => v + (r.pm || 0), 0), pm);
+    assert.equal(pm, (game.score[index] - game.score[1-index]) * 5);
+    assert.equal(team.pts, game.score[index]);
+    assert.equal(team.reb, team.off + team.def);
+    for (const k of 'pts two twoAtt three threeAtt ft ftAtt def off ast stl blk to fd pf'.split(' '))
+      assert.equal(players.reduce((v,r) => v + (r[k] || 0), extra[k] || 0), team[k], k);
+    assert.equal(players.reduce((v,r) => v + (r.eff || 0), extra.off + extra.def - extra.to), team.eff);
+    for (const r of players) {
+      if (r.minutes) {
+        assert.equal(2*r.two + 3*r.three + r.ft, r.pts);
+        assert.equal(r.eff, r.pts + r.ast + r.def + r.off + r.stl + r.blk + r.fd
+          - r.pf - r.to - (r.twoAtt-r.two) - (r.threeAtt-r.three) - (r.ftAtt-r.ft));
+      }
+      assert.ok(r.id);
+      const p = season.players.find(p => p.id === r.id);
+      assert.equal(p.team, league.resolve(game[side]).id);
+      assert.equal(p.number, r.number);
+      assert.ok(page.includes('#player/' + p.id));
+      assert.ok(playerPage(p.id).includes('#match/3'));
+      if (r.minutes && p.stats.gp === 1) {
+        assert.equal(p.stats.reb, r.def + r.off);
+        for (const k of ['pts','ast','stl','blk','eff']) assert.equal(p.stats[k], r[k]);
+      }
+    }
+  }
+});
+
+test('round one photos have a thumbnail and full image, filtered by match', async () => {
+  setData(season);
+  const page = media(new URLSearchParams());
+  const frames = [...page.matchAll(/class="photo-frame[^"]*" href="([^"]+)"/g)].map(row => row[1]);
+  assert.equal(frames.length, 105);
+  assert.equal(new Set(frames).size, 105);
+  assert.doesNotMatch(page, /drive\.google\.com/);
+  for (const [game,count] of [[1,52],[2,53]]) {
+    const album = media(new URLSearchParams({tab:'photo', game}));
+    assert.equal((album.match(/class="photo-frame/g) || []).length, count);
+    assert.ok(album.includes('href="#match/' + game + '"'));
+    assert.ok(matchPage(game).includes('#media?tab=photo&amp;game=' + game));
+  }
+  assert.doesNotMatch(matchPage(3), /#media\?tab=photo/);
+  for (const src of frames) {
+    const thumb = src.replace(/\/([^/]+)$/, '/thumb/$1');
+    assert.ok(page.includes('src="' + thumb + '"'));
+    for (const path of [thumb,src]) {
+      const image = await readFile(new URL('..' + path, import.meta.url));
+      assert.equal(image.toString('ascii',8,12), 'WEBP');
     }
   }
 });

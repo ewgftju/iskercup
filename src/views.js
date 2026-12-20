@@ -26,6 +26,7 @@ import {
 import { arenaMatch, nextMatchesFor, STAGES, teamType, isRegular, finalScore, jerseyNumber } from './league.js';
 import { icon, wordmark } from './graphics.js';
 import { kitColors, kitDirectory, lockerProfile } from './kits.js';
+import { gallery } from './gallery.js';
 import { latestResults, gameBox, playerGames } from './boxscore.js';
 import { lineup, matchPoster } from './lineup.js';
 import { directoryArt } from './streetball.js';
@@ -324,6 +325,8 @@ export function matchPage(id) {
     back('#calendar', t('Күнтізбеге', 'К календарю')) +
       (poster || head(kicker, L.side(m.home, lang) + ' — ' + L.side(m.away, lang), when)) +
       '<div id="desk"></div>' + gameBox(m) + '<div class="related">' +
+      (S.media.some(a => a.match === m.id && a.photos?.length)
+        ? link('#media?tab=photo&game=' + m.id, t('Матч фотолары', 'Фото матча'), 'btn secondary', 'photo') : '') +
       external(m.broadcastUrl, t('Тікелей эфир', 'Трансляция'), 'btn secondary') +
       external(
         m.protocolUrl,
@@ -611,8 +614,11 @@ export function media(p) {
     ['photo', t('Фото', 'Фото')],
     ['video', t('Бейне', 'Видео')],
   ];
-  const tab = tabs.some(([k]) => k === p.get('tab')) ? p.get('tab') : 'posters';
+  const fallback = !p.has('day') && S.media.some(x => x.photos?.length) ? 'photo' : 'posters';
+  const tab = tabs.some(([k]) => k === p.get('tab')) ? p.get('tab') : fallback;
   const entries = S.media.filter(x => x.type === tab);
+  const albums = tab === 'photo' ? gallery(entries, p.get('game')) : '';
+  const standalone = entries.map(mediaItem).join('');
   const days = listDays();
   const day = days.includes(p.get('day')) ? p.get('day') : arenaMatch(S.matches)?.date;
   const content = tab === 'posters'
@@ -621,8 +627,8 @@ export function media(p) {
     : tab === 'cards'
       ? selectField('player', t('Ойыншы', 'Игрок'), players.map(x => [x.id, l(x.name) + ' · ' + name(L.teams.get(x.team))]), p.get('player')) +
         '<div id="player"></div>'
-      : entries.length
-        ? '<div class="media-grid">' + entries.map(x => mediaItem(x)).join('') + '</div>'
+      : albums || standalone
+        ? albums + (standalone ? '<div class="media-grid">' + standalone + '</div>' : '')
         : `<p class="media-wait">${tab === 'photo'
           ? t('Матчтардың фотосуреттері әлі жарияланған жоқ.', 'Фотографий с матчей пока нет.')
           : t('Матчтардың бейнежазбалары әлі жарияланған жоқ.', 'Видеозаписей матчей пока нет.')}</p>`;

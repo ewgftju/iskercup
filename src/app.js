@@ -2,6 +2,7 @@ import * as U from './ui.js';
 import * as V from './views.js';
 import { acceptsSeason, currentGameDay, icsFile } from './league.js';
 import { icon } from './graphics.js';
+import { mountGallery } from './gallery.js';
 import { mountLineup } from './lineup.js';
 import { pageMotion } from './motion.js';
 import { playersPage, mountDirectory, positionLabel, teamRole } from './players.js';
@@ -231,6 +232,11 @@ async function mount(page, id, token, p, savedArena) {
     module = await import('../scenes/desk.js');
     fn = module.mountDesk;
     args = { ...options, match: localizedMatch(m), openProtocol: p.get('protocol') === '1' };
+  }
+  if (page === 'media' && main.querySelector('#gallery')) {
+    element = 'gallery';
+    keepMarkup = true;
+    fn = mountGallery;
   }
   if (page === 'ticket' || (page === 'media' && main.querySelector('#ticket'))) {
     const day = page === 'ticket' ? id : main.querySelector('[data-filter="day"]').value;
