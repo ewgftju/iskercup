@@ -1519,6 +1519,23 @@ main:focus {
     height: 34px;
   }
 }
+@media (max-width: 540px) {
+  .stats-table thead th { font: 700 .94rem/1.2 Court, Open, sans-serif; letter-spacing: 0; }
+  .stats-table :is(th, td) { padding-inline: 3px; }
+  .stats-table th:nth-child(2) { width: auto; }
+  .stats-table tbody th a { gap: 4px; font-size: .73rem; }
+  .stats-table .team-mark { width: 28px; height: 28px; }
+}
+@media (max-width: 410px) {
+  .table-wrap { margin-inline: calc(6px - var(--pad)); max-width: none; }
+  .stats-table thead th { font-size: .875rem; }
+  .stats-table :is(th, td) { padding-inline: 2px; }
+}
+@media (max-width: 359px) {
+  .stats-table th:nth-child(2) { text-align: center; }
+  .stats-table tbody th a { flex-direction: column; font-size: .69rem; }
+  .stats-table thead th { font-size: .84rem; }
+}
 @media (max-width: 375px) {
   :root {
     --pad: 12px;

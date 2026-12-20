@@ -30,7 +30,7 @@ import { gallery } from './gallery.js';
 import { latestResults, gameBox, playerGames } from './boxscore.js';
 import { lineup, matchPoster } from './lineup.js';
 import { directoryArt } from './streetball.js';
-import { directoryFilters, positionLabel } from './players.js';
+import { byPoints, directoryFilters, positionLabel } from './players.js';
 const listDays = () => [...new Set(S.matches.map((m) => m.date))];
 const shell = (x) => '<div class="shell">' + x + '</div>';
 const block = (title, action = '', level = 2) =>
@@ -481,11 +481,11 @@ export function standings(p) {
     };
   const leaders = S.players
     .filter((x) => Number.isFinite(x.stats?.[stat]))
-    .sort((a, b) => b.stats[stat] - a.stats[stat]);
+    .sort(stat === 'pts' ? byPoints : (a, b) => b.stats[stat] - a.stats[stat]);
   const labelsTable =
     lang === 'kk'
-      ? ['О', 'Ж', 'Жң', 'СҰ', 'ЖҰ', '+/−', 'Ұпай']
-      : ['И', 'В', 'П', 'ЗМ', 'ПМ', '+/−', 'Очки'];
+      ? ['О', 'Ж', 'Жң', 'Жинаған', 'Жіберген', '+/−', 'Ұпай']
+      : ['И', 'В', 'П', 'Набрано', 'Пропущено', '+/−', 'Очки'];
   return shell(
     head(
       t('Тұрақты маусым', 'Регулярный сезон'),

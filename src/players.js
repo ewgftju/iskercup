@@ -73,8 +73,17 @@ export function mountTeamRoster(panel, teamId) {
 }
 
 export function directoryFilters(p) {
-  return { q: p.get('q') || '', team: p.get('team') || '', position: p.get('position') || '', page: p.get('page') || '' };
+  return {
+    q: p.get('q') || '', team: p.get('team') || '', position: p.get('position') || '',
+    sort: p.get('sort') === 'name' ? 'name' : '', page: p.get('page') || '',
+  };
 }
+
+const byName = (a, b) => l(a.name).localeCompare(l(b.name), lang) || String(a.id).localeCompare(String(b.id));
+// A scoreless appearance still ranks ahead of players waiting for their first game.
+const points = player => player.stats?.gp === 0 ? -1 : player.stats?.pts ?? -1;
+export const byPoints = (a, b) => points(b) - points(a) || byName(a, b);
+
 function matchingPlayers(filters) {
   const words = normalized(filters.q).split(/\s+/).filter(Boolean);
   return roster.filter((player) => {
@@ -86,7 +95,7 @@ function matchingPlayers(filters) {
     ]);
     const text = normalized([...terms, playerKitNumber(player), team?.code, team?.id].join(' '));
     return words.every((word) => text.includes(word));
-  }).sort((a, b) => l(a.name).localeCompare(l(b.name), lang) || String(a.id).localeCompare(String(b.id)));
+  }).sort(filters.sort === 'name' ? byName : byPoints);
 }
 
 function playerCard(player, filters, mixed) {
@@ -151,7 +160,7 @@ function select(label, key, items, value) {
 export function playersPage(p) {
   const filters = directoryFilters(p);
   const result = listing(p);
-  const clubs = [['', t('Барлық командалар', 'Все команды')], ...season.teams.map((team) => [team.id, name(team)])];
+  const clubs = [['', t('Барлығы', 'Все команды')], ...season.teams.map((team) => [team.id, name(team)])];
   const roles = new Map();
   if (filters.position && Object.hasOwn(positions, filters.position)) roles.set(filters.position, t(...positions[filters.position]));
   for (const player of roster) {
@@ -172,7 +181,10 @@ export function playersPage(p) {
         <input type="search" name="q" value="${E(filters.q)}" placeholder="${t('Аты-жөні, нөмірі, клубы', 'Имя, номер или клуб')}" autocomplete="off"></label>
       ${select(t('Команда', 'Команда'), 'team', clubs, filters.team)}
       ${roles.size ? select(t('Амплуа', 'Амплуа'), 'position', [['', t('Барлық амплуа', 'Все амплуа')], ...roles], filters.position) : ''}
-      <button class="mini-link roster-reset" type="reset"${filters.q || filters.team || filters.position ? '' : ' hidden'}>${t('Тазалау', 'Сбросить')}</button>
+      ${select(t('Сұрыптау', 'Сортировка'), 'sort', [
+        ['', t('Ұпай бойынша', 'По очкам')], ['name', t('Әліпби ретімен', 'По алфавиту')],
+      ], filters.sort)}
+      <button class="mini-link roster-reset" type="reset"${filters.q || filters.team || filters.position || filters.sort ? '' : ' hidden'}>${t('Тазалау', 'Сбросить')}</button>
     </form>
     <p class="roster-count" tabindex="-1" role="status" aria-live="polite">${E(result.count)}</p>
     <div class="roster-results">${result.html}</div></div>`;

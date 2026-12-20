@@ -754,6 +754,50 @@ test('the directory filters bilingual names, cities and positions, paginates and
   setData(season);
 });
 
+test('the directory ranks all pages by season points and keeps the leaders in the same order', () => {
+  setData(season);
+  const originalOrder = season.players.map(p => p.id);
+  const ids = query => [...playersPage(new URLSearchParams(query)).matchAll(/data-roster-player="([^"]+)"/g)]
+    .map(m => m[1]);
+  const directory = Array.from({length: Math.ceil(originalOrder.length / 12)}, (_, i) =>
+    ids({page: i + 1})).flat();
+  assert.equal(new Set(directory).size, originalOrder.length);
+  const byId = new Map(season.players.map(p => [p.id, p]));
+  const totals = directory.map(id => byId.get(id).stats?.pts ?? -1);
+  assert.deepEqual(totals, [...totals].sort((a, b) => b - a));
+  const table = standings(new URLSearchParams());
+  const leaders = [...table.matchAll(/href="#player\/([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(leaders, directory.filter(id => byId.get(id).stats?.gp));
+  assert.deepEqual(ids({team:'egmg'}), directory.filter(id => byId.get(id).team === 'egmg').slice(0,12));
+  assert.deepEqual(ids({q:'KURSAY'}), directory.filter(id => byId.get(id).team === 'kursai').slice(0,12));
+  assert.deepEqual(season.players.map(p => p.id), originalOrder);
+});
+
+test('tied scorers sort by name, zero beats no game, and alphabetical mode survives navigation', () => {
+  const players = structuredClone(season.players);
+  for (const p of players) delete p.stats;
+  const names = ['Громов', 'Белов', 'Арман', 'Волков'];
+  for (const [i, name] of names.entries()) {
+    players[i].name = name + ' TestGroup';
+    if (i !== 2) players[i].stats = {gp: i === 0 ? 1 : 2, pts: i === 3 ? 0 : 9, reb: 0, ast: 0};
+  }
+  try {
+    setData({...season, players});
+    const listing = params => playersPage(new URLSearchParams(params));
+    const first = [...listing('').matchAll(/data-roster-player="([^"]+)"/g)].slice(0,3).map(m => m[1]);
+    assert.deepEqual(first, [players[1].id, players[0].id, players[3].id]);
+    const alphabet = listing('sort=name');
+    assert.deepEqual([...listing('q=TestGroup&sort=name').matchAll(/data-roster-player="([^"]+)"/g)].map(m => m[1]),
+      [2,1,3,0].map(i => players[i].id));
+    assert.match(alphabet, /href="#players\?sort=name&amp;page=2"/);
+    assert.match(listing('sort=name&page=2'), /from=players&amp;sort=name&amp;page=2/);
+    const back = new URLSearchParams('from=players&sort=name&page=2');
+    assert.match(playerPage(players[1].id, back), /href="#players\?sort=name&amp;page=2"/);
+  } finally {
+    setData(season);
+  }
+});
+
 test('the slate drawing preserves the 3D court, shader surfaces and team colours', () => {
   const paper = createHallModel();
   const slate = createHallModel(true);
