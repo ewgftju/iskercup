@@ -9,6 +9,15 @@ export function setLang(l) {
   lang = l === 'ru' ? 'ru' : 'kk';
   document.documentElement.lang = lang;
 }
+// Both the directory and its illustrations use the same page boundaries.
+export const playerPageSize = 12;
+export const byName = (a, b, locale = lang) =>
+  localText(a.name, locale).localeCompare(localText(b.name, locale), locale) ||
+  String(a.id).localeCompare(String(b.id));
+// A scoreless appearance still ranks ahead of players waiting for their first game.
+const points = player => player.stats?.gp === 0 ? -1 : player.stats?.pts ?? -1;
+export const byPoints = (a, b, locale = lang) => points(b) - points(a) || byName(a, b, locale);
+
 // The catalogue follows the last number worn on court, without altering registrations.
 const worn = new Map();
 export function playerKitNumber(player) {

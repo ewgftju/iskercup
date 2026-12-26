@@ -788,7 +788,7 @@ main:focus {
   display: grid;
   align-items: center;
   gap: 12px;
-  grid-template-columns: 0.65fr 1.5fr minmax(62px, 0.45fr) 1.5fr 16px;
+  grid-template-columns: 0.65fr 1.5fr minmax(max-content, 0.45fr) 1.5fr 16px;
   text-decoration: none;
   border-bottom: 1px solid var(--rule);
 }
@@ -813,6 +813,7 @@ main:focus {
   overflow-wrap: anywhere;
 }
 .match-score {
+  white-space: nowrap;
   font:
     700 1.3rem Court,
     Open,
@@ -1398,7 +1399,7 @@ main:focus {
     width: 100%;
   }
   .matchrow {
-    grid-template-columns: minmax(0, 1fr) 55px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
     gap: 5px;
     padding: 12px 9px;
   }

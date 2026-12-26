@@ -1,4 +1,4 @@
-import { E, playerKitNumber, t, l, lang, league, season, roster, head, empty, name, url, teamMark } from './ui.js';
+import { byName, byPoints, playerPageSize as pageSize, E, playerKitNumber, t, l, lang, league, season, roster, head, empty, name, url, teamMark } from './ui.js';
 import { localText, teamName } from './league.js';
 import { kitColors, primarySample } from './kits.js';
 import { icon } from './graphics.js';
@@ -11,7 +11,6 @@ const positions = {
   PF: ['Ауыр шабуылшы', 'Тяжёлый форвард'],
   C: ['Орталық ойыншы', 'Центровой'],
 };
-const pageSize = 12;
 const normalized = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/ё/g, 'е').trim();
 
 function positionKey(value) {
@@ -79,10 +78,7 @@ export function directoryFilters(p) {
   };
 }
 
-const byName = (a, b) => l(a.name).localeCompare(l(b.name), lang) || String(a.id).localeCompare(String(b.id));
-// A scoreless appearance still ranks ahead of players waiting for their first game.
-const points = player => player.stats?.gp === 0 ? -1 : player.stats?.pts ?? -1;
-export const byPoints = (a, b) => points(b) - points(a) || byName(a, b);
+export { byPoints };
 
 function matchingPlayers(filters) {
   const words = normalized(filters.q).split(/\s+/).filter(Boolean);

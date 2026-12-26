@@ -1,4 +1,4 @@
-import { playerKitNumber, roster } from './ui.js';
+import { byName, byPoints, playerPageSize, playerKitNumber, roster } from './ui.js';
 import { localText } from './league.js';
 import { primarySample } from './kits.js';
 import { jerseyPrint, jerseyFabric } from './jersey-art.js';
@@ -66,16 +66,31 @@ function assign(players) {
   const choices = [14, 1, 6, 9, 4, 10, 15, 8, 0, 5, 3, 12, 7, 13, 2, 11]
     .flatMap(i => [i, 16 + (i + 3) % 16, 32 + (i + 7) % 16]);
   const assigned = new Map(), clubs = new Map();
+  // A new result can put players who used to be pages apart next to each other.
+  // Reserve their poses in both sort orders before applying any user filters.
+  const pages = new Map(players.map(p => [p.id, []]));
+  for (const compare of [byName, byPoints]) {
+    for (const locale of ['ru', 'kk']) {
+      const order = [...players].sort((a, b) => compare(a, b, locale));
+      for (let i = 0; i < order.length; i += playerPageSize) {
+        const taken = new Set();
+        for (const p of order.slice(i, i + playerPageSize)) pages.get(p.id).push(taken);
+      }
+    }
+  }
   const sorted = [...players].sort((a, b) =>
     (a.joined || '').localeCompare(b.joined || '') ||
     localText(a.name, 'ru').localeCompare(localText(b.name, 'ru'), 'ru') || a.id.localeCompare(b.id));
   for (const player of sorted) {
     const used = clubs.get(player.team) || new Set();
     if (used.size === choices.length) used.clear();
-    const i = choices.findIndex(pose => !used.has(pose));
+    const groups = pages.get(player.id);
+    let i = choices.findIndex(pose => !used.has(pose) && groups.every(page => !page.has(pose)));
+    if (i < 0) i = choices.findIndex(pose => !used.has(pose));
     const [pose] = choices.splice(i, 1);
     choices.push(pose);
     used.add(pose);
+    for (const page of groups) page.add(pose);
     clubs.set(player.team, used);
     assigned.set(player.id, pose);
   }

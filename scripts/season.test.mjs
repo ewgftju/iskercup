@@ -977,11 +977,14 @@ test('streetball illustrations stay with a player across filters, pages and prof
   const poses = html => new Map([...html.matchAll(/data-roster-player="([^"]+)"[\s\S]*?data-pose="(\d+)"/g)]
     .map(([, id, pose]) => [id, pose]));
   const pages = Array.from({length: Math.ceil(season.players.length / 12)}, (_, i) => page({page: i + 1}));
-  for (const html of pages) {
-    const entries = poses(html);
-    assert.equal(new Set(entries.values()).size, entries.size);
-  }
   const cards = poses(pages.join(''));
+  for (const [i, html] of pages.entries()) {
+    for (const grid of [html, page({page:i + 1, sort:'name'})]) {
+      const entries = poses(grid);
+      assert.equal(new Set(entries.values()).size, entries.size);
+      for (const [id, pose] of entries) assert.equal(pose, cards.get(id));
+    }
+  }
   assert.equal(cards.size, season.players.length);
   assert.equal(new Set(cards.values()).size, 48);
   assert.equal(page({}).includes('name="position"'), season.players.some(p => p.position));
@@ -1134,7 +1137,7 @@ test('player art, profile jersey and catalogue use the same kit and last game nu
     }
   }
   for (const file of sheets) assert.ok((await readFile(new URL('..' + file, import.meta.url))).length);
-  for (const [id, expected] of [['isker-utegen-rustam',22], ['supros-mukhambetkaliev-bolat',67], ['dostyq-ismailov-islam',0]]) {
+  for (const [id, expected] of [['isker-utegen-rustam',13], ['kursai-kipy-islam',72], ['kursai-bisenov-zhalgas',85], ['supros-mukhambetkaliev-bolat',67], ['dostyq-ismailov-islam',0]]) {
     const p = season.players.find(p => p.id === id);
     assert.equal(playerKitNumber(p), expected);
     const results = playersPage(new URLSearchParams({q:String(expected),team:p.team}));
@@ -1148,7 +1151,7 @@ test('a later appearance takes precedence, while DNP and unplayed games do not r
   const s = structuredClone(season);
   const player = s.players.find(p => p.id === 'isker-utegen-rustam');
   const game = s.matches.find(m => m.boxscore?.home.players.some(p => p.id === player.id));
-  for (const [date, number, minutes, status] of [['2026-12-20',8,'12:30','final'],['2026-12-21',9,null,'final'],['2026-12-22',1,'33:12','scheduled']]) {
+  for (const [date, number, minutes, status] of [['2027-03-01',8,'12:30','final'],['2027-03-02',9,null,'final'],['2027-03-03',1,'33:12','scheduled']]) {
     const copy = structuredClone(game);
     Object.assign(copy, {date, status, id:'test-' + number});
     Object.assign(copy.boxscore.home.players.find(p => p.id === player.id), {number,minutes});
@@ -1195,7 +1198,7 @@ test('player shirts use the supplied fronts, including both ISKER and SUPROS col
 
 test('20 December overtime totals, player minutes and standings match the report', () => {
   setData(season);
-  const league = makeLeague(season);
+  const league = makeLeague({...season, matches: season.matches.filter(m => m.stage === 'r1')});
   const game = league.matches.get(3);
   assert.equal(game.status, 'final');
   assert.deepEqual(game.score, [69,73]);
@@ -1238,7 +1241,8 @@ test('20 December overtime totals, player minutes and standings match the report
       assert.ok(r.id);
       const p = season.players.find(p => p.id === r.id);
       assert.equal(p.team, league.resolve(game[side]).id);
-      assert.equal(p.number, r.number);
+      const firstRoundNumbers = { 'kursai-kipy-islam': 85, 'kursai-bisenov-zhalgas': 2 };
+      assert.equal(r.number, firstRoundNumbers[p.id] ?? p.number);
       assert.ok(page.includes('#player/' + p.id));
       assert.ok(playerPage(p.id).includes('#match/3'));
       if (r.minutes && p.stats.gp === 1) {
@@ -1270,5 +1274,77 @@ test('round one photos have a thumbnail and full image, filtered by match', asyn
       const image = await readFile(new URL('..' + path, import.meta.url));
       assert.equal(image.toString('ascii',8,12), 'WEBP');
     }
+  }
+});
+
+test('26 December box score credits ISKER and KURSAY in official report order', () => {
+  setData(season);
+  const league = makeLeague({...season, matches: season.matches.filter(m => m.date <= '2026-12-26')});
+  const game = league.matches.get(4);
+  assert.equal(game.status, 'final');
+  assert.deepEqual([game.date, game.time, game.period], ['2026-12-26', '20:00', 4]);
+  assert.deepEqual([game.home, game.away].map(slot => league.resolve(slot).id), ['isker','kursai']);
+  assert.deepEqual(game.score, [102,70]);
+  assert.deepEqual(game.quarters, [[21,19],[25,17],[34,19],[22,15]]);
+  assert.deepEqual([game.boxscore.leadChanges, game.boxscore.ties], [10,6]);
+  const html = matchPage(4);
+  assert.doesNotMatch(html, /NaN|undefined|ot-summary/);
+  const fields = 'pts two twoAtt three threeAtt ft ftAtt ast stl blk def off to fd pf eff'.split(' ');
+  const reported = [
+    [102,28,34,13,29,7,10,28,16,2,26,3,11,11,20,132],
+    [70,18,35,7,23,13,23,15,10,1,19,11,16,20,11,76],
+  ];
+  for (const [index, side] of ['home','away'].entries()) {
+    const {players, extra, minutes, pm} = game.boxscore[side];
+    const team = game.stats[side];
+    assert.equal(game.quarters.reduce((sum, pair) => sum + pair[index], 0), team.pts);
+    assert.deepEqual(fields.map(k => team[k]), reported[index]);
+    assert.deepEqual([team.possession,team.maxLead,team.run,team.timeouts], [[40,36,12,1],[60,5,7,2]][index]);
+    assert.equal(team.reb, team.def + team.off);
+    assert.equal(new Set(players.map(r => r.id)).size, 10);
+    assert.equal(new Set(players.map(r => r.number)).size, 10);
+    assert.equal(players.filter(r => r.starter).length, 5);
+    assert.equal(players.filter(r => r.minutes).length, 9);
+    assert.equal(minutes, '200:00');
+    assert.equal(pm, [160,-160][index]);
+    assert.equal(players.reduce((sum, r) => sum + (r.pm || 0), 0), pm);
+    let seconds = 0;
+    for (const r of players) {
+      const p = season.players.find(p => p.id === r.id);
+      assert.equal(p.team, league.resolve(game[side]).id);
+      assert.ok(html.includes('#player/' + r.id));
+      assert.ok(playerPage(r.id).includes('#match/4'));
+      if (!r.minutes) continue;
+      const [min,sec] = r.minutes.split(':').map(Number);
+      seconds += min * 60 + sec;
+      assert.equal(r.pts, 2*r.two + 3*r.three + r.ft);
+      assert.equal(r.eff, r.pts + r.ast + r.def + r.off + r.stl + r.blk + r.fd
+        - r.pf - r.to - (r.twoAtt-r.two) - (r.threeAtt-r.three) - (r.ftAtt-r.ft));
+    }
+    assert.equal(seconds, 200*60);
+    for (const k of fields) {
+      const teamOnly = k === 'eff' ? extra.def + extra.off - extra.to : (extra[k] || 0);
+      assert.equal(players.reduce((sum,r) => sum + (r[k] || 0), teamOnly), team[k], k);
+    }
+  }
+  assert.deepEqual(league.standings().slice(0,2).map(r => [r.team.id,r.w,r.l,r.pf,r.pa,r.pts]),
+    [['isker',2,0,195,134,4], ['kursai',1,1,143,171,3]]);
+});
+
+test('season totals follow player IDs through shirt changes and exclude DNP entries', () => {
+  const played = season.matches.filter(m => m.status === 'final' && m.boxscore)
+    .flatMap(m => [...m.boxscore.home.players, ...m.boxscore.away.players])
+    .filter(r => r.minutes && !/^0?0:00$/.test(r.minutes));
+  for (const [id, numbers] of [['isker-utegen-rustam',[22,13]], ['kursai-bisenov-zhalgas',[2,85]],
+    ['kursai-kipy-islam',[85,72]]]) {
+    assert.deepEqual(played.filter(r => r.id === id).slice(0,2).map(r => r.number), numbers);
+  }
+  for (const player of season.players) {
+    const rows = played.filter(r => r.id === player.id);
+    assert.equal(player.stats?.gp ?? 0, rows.length, player.id);
+    if (!rows.length) continue;
+    assert.equal(player.stats.reb, rows.reduce((sum,r) => sum + r.def + r.off, 0), player.id);
+    for (const k of ['pts','ast','stl','blk','eff'])
+      assert.equal(player.stats[k], rows.reduce((sum,r) => sum + r[k], 0), player.id + ' ' + k);
   }
 });
