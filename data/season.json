@@ -1,6 +1,6 @@
 {
   "season": "2026/27",
-  "revision": 8,
+  "revision": 9,
   "timezone": "Asia/Atyrau",
   "draw": {
     "1": "isker",
@@ -2359,8 +2359,611 @@
       "time": "20:00",
       "home": "d7",
       "away": "d4",
-      "status": "scheduled",
-      "score": null
+      "status": "final",
+      "score": [
+        86,
+        69
+      ],
+      "period": 4,
+      "quarters": [
+        [
+          25,
+          13
+        ],
+        [
+          26,
+          14
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          17,
+          23
+        ]
+      ],
+      "stats": {
+        "home": {
+          "pts": 86,
+          "two": 15,
+          "twoAtt": 26,
+          "three": 15,
+          "threeAtt": 28,
+          "ft": 11,
+          "ftAtt": 17,
+          "ast": 17,
+          "stl": 13,
+          "blk": 3,
+          "def": 26,
+          "off": 6,
+          "to": 11,
+          "fd": 16,
+          "pf": 13,
+          "eff": 113,
+          "reb": 32,
+          "possession": 49,
+          "maxLead": 29,
+          "run": 12,
+          "timeouts": 1
+        },
+        "away": {
+          "pts": 69,
+          "two": 19,
+          "twoAtt": 37,
+          "three": 8,
+          "threeAtt": 21,
+          "ft": 7,
+          "ftAtt": 11,
+          "ast": 9,
+          "stl": 7,
+          "blk": 0,
+          "def": 21,
+          "off": 8,
+          "to": 14,
+          "fd": 13,
+          "pf": 16,
+          "eff": 62,
+          "reb": 29,
+          "possession": 51,
+          "maxLead": 5,
+          "run": 6,
+          "timeouts": 0
+        }
+      },
+      "boxscore": {
+        "leadChanges": 2,
+        "ties": 3,
+        "reportedTime": "20:00",
+        "home": {
+          "pm": 85,
+          "minutes": "200:00",
+          "extra": {
+            "def": 3,
+            "off": 2,
+            "to": 2
+          },
+          "players": [
+            {
+              "id": "pride-konysov-nurlybek",
+              "number": 0,
+              "starter": true,
+              "minutes": "17:38",
+              "pts": 11,
+              "two": 1,
+              "twoAtt": 2,
+              "three": 2,
+              "threeAtt": 6,
+              "ft": 3,
+              "ftAtt": 6,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 2,
+              "to": 0,
+              "fd": 3,
+              "pf": 0,
+              "pm": 1,
+              "eff": 9
+            },
+            {
+              "id": "pride-nygmanov-kenes",
+              "number": 5,
+              "starter": false,
+              "minutes": "19:06",
+              "pts": 7,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 1,
+              "threeAtt": 2,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 1,
+              "pm": 15,
+              "eff": 7
+            },
+            {
+              "id": "pride-rakhmet-ilyas",
+              "number": 7,
+              "starter": false,
+              "minutes": "23:26",
+              "pts": 9,
+              "two": 0,
+              "twoAtt": 1,
+              "three": 3,
+              "threeAtt": 3,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 3,
+              "stl": 1,
+              "blk": 0,
+              "def": 3,
+              "off": 0,
+              "to": 0,
+              "fd": 1,
+              "pf": 3,
+              "pm": 17,
+              "eff": 13
+            },
+            {
+              "id": "pride-absenov-nurba",
+              "number": 10,
+              "starter": false,
+              "minutes": "12:06",
+              "pts": 8,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 1,
+              "threeAtt": 1,
+              "ft": 1,
+              "ftAtt": 1,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 2,
+              "off": 0,
+              "to": 0,
+              "fd": 1,
+              "pf": 1,
+              "pm": 4,
+              "eff": 11
+            },
+            {
+              "id": "pride-alilkhan-gennadiev",
+              "number": 14,
+              "starter": true,
+              "minutes": "26:22",
+              "pts": 7,
+              "two": 2,
+              "twoAtt": 3,
+              "three": 1,
+              "threeAtt": 3,
+              "ft": 0,
+              "ftAtt": 2,
+              "ast": 0,
+              "stl": 2,
+              "blk": 0,
+              "def": 2,
+              "off": 1,
+              "to": 2,
+              "fd": 2,
+              "pf": 1,
+              "pm": 0,
+              "eff": 6
+            },
+            {
+              "id": "pride-ertas-zarilkhanov",
+              "number": 15,
+              "starter": true,
+              "minutes": "29:33",
+              "pts": 9,
+              "two": 0,
+              "twoAtt": 4,
+              "three": 3,
+              "threeAtt": 4,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 5,
+              "stl": 2,
+              "blk": 2,
+              "def": 6,
+              "off": 1,
+              "to": 0,
+              "fd": 0,
+              "pf": 3,
+              "pm": 8,
+              "eff": 17
+            },
+            {
+              "id": "pride-kenzhalin-nurzhan",
+              "number": 23,
+              "starter": false,
+              "minutes": "11:16",
+              "pts": 2,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 2,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 3,
+              "stl": 1,
+              "blk": 0,
+              "def": 3,
+              "off": 0,
+              "to": 2,
+              "fd": 0,
+              "pf": 1,
+              "pm": 11,
+              "eff": 4
+            },
+            {
+              "id": "pride-dastan-kanagat",
+              "number": 30,
+              "starter": true,
+              "minutes": "26:24",
+              "pts": 10,
+              "two": 3,
+              "twoAtt": 3,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 4,
+              "ftAtt": 4,
+              "ast": 1,
+              "stl": 3,
+              "blk": 0,
+              "def": 3,
+              "off": 0,
+              "to": 1,
+              "fd": 5,
+              "pf": 0,
+              "pm": 6,
+              "eff": 21
+            },
+            {
+              "id": "pride-altynbek-toregali",
+              "number": 32,
+              "starter": false,
+              "minutes": "10:02",
+              "pts": 3,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 1,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 2,
+              "stl": 2,
+              "blk": 1,
+              "def": 1,
+              "off": 0,
+              "to": 0,
+              "fd": 1,
+              "pf": 1,
+              "pm": 14,
+              "eff": 9
+            },
+            {
+              "id": "pride-marks-asylkhan",
+              "number": 33,
+              "starter": false,
+              "minutes": "4:56",
+              "pts": 4,
+              "two": 2,
+              "twoAtt": 3,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": -1,
+              "eff": 4
+            },
+            {
+              "id": "pride-berikov-mukhammed",
+              "number": 77,
+              "starter": true,
+              "minutes": "14:20",
+              "pts": 14,
+              "two": 1,
+              "twoAtt": 4,
+              "three": 3,
+              "threeAtt": 5,
+              "ft": 3,
+              "ftAtt": 4,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 4,
+              "fd": 3,
+              "pf": 2,
+              "pm": 15,
+              "eff": 8
+            },
+            {
+              "id": "pride-shamenov-aza",
+              "number": 99,
+              "starter": false,
+              "minutes": "4:51",
+              "pts": 2,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": -5,
+              "eff": 1
+            }
+          ]
+        },
+        "away": {
+          "pm": -85,
+          "minutes": "200:00",
+          "extra": {
+            "def": 2,
+            "off": 2,
+            "to": 3
+          },
+          "players": [
+            {
+              "id": "egmg-samus-danil",
+              "number": 2,
+              "starter": true,
+              "minutes": "32:02",
+              "pts": 13,
+              "two": 6,
+              "twoAtt": 12,
+              "three": 0,
+              "threeAtt": 1,
+              "ft": 1,
+              "ftAtt": 4,
+              "ast": 3,
+              "stl": 1,
+              "blk": 0,
+              "def": 1,
+              "off": 1,
+              "to": 1,
+              "fd": 3,
+              "pf": 2,
+              "pm": -17,
+              "eff": 9
+            },
+            {
+              "id": "egmg-dzhailaubaev-salamat",
+              "number": 5,
+              "starter": true,
+              "minutes": "22:17",
+              "pts": 7,
+              "two": 2,
+              "twoAtt": 3,
+              "three": 1,
+              "threeAtt": 1,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 1,
+              "blk": 0,
+              "def": 3,
+              "off": 1,
+              "to": 1,
+              "fd": 1,
+              "pf": 3,
+              "pm": -2,
+              "eff": 8
+            },
+            {
+              "id": "egmg-kitenbaev-erbol",
+              "number": 6,
+              "starter": false,
+              "minutes": "12:57",
+              "pts": 6,
+              "two": 1,
+              "twoAtt": 2,
+              "three": 1,
+              "threeAtt": 4,
+              "ft": 1,
+              "ftAtt": 1,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 1,
+              "off": 0,
+              "to": 1,
+              "fd": 1,
+              "pf": 1,
+              "pm": -4,
+              "eff": 2
+            },
+            {
+              "id": "egmg-mynturganov-islam",
+              "number": 9,
+              "starter": false,
+              "minutes": "15:56",
+              "pts": 2,
+              "two": 1,
+              "twoAtt": 2,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 1,
+              "off": 1,
+              "to": 0,
+              "fd": 1,
+              "pf": 1,
+              "pm": -21,
+              "eff": 5
+            },
+            {
+              "id": "egmg-kitenbaev-rasul",
+              "number": 17,
+              "starter": false,
+              "minutes": "1:47",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 0,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 0,
+              "pf": 0,
+              "pm": 6,
+              "eff": 0
+            },
+            {
+              "id": "egmg-qoibagarov-ernar",
+              "number": 23,
+              "starter": false,
+              "minutes": "10:02",
+              "pts": 0,
+              "two": 0,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 1,
+              "stl": 0,
+              "blk": 0,
+              "def": 0,
+              "off": 0,
+              "to": 0,
+              "fd": 1,
+              "pf": 0,
+              "pm": -21,
+              "eff": 1
+            },
+            {
+              "id": "egmg-otegen-ruslan",
+              "number": 33,
+              "starter": true,
+              "minutes": "25:52",
+              "pts": 14,
+              "two": 2,
+              "twoAtt": 2,
+              "three": 3,
+              "threeAtt": 5,
+              "ft": 1,
+              "ftAtt": 2,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 3,
+              "off": 2,
+              "to": 1,
+              "fd": 2,
+              "pf": 2,
+              "pm": -10,
+              "eff": 17
+            },
+            {
+              "id": "egmg-shilyaev-roman",
+              "number": 55,
+              "starter": false,
+              "minutes": "21:07",
+              "pts": 6,
+              "two": 1,
+              "twoAtt": 1,
+              "three": 0,
+              "threeAtt": 0,
+              "ft": 4,
+              "ftAtt": 4,
+              "ast": 1,
+              "stl": 1,
+              "blk": 0,
+              "def": 2,
+              "off": 0,
+              "to": 1,
+              "fd": 2,
+              "pf": 2,
+              "pm": 3,
+              "eff": 9
+            },
+            {
+              "id": "egmg-chigrin-aleksandr",
+              "number": 92,
+              "starter": true,
+              "minutes": "30:02",
+              "pts": 5,
+              "two": 1,
+              "twoAtt": 3,
+              "three": 1,
+              "threeAtt": 5,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 0,
+              "stl": 0,
+              "blk": 0,
+              "def": 3,
+              "off": 1,
+              "to": 0,
+              "fd": 1,
+              "pf": 2,
+              "pm": -8,
+              "eff": 2
+            },
+            {
+              "id": "egmg-rakhymzhan-erasyl",
+              "number": 99,
+              "starter": true,
+              "minutes": "27:58",
+              "pts": 16,
+              "two": 5,
+              "twoAtt": 11,
+              "three": 2,
+              "threeAtt": 5,
+              "ft": 0,
+              "ftAtt": 0,
+              "ast": 2,
+              "stl": 2,
+              "blk": 0,
+              "def": 5,
+              "off": 0,
+              "to": 6,
+              "fd": 1,
+              "pf": 3,
+              "pm": -11,
+              "eff": 8
+            }
+          ]
+        }
+      }
     },
     {
       "id": 6,
@@ -2790,13 +3393,31 @@
       "id": "pride-kenzhalin-nurzhan",
       "team": "pride",
       "name": "Кенжалин Нуржан",
-      "number": 23
+      "number": 23,
+      "stats": {
+        "gp": 1,
+        "pts": 2,
+        "reb": 3,
+        "ast": 3,
+        "stl": 1,
+        "blk": 0,
+        "eff": 4
+      }
     },
     {
       "id": "pride-absenov-nurba",
       "team": "pride",
       "name": "Абсенов Нурболат",
-      "number": 77
+      "number": 77,
+      "stats": {
+        "gp": 1,
+        "pts": 8,
+        "reb": 2,
+        "ast": 1,
+        "stl": 0,
+        "blk": 0,
+        "eff": 11
+      }
     },
     {
       "id": "pride-akhmetov-abdurrokhman",
@@ -2808,7 +3429,16 @@
       "id": "pride-shamenov-aza",
       "team": "pride",
       "name": "Шаменов Азамат",
-      "number": 99
+      "number": 99,
+      "stats": {
+        "gp": 1,
+        "pts": 2,
+        "reb": 0,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 1
+      }
     },
     {
       "id": "pride-ersainov-nurlan",
@@ -2820,7 +3450,16 @@
       "id": "pride-marks-asylkhan",
       "team": "pride",
       "name": "Маркс Асылхан",
-      "number": 33
+      "number": 33,
+      "stats": {
+        "gp": 1,
+        "pts": 4,
+        "reb": 1,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 4
+      }
     },
     {
       "id": "pride-eskaliev-ibragim",
@@ -2832,49 +3471,121 @@
       "id": "pride-alilkhan-gennadiev",
       "team": "pride",
       "name": "Геннадиев Адилхан",
-      "number": 7
+      "number": 7,
+      "stats": {
+        "gp": 1,
+        "pts": 7,
+        "reb": 3,
+        "ast": 0,
+        "stl": 2,
+        "blk": 0,
+        "eff": 6
+      }
     },
     {
       "id": "pride-konysov-nurlybek",
       "team": "pride",
       "name": "Конысов Нурлыбек",
-      "number": 24
+      "number": 24,
+      "stats": {
+        "gp": 1,
+        "pts": 11,
+        "reb": 3,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 9
+      }
     },
     {
       "id": "pride-nygmanov-kenes",
       "team": "pride",
       "name": "Ныгманов Кенес",
-      "number": 12
+      "number": 12,
+      "stats": {
+        "gp": 1,
+        "pts": 7,
+        "reb": 0,
+        "ast": 1,
+        "stl": 1,
+        "blk": 0,
+        "eff": 7
+      }
     },
     {
       "id": "pride-dastan-kanagat",
       "team": "pride",
       "name": "Дастан Қанағат",
-      "number": 4
+      "number": 4,
+      "stats": {
+        "gp": 1,
+        "pts": 10,
+        "reb": 3,
+        "ast": 1,
+        "stl": 3,
+        "blk": 0,
+        "eff": 21
+      }
     },
     {
       "id": "pride-ertas-zarilkhanov",
       "team": "pride",
       "name": "Ертас Зарилханов",
-      "number": 22
+      "number": 22,
+      "stats": {
+        "gp": 1,
+        "pts": 9,
+        "reb": 7,
+        "ast": 5,
+        "stl": 2,
+        "blk": 2,
+        "eff": 17
+      }
     },
     {
       "id": "pride-berikov-mukhammed",
       "team": "pride",
       "name": "Бериков Мухаммед",
-      "number": 55
+      "number": 55,
+      "stats": {
+        "gp": 1,
+        "pts": 14,
+        "reb": 1,
+        "ast": 1,
+        "stl": 1,
+        "blk": 0,
+        "eff": 8
+      }
     },
     {
       "id": "pride-altynbek-toregali",
       "team": "pride",
       "name": "Алтынбек Төреғали",
-      "number": 11
+      "number": 11,
+      "stats": {
+        "gp": 1,
+        "pts": 3,
+        "reb": 1,
+        "ast": 2,
+        "stl": 2,
+        "blk": 1,
+        "eff": 9
+      }
     },
     {
       "id": "pride-rakhmet-ilyas",
       "team": "pride",
       "name": "Рахмет Ильяс",
-      "number": 10
+      "number": 10,
+      "stats": {
+        "gp": 1,
+        "pts": 9,
+        "reb": 3,
+        "ast": 3,
+        "stl": 1,
+        "blk": 0,
+        "eff": 13
+      }
     },
     {
       "id": "barsy-korotchenko-mikhail",
@@ -3419,28 +4130,28 @@
       "name": "Рахымжан Ерасыл",
       "number": 99,
       "stats": {
-        "gp": 1,
-        "pts": 8,
-        "reb": 4,
-        "ast": 2,
-        "stl": 5,
+        "gp": 2,
+        "pts": 24,
+        "reb": 9,
+        "ast": 4,
+        "stl": 7,
         "blk": 0,
-        "eff": 9
+        "eff": 17
       }
     },
     {
       "id": "egmg-otegen-ruslan",
       "team": "egmg",
       "name": "Өтеген Руслан",
-      "number": 9,
+      "number": 33,
       "stats": {
-        "gp": 1,
-        "pts": 6,
-        "reb": 4,
-        "ast": 0,
-        "stl": 3,
+        "gp": 2,
+        "pts": 20,
+        "reb": 9,
+        "ast": 1,
+        "stl": 4,
         "blk": 0,
-        "eff": 11
+        "eff": 28
       }
     },
     {
@@ -3449,20 +4160,29 @@
       "name": "Қойбағаров Ернар",
       "number": 23,
       "stats": {
-        "gp": 1,
+        "gp": 2,
         "pts": 0,
         "reb": 1,
-        "ast": 0,
+        "ast": 1,
         "stl": 0,
         "blk": 0,
-        "eff": -2
+        "eff": -1
       }
     },
     {
       "id": "egmg-kitenbaev-erbol",
       "team": "egmg",
       "name": "Китенбаев Ербол",
-      "number": null
+      "number": 6,
+      "stats": {
+        "gp": 1,
+        "pts": 6,
+        "reb": 1,
+        "ast": 0,
+        "stl": 0,
+        "blk": 0,
+        "eff": 2
+      }
     },
     {
       "id": "egmg-kitenbaev-rasul",
@@ -3470,7 +4190,7 @@
       "name": "Китенбаев Расул",
       "number": 17,
       "stats": {
-        "gp": 1,
+        "gp": 2,
         "pts": 2,
         "reb": 3,
         "ast": 1,
@@ -3506,20 +4226,29 @@
       "name": "Чигрин Александр",
       "number": 92,
       "stats": {
-        "gp": 1,
-        "pts": 8,
-        "reb": 6,
+        "gp": 2,
+        "pts": 13,
+        "reb": 10,
         "ast": 0,
         "stl": 1,
         "blk": 0,
-        "eff": 11
+        "eff": 13
       }
     },
     {
       "id": "egmg-mynturganov-islam",
       "team": "egmg",
       "name": "Мынтурганов Ислам",
-      "number": null
+      "number": 9,
+      "stats": {
+        "gp": 1,
+        "pts": 2,
+        "reb": 2,
+        "ast": 1,
+        "stl": 1,
+        "blk": 0,
+        "eff": 5
+      }
     },
     {
       "id": "egmg-shilyaev-roman",
@@ -3527,13 +4256,13 @@
       "name": "Шиляев Роман",
       "number": 55,
       "stats": {
-        "gp": 1,
-        "pts": 9,
-        "reb": 5,
-        "ast": 2,
-        "stl": 0,
+        "gp": 2,
+        "pts": 15,
+        "reb": 7,
+        "ast": 3,
+        "stl": 1,
         "blk": 1,
-        "eff": 3
+        "eff": 12
       }
     },
     {
@@ -3542,13 +4271,13 @@
       "name": "Джайлаубаев Саламат",
       "number": 5,
       "stats": {
-        "gp": 1,
-        "pts": 6,
-        "reb": 2,
+        "gp": 2,
+        "pts": 13,
+        "reb": 6,
         "ast": 0,
-        "stl": 0,
+        "stl": 1,
         "blk": 1,
-        "eff": 8
+        "eff": 16
       }
     },
     {
@@ -3558,13 +4287,13 @@
       "number": 2,
       "joined": "2026-12-20",
       "stats": {
-        "gp": 1,
-        "pts": 18,
-        "reb": 7,
-        "ast": 1,
-        "stl": 7,
+        "gp": 2,
+        "pts": 31,
+        "reb": 9,
+        "ast": 4,
+        "stl": 8,
         "blk": 1,
-        "eff": 27
+        "eff": 36
       }
     },
     {

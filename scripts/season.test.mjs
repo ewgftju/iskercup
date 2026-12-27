@@ -844,7 +844,7 @@ test('KURSAY uses blue, yellow side bars and the roster number on the back in bo
     assert.ok(countYellow(jersey) > plain);
   }
 });
-test('EGMG uses the submitted green uniform and includes numbers from game three', () => {
+test('EGMG uses the submitted green uniform and numbers from both match reports', () => {
   setData(season);
   const team = season.teams.find(club => club.id === 'egmg');
   const players = displayRoster(season).filter(p => p.team === team.id);
@@ -852,7 +852,9 @@ test('EGMG uses the submitted green uniform and includes numbers from game three
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
   assert.ok(players.every(p => !p.demo && !p.position));
   const profile = teamPage(team.id);
-  assert.equal((profile.match(/class="club-player-number">#</g) || []).length, 2);
+  assert.equal((profile.match(/class="club-player-number">#</g) || []).length, 0);
+  assert.equal(players.find(p => p.id === 'egmg-kitenbaev-erbol').number, 6);
+  assert.equal(players.find(p => p.id === 'egmg-mynturganov-islam').number, 9);
   assert.ok(players.every(p => profile.includes(p.name) && profile.includes('#player/' + p.id)));
   assert.match(profile, /Қибатоллаев Амандық/);
   assert.match(profile, /Өтегенов Нұрасыл/);
@@ -1212,7 +1214,9 @@ test('20 December overtime totals, player minutes and standings match the report
   const samus = season.players.find(p => p.id === 'egmg-samus-danil');
   assert.equal(samus.number, 2);
   assert.equal(samus.name, 'Самусь Данил');
-  assert.deepEqual(samus.stats, {gp:1,pts:18,reb:7,ast:1,stl:7,blk:1,eff:27});
+  const samusLine = game.boxscore.home.players.find(r => r.id === samus.id);
+  assert.deepEqual([samusLine.pts, samusLine.def + samusLine.off, samusLine.ast, samusLine.stl,
+    samusLine.blk, samusLine.eff], [18,7,1,7,1,27]);
   const seven = game.boxscore.away.players.find(r => r.number === 7);
   assert.equal(seven.id, 'kursai-dzhumabekov-erlan');
   assert.deepEqual([seven.minutes,seven.pts,seven.def+seven.off], ['45:00',12,12]);
@@ -1241,7 +1245,7 @@ test('20 December overtime totals, player minutes and standings match the report
       assert.ok(r.id);
       const p = season.players.find(p => p.id === r.id);
       assert.equal(p.team, league.resolve(game[side]).id);
-      const firstRoundNumbers = { 'kursai-kipy-islam': 85, 'kursai-bisenov-zhalgas': 2 };
+      const firstRoundNumbers = { 'kursai-kipy-islam': 85, 'kursai-bisenov-zhalgas': 2, 'egmg-otegen-ruslan': 9 };
       assert.equal(r.number, firstRoundNumbers[p.id] ?? p.number);
       assert.ok(page.includes('#player/' + p.id));
       assert.ok(playerPage(p.id).includes('#match/3'));
@@ -1287,33 +1291,67 @@ test('26 December box score credits ISKER and KURSAY in official report order', 
   assert.deepEqual(game.score, [102,70]);
   assert.deepEqual(game.quarters, [[21,19],[25,17],[34,19],[22,15]]);
   assert.deepEqual([game.boxscore.leadChanges, game.boxscore.ties], [10,6]);
-  const html = matchPage(4);
-  assert.doesNotMatch(html, /NaN|undefined|ot-summary/);
-  const fields = 'pts two twoAtt three threeAtt ft ftAtt ast stl blk def off to fd pf eff'.split(' ');
-  const reported = [
+  checkRegulationBox(league, game, [
     [102,28,34,13,29,7,10,28,16,2,26,3,11,11,20,132],
     [70,18,35,7,23,13,23,15,10,1,19,11,16,20,11,76],
-  ];
+  ], [[40,36,12,1],[60,5,7,2]], [10,10], [9,9]);
+  assert.deepEqual(league.standings().slice(0,2).map(r => [r.team.id,r.w,r.l,r.pf,r.pa,r.pts]),
+    [['isker',2,0,195,134,4], ['kursai',1,1,143,171,3]]);
+});
+
+test('27 December Pride vs EGMG credits each player by identity even for reused numbers', () => {
+  setData(season);
+  const league = makeLeague({...season, matches: season.matches.filter(m => m.id <= 5)});
+  const game = league.matches.get(5);
+  assert.equal(game.status, 'final');
+  assert.deepEqual([game.date, game.time, game.period], ['2026-12-27', '20:00', 4]);
+  assert.deepEqual([game.home, game.away].map(slot => league.resolve(slot).id), ['pride','egmg']);
+  assert.deepEqual(game.score, [86,69]);
+  assert.deepEqual(game.quarters, [[25,13],[26,14],[18,19],[17,23]]);
+  assert.deepEqual([game.boxscore.leadChanges, game.boxscore.ties], [2,3]);
+  checkRegulationBox(league, game, [
+    [86,15,26,15,28,11,17,17,13,3,26,6,11,16,13,113],
+    [69,19,37,8,21,7,11,9,7,0,21,8,14,13,16,62],
+  ], [[49,29,12,1],[51,5,6,0]], [12,10], [12,10]);
+  const line = (id, side, n) => league.matches.get(id).boxscore[side].players.find(r => r.number === n);
+  assert.equal(line(3,'home',6).id, 'egmg-qibatollaev-amandyq');
+  assert.equal(line(5,'away',6).id, 'egmg-kitenbaev-erbol');
+  assert.equal(line(5,'away',17).id, 'egmg-kitenbaev-rasul');
+  assert.equal(line(5,'away',9).id, 'egmg-mynturganov-islam');
+  assert.equal(line(5,'home',0).id, 'pride-konysov-nurlybek');
+  assert.equal(line(5,'home',10).id, 'pride-absenov-nurba');
+  assert.equal(line(5,'home',14).id, 'pride-alilkhan-gennadiev');
+  assert.equal(line(5,'home',77).id, 'pride-berikov-mukhammed');
+  assert.deepEqual(league.standings().slice(2,5).map(r => [r.team.id,r.w,r.l,r.pf,r.pa,r.pts]),
+    [['pride',1,0,86,69,2], ['barsy',1,0,88,73,2], ['egmg',0,2,138,159,2]]);
+});
+
+function checkRegulationBox(league, game, reported, facts, listed, played) {
+  const html = matchPage(game.id);
+  assert.doesNotMatch(html, /NaN|undefined|ot-summary/);
+  const fields = 'pts two twoAtt three threeAtt ft ftAtt ast stl blk def off to fd pf eff'.split(' ');
   for (const [index, side] of ['home','away'].entries()) {
     const {players, extra, minutes, pm} = game.boxscore[side];
     const team = game.stats[side];
     assert.equal(game.quarters.reduce((sum, pair) => sum + pair[index], 0), team.pts);
     assert.deepEqual(fields.map(k => team[k]), reported[index]);
-    assert.deepEqual([team.possession,team.maxLead,team.run,team.timeouts], [[40,36,12,1],[60,5,7,2]][index]);
+    assert.deepEqual([team.possession,team.maxLead,team.run,team.timeouts], facts[index]);
     assert.equal(team.reb, team.def + team.off);
-    assert.equal(new Set(players.map(r => r.id)).size, 10);
-    assert.equal(new Set(players.map(r => r.number)).size, 10);
+    assert.equal(team.pts, game.score[index]);
+    assert.equal(players.length, listed[index]);
+    assert.equal(new Set(players.map(r => r.id)).size, players.length);
+    assert.equal(new Set(players.map(r => r.number)).size, players.length);
     assert.equal(players.filter(r => r.starter).length, 5);
-    assert.equal(players.filter(r => r.minutes).length, 9);
+    assert.equal(players.filter(r => r.minutes).length, played[index]);
     assert.equal(minutes, '200:00');
-    assert.equal(pm, [160,-160][index]);
+    assert.equal(pm, 5 * (game.score[index] - game.score[1-index]));
     assert.equal(players.reduce((sum, r) => sum + (r.pm || 0), 0), pm);
     let seconds = 0;
     for (const r of players) {
       const p = season.players.find(p => p.id === r.id);
       assert.equal(p.team, league.resolve(game[side]).id);
       assert.ok(html.includes('#player/' + r.id));
-      assert.ok(playerPage(r.id).includes('#match/4'));
+      assert.ok(playerPage(r.id).includes('#match/' + game.id));
       if (!r.minutes) continue;
       const [min,sec] = r.minutes.split(':').map(Number);
       seconds += min * 60 + sec;
@@ -1327,16 +1365,14 @@ test('26 December box score credits ISKER and KURSAY in official report order', 
       assert.equal(players.reduce((sum,r) => sum + (r[k] || 0), teamOnly), team[k], k);
     }
   }
-  assert.deepEqual(league.standings().slice(0,2).map(r => [r.team.id,r.w,r.l,r.pf,r.pa,r.pts]),
-    [['isker',2,0,195,134,4], ['kursai',1,1,143,171,3]]);
-});
+}
 
 test('season totals follow player IDs through shirt changes and exclude DNP entries', () => {
   const played = season.matches.filter(m => m.status === 'final' && m.boxscore)
     .flatMap(m => [...m.boxscore.home.players, ...m.boxscore.away.players])
     .filter(r => r.minutes && !/^0?0:00$/.test(r.minutes));
   for (const [id, numbers] of [['isker-utegen-rustam',[22,13]], ['kursai-bisenov-zhalgas',[2,85]],
-    ['kursai-kipy-islam',[85,72]]]) {
+    ['kursai-kipy-islam',[85,72]], ['egmg-otegen-ruslan',[9,33]]]) {
     assert.deepEqual(played.filter(r => r.id === id).slice(0,2).map(r => r.number), numbers);
   }
   for (const player of season.players) {
